@@ -1,0 +1,64 @@
+﻿using DigitalPIR.Server.Models.PIR_Models;
+using DigitalPIR.Server.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace DigitalPIR.Server
+{
+    public class DatabaseContext : DbContext
+    {
+        public DatabaseContext(DbContextOptions<DatabaseContext> options)
+            : base(options)
+        {
+
+        }
+
+        public DbSet<Company> Companies { get; set; }
+        public DbSet<CompanyDataFlags> CompanyDataFlags { get; set; }
+        public DbSet<Users> Users { get; set; }
+        public DbSet<UserType> UserTypes { get; set; }
+        public DbSet<PartMaster> PartsMaster { get; set; }
+        public DbSet<Plants> Plants { get; set; }
+        public DbSet<Supplier> Suppliers { get; set; }
+        public DbSet<ContactGroup> ContactGroups { get; set; }
+        public DbSet<VehicleModel> VehicleModels { get; set; }
+        public DbSet<DefectsCategory> DefectsCategories { get; set; }
+        public DbSet<FaultyPart> FaultyParts { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
+        public DbSet<PIR> PIR { get; set; }
+        public DbSet<OverseasSupplierInformation> OverseasSupplierInformation { get; set; }
+        public DbSet<ReviewedParts> ReviewedParts { get; set; }
+        public DbSet<ResourceUri> ResourceUris { get; set; }
+        public DbSet<PIR_EditionHistory> PIR_EditionHistories { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            //modelBuilder.Entity<PIR_EditionHistory>().HasNoKey();
+
+            /* Modifying Entities Cascade Action So that if one is deleted it does not affect 
+             * The rest of the data unless it's wanted as a feature
+             */
+
+            modelBuilder.Entity<PartMaster>(
+                e =>
+                {
+                    e.HasOne(p => p.MotherCompanyStaff)
+                    .WithOne()
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                    e.HasOne(p => p.CompasStaff)
+                    .WithOne()
+                    .OnDelete(DeleteBehavior.NoAction);
+                }
+            );
+
+            modelBuilder.Entity<Users>(e =>
+            {
+                e.HasOne(p => p.Type)
+                .WithOne()
+                .OnDelete(DeleteBehavior.Restrict);
+            });
+
+        }
+
+    }
+}

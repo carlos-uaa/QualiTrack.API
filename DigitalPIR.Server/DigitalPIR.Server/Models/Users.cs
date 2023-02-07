@@ -1,0 +1,32 @@
+﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
+
+namespace DigitalPIR.Server.Models
+{
+    public class Users
+    {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int UserID { get; set; }
+
+        public Guid ID { get; set; }
+
+        [Required]
+        [MaxLength(100)]
+        [StringLength(100)]
+        public string UserPrincipalName { get; set; }
+
+        [Required]
+        [MaxLength(100)]
+        [StringLength(100)]
+        public string DisplayName { get; set; }
+
+        [Required]
+        [MaxLength(100)]
+        [StringLength(100)]
+        public string JobTitle { get; set; }
+
+        public int UserTypeID { get; set; }
+        public virtual UserType Type { get; set; }
+    }
+}
