@@ -21,7 +21,7 @@ namespace DigitalPIR.Server.Models
         [StringLength(50)]
         public string AditionalPartNumber { get; set; }
 
-        public virtual VehicleModel Model { get; set; }
+        public virtual VehicleModel? Model { get; set; }
 
         [ForeignKey("CompasStaff")]
         public int CompasStaffUserID { get; set; }
