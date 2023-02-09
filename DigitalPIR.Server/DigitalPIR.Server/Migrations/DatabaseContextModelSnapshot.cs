@@ -435,7 +435,7 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int>("CompasStaffUserID")
                         .HasColumnType("int");
 
-                    b.Property<int>("ModelID")
+                    b.Property<int?>("ModelID")
                         .HasColumnType("int");
 
                     b.Property<int>("MotherCompanyStaffUserID")
@@ -607,6 +607,9 @@ namespace DigitalPIR.Server.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int>("CompanyID")
+                        .HasColumnType("int");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -616,6 +619,8 @@ namespace DigitalPIR.Server.Migrations
                         .HasColumnType("bit");
 
                     b.HasKey("ModelID");
+
+                    b.HasIndex("CompanyID");
 
                     b.ToTable("VehicleModels");
                 });
@@ -853,9 +858,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasOne("DigitalPIR.Server.Models.VehicleModel", "Model")
                         .WithMany()
-                        .HasForeignKey("ModelID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ModelID");
 
                     b.HasOne("DigitalPIR.Server.Models.Users", "MotherCompanyStaff")
                         .WithOne()
@@ -901,6 +904,17 @@ namespace DigitalPIR.Server.Migrations
                         .IsRequired();
 
                     b.Navigation("Type");
+                });
+
+            modelBuilder.Entity("DigitalPIR.Server.Models.VehicleModel", b =>
+                {
+                    b.HasOne("DigitalPIR.Server.Models.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Company", b =>
