@@ -27,6 +27,11 @@ namespace DigitalPIR.Server.Controllers
             await HttpContext.InsertParametersPaginationOnResponse(queryable, paginacion.CantidadaMostrar);
             return await queryable.Paginar(paginacion).ToListAsync();
         }*/
+        [HttpGet]
+        public async Task<ActionResult<List<VehicleModel>>> Get()
+        {
+            return await context.VehicleModels.ToListAsync();
+        }
 
         [HttpGet("{modelId}", Name = "getModel")]
         public async Task<ActionResult<VehicleModel>> Get(int modelId)

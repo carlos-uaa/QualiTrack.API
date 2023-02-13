@@ -33,6 +33,15 @@ builder.Services.AddCors(
 builder.Services.AddDbContext<DatabaseContext>(options => {
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
+//Add Cors
+builder.Services.AddCors(policy => {
+
+    policy.AddPolicy("Policy_Name", builder =>
+      builder.WithOrigins("https://*:7225/")
+        .SetIsOriginAllowedToAllowWildcardSubdomains()
+        .AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader()
+ );
+});
 
 var app = builder.Build();
 
@@ -54,6 +63,8 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
+
+app.UseCors("Policy_Name");
 
 app.MapControllers();
 
