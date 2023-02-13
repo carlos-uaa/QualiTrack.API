@@ -18,6 +18,6 @@ namespace DigitalPIR.Server.Models
         [Required]
         public string SupplierName { get; set; } = string.Empty;
 
-        public virtual ContactGroup Contacts { get; set; }
+        public ContactGroup? Contacts { get; set; }
     }
 }

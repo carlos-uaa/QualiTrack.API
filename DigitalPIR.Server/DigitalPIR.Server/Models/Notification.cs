@@ -14,9 +14,9 @@ namespace DigitalPIR.Server.Models
         [StringLength(50)]
         public string MadeBy { get; set; }
 
-        public virtual PartMaster Part { get; set; }
+        public PartMaster Part { get; set; }
 
-        public virtual Users Staff { get; set; }
+        public Users Staff { get; set; }
 
         public bool IsAccepted { get; set; } = false;
         public DateTime EntryDate { get; set; } = DateTime.Now;

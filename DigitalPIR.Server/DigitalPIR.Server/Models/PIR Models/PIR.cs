@@ -18,17 +18,17 @@ namespace DigitalPIR.Server.Models.PIR_Models
         public string PreviousPIR { get; set; } = "NEW";
         public DateTime Date { get; set; } = DateTime.Now;
 
-        public virtual Users? MadeBy { get; set; }
+        public Users? MadeBy { get; set; }
 
-        public virtual Users? Staff { get; set; }
+        public Users? Staff { get; set; }
 
-        public virtual Users? CompanyStaff { get; set; }
+        public Users? CompanyStaff { get; set; }
 
-        public virtual Supplier? Supplier { get; set; }
+        public Supplier? Supplier { get; set; }
 
-        public virtual ICollection<ReviewedParts> Parts { get; set; } = new List<ReviewedParts>();
+        public ICollection<ReviewedParts> Parts { get; set; } = new List<ReviewedParts>();
 
-        public virtual PartsTally TotalTally { get; set; }
+        public PartsTally TotalTally { get; set; }
 
         [Required]
         public int InspectionTime { get; set; }
@@ -41,19 +41,19 @@ namespace DigitalPIR.Server.Models.PIR_Models
 
         public int AdministrativeCharge { get; set; } = 1;
 
-        public virtual DefectsCategory? Category { get; set; }
+        public DefectsCategory? Category { get; set; }
 
         [Required]
         public string DefectDescription { get; set; }
 
-        public virtual ICollection<ResourceUri> Resources { get; set; } = new List<ResourceUri>();
+        public ICollection<ResourceUri> Resources { get; set; } = new List<ResourceUri>();
 
         [Required]
         public string Area { get; set; }
 
         public int ScrapAt { get; set; }
 
-        public virtual OverseasSupplierInformation? ShippingInformation { get; set; }
+        public OverseasSupplierInformation? ShippingInformation { get; set; }
 
         public int PIR_Status { get; set; }
     }

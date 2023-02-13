@@ -10,7 +10,7 @@ namespace DigitalPIR.Server.Models
         public int DataFlagsSetID { get; set; }
 
         public int CompanyID { get; set; }
-        public virtual Company Company { get; set; }
+        public Company Company { get; set; }
         public bool UsesAditionalPartNumber { get; set; }
         public bool UsesShop { get; set; }
         public bool UsesCompanyStaff { get; set; }

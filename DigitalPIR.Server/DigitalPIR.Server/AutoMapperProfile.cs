@@ -1,0 +1,15 @@
+﻿using AutoMapper;
+using DigitalPIR.Server.DTOs;
+using DigitalPIR.Server.Models;
+
+namespace DigitalPIR.Server
+{
+    public class AutoMapperProfile : Profile
+    {
+        public AutoMapperProfile()
+        {
+            CreateMap<Users, UserDto>();
+            CreateMap<UserDto, Users>();
+        }
+    }
+}

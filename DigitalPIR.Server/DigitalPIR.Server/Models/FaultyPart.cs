@@ -10,9 +10,9 @@ namespace DigitalPIR.Server.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int FaultyPartId { get; set; }
 
-        public virtual PIR PIR { get; set; }
+        public PIR PIR { get; set; }
 
-        public virtual PartMaster Part { get; set; }
+        public PartMaster Part { get; set; }
 
         [Required]
         public int Quantity { get; set; }
@@ -20,7 +20,7 @@ namespace DigitalPIR.Server.Models
         [Required]
         public string AnalysisResponsable { get; set; }
 
-        public virtual Users Staff { get; set; }
+        public Users Staff { get; set; }
 
         public DateTime EntryDate { get; set; } = DateTime.Now;
 

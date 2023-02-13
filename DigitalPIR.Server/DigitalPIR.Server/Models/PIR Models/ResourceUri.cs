@@ -11,6 +11,6 @@ namespace DigitalPIR.Server.Models.PIR_Models
         public string Uri { get; set; } = null!;
 
         public int PIRID { get; set; }
-        public virtual PIR PIR { get; set; }
+        public PIR PIR { get; set; }
     }
 }

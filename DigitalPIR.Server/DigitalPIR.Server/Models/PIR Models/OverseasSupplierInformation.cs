@@ -11,7 +11,7 @@ namespace DigitalPIR.Server.Models.PIR_Models
 
         [ForeignKey("PIR")]
         public int PIRID { get; set; }
-        public virtual PIR PIR { get; set; }
+        public PIR PIR { get; set; }
 
         [Required]
         public string SupplierName { get; set; }

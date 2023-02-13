@@ -22,6 +22,6 @@ namespace DigitalPIR.Server.Models
         [Required]
         public bool IsActive { get; set; }
 
-        public virtual Company Company { get; set; }
+        public Company Company { get; set; }
     }
 }

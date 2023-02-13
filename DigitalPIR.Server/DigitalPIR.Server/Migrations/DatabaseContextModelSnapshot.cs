@@ -939,8 +939,7 @@ namespace DigitalPIR.Server.Migrations
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Supplier", b =>
                 {
-                    b.Navigation("Contacts")
-                        .IsRequired();
+                    b.Navigation("Contacts");
                 });
 #pragma warning restore 612, 618
         }

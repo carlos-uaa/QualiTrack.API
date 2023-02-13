@@ -10,7 +10,7 @@ namespace DigitalPIR.Server.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int PartID { get; set; }
 
-        public virtual Company Company { get; set; }
+        public Company Company { get; set; }
 
         [Required]
         [MaxLength(50)]
@@ -21,7 +21,7 @@ namespace DigitalPIR.Server.Models
         [StringLength(50)]
         public string AditionalPartNumber { get; set; }
 
-        public virtual VehicleModel? Model { get; set; }
+        public VehicleModel? Model { get; set; }
 
         [ForeignKey("CompasStaff")]
         public int CompasStaffUserID { get; set; }
@@ -36,9 +36,9 @@ namespace DigitalPIR.Server.Models
         [StringLength(50)]
         public string PartDescription { get; set; }
 
-        public virtual Supplier SupplierInfo { get; set; }
+        public Supplier SupplierInfo { get; set; }
 
-        public virtual Plants Plant { get; set; }
+        public Plants Plant { get; set; }
 
         [MaxLength(50)]
         [StringLength(50)]

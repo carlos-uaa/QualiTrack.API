@@ -27,6 +27,6 @@ namespace DigitalPIR.Server.Models
         public string JobTitle { get; set; }
 
         public int UserTypeID { get; set; }
-        public virtual UserType Type { get; set; }
+        public UserType UserType { get; set; }
     }
 }

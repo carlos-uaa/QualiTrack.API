@@ -1,0 +1,17 @@
+﻿namespace DigitalPIR.Server.DTOs
+{
+    public class UserDto
+    {
+        public int UserID { get; set; }
+
+        public Guid ID { get; set; }
+
+        public string UserPrincipalName { get; set; }
+
+        public string DisplayName { get; set; }
+
+        public string JobTitle { get; set; }
+
+        public int UserTypeID { get; set; }
+    }
+}

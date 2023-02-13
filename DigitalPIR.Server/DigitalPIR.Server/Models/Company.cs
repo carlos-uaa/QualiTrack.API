@@ -18,6 +18,6 @@ namespace DigitalPIR.Server.Models
 
         public bool IsActive { get; set; }
 
-        public virtual CompanyDataFlags Flags { get; set; }
+        public CompanyDataFlags Flags { get; set; }
     }
 }
