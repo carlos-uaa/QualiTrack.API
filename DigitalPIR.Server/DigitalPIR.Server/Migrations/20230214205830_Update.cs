@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace DigitalPIR.Server.Migrations
 {
     /// <inheritdoc />
-    public partial class FunctionalDB : Migration
+    public partial class Update : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -84,21 +84,6 @@ namespace DigitalPIR.Server.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "VehicleModels",
-                columns: table => new
-                {
-                    ModelID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Code = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_VehicleModels", x => x.ModelID);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "CompanyDataFlags",
                 columns: table => new
                 {
@@ -118,6 +103,28 @@ namespace DigitalPIR.Server.Migrations
                     table.PrimaryKey("PK_CompanyDataFlags", x => x.DataFlagsSetID);
                     table.ForeignKey(
                         name: "FK_CompanyDataFlags_Companies_CompanyID",
+                        column: x => x.CompanyID,
+                        principalTable: "Companies",
+                        principalColumn: "CompanyID",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "VehicleModels",
+                columns: table => new
+                {
+                    ModelID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Code = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CompanyID = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_VehicleModels", x => x.ModelID);
+                    table.ForeignKey(
+                        name: "FK_VehicleModels_Companies_CompanyID",
                         column: x => x.CompanyID,
                         principalTable: "Companies",
                         principalColumn: "CompanyID",
@@ -182,7 +189,7 @@ namespace DigitalPIR.Server.Migrations
                     CompanyID = table.Column<int>(type: "int", nullable: false),
                     PartNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     AditionalPartNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    ModelID = table.Column<int>(type: "int", nullable: false),
+                    ModelID = table.Column<int>(type: "int", nullable: true),
                     CompasStaffUserID = table.Column<int>(type: "int", nullable: false),
                     MotherCompanyStaffUserID = table.Column<int>(type: "int", nullable: false),
                     PartDescription = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
@@ -225,8 +232,7 @@ namespace DigitalPIR.Server.Migrations
                         name: "FK_PartsMaster_VehicleModels_ModelID",
                         column: x => x.ModelID,
                         principalTable: "VehicleModels",
-                        principalColumn: "ModelID",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "ModelID");
                 });
 
             migrationBuilder.CreateTable(
@@ -596,6 +602,11 @@ namespace DigitalPIR.Server.Migrations
                 table: "Users",
                 column: "UserTypeID",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_VehicleModels_CompanyID",
+                table: "VehicleModels",
+                column: "CompanyID");
         }
 
         /// <inheritdoc />
@@ -632,9 +643,6 @@ namespace DigitalPIR.Server.Migrations
                 name: "DefectsCategories");
 
             migrationBuilder.DropTable(
-                name: "Companies");
-
-            migrationBuilder.DropTable(
                 name: "Plants");
 
             migrationBuilder.DropTable(
@@ -648,6 +656,9 @@ namespace DigitalPIR.Server.Migrations
 
             migrationBuilder.DropTable(
                 name: "UserTypes");
+
+            migrationBuilder.DropTable(
+                name: "Companies");
 
             migrationBuilder.DropTable(
                 name: "Suppliers");

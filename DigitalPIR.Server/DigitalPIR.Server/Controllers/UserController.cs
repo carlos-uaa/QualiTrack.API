@@ -23,6 +23,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<Users>>> GetUsers()
         {
+            //return await context.Users.Include(c=>c.UserType).ToListAsync();
             return await context.Users.ToListAsync();
         }
 
@@ -33,13 +34,25 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpPost]
-        public async Task<Users?> PostUser(Users user)
+        public async Task<ActionResult<Users>> PostUser(UserDto user)
         {
-            var type = context.UserTypes.FirstOrDefault(x => x.UserTypeID == user.UserTypeID);
-            user.UserTypeID = type.UserTypeID;
-            context.Users.Add(user);
+            var type = await context.UserTypes.FindAsync(user.UserTypeID);
+
+            if (type == null)
+                return NotFound();
+
+            var _user = new Users
+            {
+                DisplayName= user.DisplayName,
+                ID = user.ID,
+                JobTitle = user.JobTitle,
+                UserPrincipalName = user.UserPrincipalName,
+                UserType = type,
+            };
+
+            context.Users.Add(_user);
             await context.SaveChangesAsync();
-            return (Users)new CreatedAtRouteResult("GetUser", new { id = user.UserID }, user).Value;
+            return (Users)new CreatedAtRouteResult("GetUser", new { id = _user.UserID }, _user).Value;
         }
 
         [HttpPut]

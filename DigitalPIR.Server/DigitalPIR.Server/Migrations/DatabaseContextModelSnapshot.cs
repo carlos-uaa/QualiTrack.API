@@ -897,13 +897,13 @@ namespace DigitalPIR.Server.Migrations
                         .WithMany("Contacts")
                         .HasForeignKey("ContactGroupId");
 
-                    b.HasOne("DigitalPIR.Server.Models.UserType", "Type")
+                    b.HasOne("DigitalPIR.Server.Models.UserType", "UserType")
                         .WithOne()
                         .HasForeignKey("DigitalPIR.Server.Models.Users", "UserTypeID")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Type");
+                    b.Navigation("UserType");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.VehicleModel", b =>

@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DigitalPIR.Server.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20230209173241_ModelUpdate")]
-    partial class ModelUpdate
+    [Migration("20230214205830_Update")]
+    partial class Update
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -900,13 +900,13 @@ namespace DigitalPIR.Server.Migrations
                         .WithMany("Contacts")
                         .HasForeignKey("ContactGroupId");
 
-                    b.HasOne("DigitalPIR.Server.Models.UserType", "Type")
+                    b.HasOne("DigitalPIR.Server.Models.UserType", "UserType")
                         .WithOne()
                         .HasForeignKey("DigitalPIR.Server.Models.Users", "UserTypeID")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Type");
+                    b.Navigation("UserType");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.VehicleModel", b =>
@@ -942,8 +942,7 @@ namespace DigitalPIR.Server.Migrations
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Supplier", b =>
                 {
-                    b.Navigation("Contacts")
-                        .IsRequired();
+                    b.Navigation("Contacts");
                 });
 #pragma warning restore 612, 618
         }

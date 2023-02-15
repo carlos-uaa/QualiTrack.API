@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace DigitalPIR.Server.Models
 {
@@ -28,5 +29,6 @@ namespace DigitalPIR.Server.Models
 
         public int UserTypeID { get; set; }
         public UserType UserType { get; set; }
+        
     }
 }
