@@ -12,18 +12,22 @@ namespace DigitalPIR.Server.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "Companies",
+                name: "CompanyDataFlags",
                 columns: table => new
                 {
-                    CompanyID = table.Column<int>(type: "int", nullable: false)
+                    DataFlagsSetID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    CompanyName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: false),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false)
+                    UsesAditionalPartNumber = table.Column<bool>(type: "bit", nullable: false),
+                    UsesShop = table.Column<bool>(type: "bit", nullable: false),
+                    UsesCompanyStaff = table.Column<bool>(type: "bit", nullable: false),
+                    UsesTRIM = table.Column<bool>(type: "bit", nullable: false),
+                    UsesPIRExtraOptions = table.Column<bool>(type: "bit", nullable: false),
+                    UsesReviewdPartsOrder = table.Column<bool>(type: "bit", nullable: false),
+                    ShowsAdministrativeCharge = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Companies", x => x.CompanyID);
+                    table.PrimaryKey("PK_CompanyDataFlags", x => x.DataFlagsSetID);
                 });
 
             migrationBuilder.CreateTable(
@@ -84,28 +88,44 @@ namespace DigitalPIR.Server.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "CompanyDataFlags",
+                name: "Companies",
                 columns: table => new
                 {
-                    DataFlagsSetID = table.Column<int>(type: "int", nullable: false)
+                    CompanyID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    CompanyID = table.Column<int>(type: "int", nullable: false),
-                    UsesAditionalPartNumber = table.Column<bool>(type: "bit", nullable: false),
-                    UsesShop = table.Column<bool>(type: "bit", nullable: false),
-                    UsesCompanyStaff = table.Column<bool>(type: "bit", nullable: false),
-                    UsesTRIM = table.Column<bool>(type: "bit", nullable: false),
-                    UsesPIRExtraOptions = table.Column<bool>(type: "bit", nullable: false),
-                    UsesReviewdPartsOrder = table.Column<bool>(type: "bit", nullable: false),
-                    ShowsAdministrativeCharge = table.Column<bool>(type: "bit", nullable: false)
+                    CompanyName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    FlagsDataFlagsSetID = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_CompanyDataFlags", x => x.DataFlagsSetID);
+                    table.PrimaryKey("PK_Companies", x => x.CompanyID);
                     table.ForeignKey(
-                        name: "FK_CompanyDataFlags_Companies_CompanyID",
-                        column: x => x.CompanyID,
-                        principalTable: "Companies",
-                        principalColumn: "CompanyID",
+                        name: "FK_Companies_CompanyDataFlags_FlagsDataFlagsSetID",
+                        column: x => x.FlagsDataFlagsSetID,
+                        principalTable: "CompanyDataFlags",
+                        principalColumn: "DataFlagsSetID",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ContactGroups",
+                columns: table => new
+                {
+                    ContactGroupId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    SupplierID = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ContactGroups", x => x.ContactGroupId);
+                    table.ForeignKey(
+                        name: "FK_ContactGroups_Suppliers_SupplierID",
+                        column: x => x.SupplierID,
+                        principalTable: "Suppliers",
+                        principalColumn: "SupplierID",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -128,26 +148,6 @@ namespace DigitalPIR.Server.Migrations
                         column: x => x.CompanyID,
                         principalTable: "Companies",
                         principalColumn: "CompanyID",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "ContactGroups",
-                columns: table => new
-                {
-                    ContactGroupId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    SupplierID = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ContactGroups", x => x.ContactGroupId);
-                    table.ForeignKey(
-                        name: "FK_ContactGroups_Suppliers_SupplierID",
-                        column: x => x.SupplierID,
-                        principalTable: "Suppliers",
-                        principalColumn: "SupplierID",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -468,10 +468,9 @@ namespace DigitalPIR.Server.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_CompanyDataFlags_CompanyID",
-                table: "CompanyDataFlags",
-                column: "CompanyID",
-                unique: true);
+                name: "IX_Companies_FlagsDataFlagsSetID",
+                table: "Companies",
+                column: "FlagsDataFlagsSetID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ContactGroups_SupplierID",
@@ -613,9 +612,6 @@ namespace DigitalPIR.Server.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "CompanyDataFlags");
-
-            migrationBuilder.DropTable(
                 name: "FaultyParts");
 
             migrationBuilder.DropTable(
@@ -662,6 +658,9 @@ namespace DigitalPIR.Server.Migrations
 
             migrationBuilder.DropTable(
                 name: "Suppliers");
+
+            migrationBuilder.DropTable(
+                name: "CompanyDataFlags");
         }
     }
 }

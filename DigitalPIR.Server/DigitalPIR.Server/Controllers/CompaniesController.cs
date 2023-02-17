@@ -1,4 +1,6 @@
-﻿using DigitalPIR.Server.Models;
+﻿using AutoMapper;
+using DigitalPIR.Server.DTOs;
+using DigitalPIR.Server.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,36 +11,51 @@ namespace DigitalPIR.Server.Controllers
     public class CompaniesController : ControllerBase
     {
         private readonly DatabaseContext context;
+        private readonly IMapper mapper;
 
-        public CompaniesController(DatabaseContext context)
+        public CompaniesController(DatabaseContext context, IMapper mapper)
         {
             this.context = context;
+            this.mapper = mapper;
         }
 
         [HttpGet]
         public async Task<ActionResult<List<Company>>> Get()
         {
-            return await context.Companies.ToListAsync();
+            return await context.Companies.Include(e=> e.Flags).ToListAsync();
         }
 
         [HttpGet("{id}", Name = "getCompany")]
         public async Task<ActionResult<Company>> Get(int id)
         {
-            return await context.Companies.FirstOrDefaultAsync(x => x.CompanyID == id);
+            return await context.Companies.Include(e => e.Flags).FirstOrDefaultAsync(x => x.CompanyID == id);
         }
 
         [HttpPost]
-        public async Task<ActionResult> Post(Company company)
+        public async Task<ActionResult> Post(CompanyDto company)
         {
-            context.Add(company);
+            if (company.Flags == null)
+                return BadRequest();
+
+            var _company = new Company
+            {
+                CompanyName = company.CompanyName,
+                Description = company.Description,
+                IsActive = true,
+                Flags = mapper.Map<CompanyDataFlags>(company.Flags)
+            };
+
+            context.Add(_company);
+
             await context.SaveChangesAsync();
-            return new CreatedAtRouteResult("getCompany", new { id = company.CompanyID }, company);
+            return new CreatedAtRouteResult("getCompany", new { id = _company.CompanyID }, _company);
         }
 
         [HttpPut]
         public async Task<ActionResult> Put(Company company)
         {
             context.Entry(company).State = EntityState.Modified;
+            context.Entry(company.Flags).State = EntityState.Modified;
             await context.SaveChangesAsync();
             return new CreatedAtRouteResult("getCompany", new { id = company.CompanyID }, company); ;
         }
@@ -46,8 +63,10 @@ namespace DigitalPIR.Server.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {
-            var company = new Company { CompanyID = id };
+            var company = Get(id).Result.Value;
+            var flags = company.Flags;
             context.Remove(company);
+            context.Remove(flags);
             await context.SaveChangesAsync();
             return NoContent();
         }

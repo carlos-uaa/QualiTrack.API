@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace DigitalPIR.Server.Models
 {
@@ -9,8 +10,6 @@ namespace DigitalPIR.Server.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int DataFlagsSetID { get; set; }
 
-        public int CompanyID { get; set; }
-        public Company Company { get; set; }
         public bool UsesAditionalPartNumber { get; set; }
         public bool UsesShop { get; set; }
         public bool UsesCompanyStaff { get; set; }

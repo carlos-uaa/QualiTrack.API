@@ -39,10 +39,15 @@ namespace DigitalPIR.Server.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<int>("FlagsDataFlagsSetID")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
                     b.HasKey("CompanyID");
+
+                    b.HasIndex("FlagsDataFlagsSetID");
 
                     b.ToTable("Companies");
                 });
@@ -54,9 +59,6 @@ namespace DigitalPIR.Server.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DataFlagsSetID"));
-
-                    b.Property<int>("CompanyID")
-                        .HasColumnType("int");
 
                     b.Property<bool>("ShowsAdministrativeCharge")
                         .HasColumnType("bit");
@@ -80,9 +82,6 @@ namespace DigitalPIR.Server.Migrations
                         .HasColumnType("bit");
 
                     b.HasKey("DataFlagsSetID");
-
-                    b.HasIndex("CompanyID")
-                        .IsUnique();
 
                     b.ToTable("CompanyDataFlags");
                 });
@@ -625,15 +624,15 @@ namespace DigitalPIR.Server.Migrations
                     b.ToTable("VehicleModels");
                 });
 
-            modelBuilder.Entity("DigitalPIR.Server.Models.CompanyDataFlags", b =>
+            modelBuilder.Entity("DigitalPIR.Server.Models.Company", b =>
                 {
-                    b.HasOne("DigitalPIR.Server.Models.Company", "Company")
-                        .WithOne("Flags")
-                        .HasForeignKey("DigitalPIR.Server.Models.CompanyDataFlags", "CompanyID")
+                    b.HasOne("DigitalPIR.Server.Models.CompanyDataFlags", "Flags")
+                        .WithMany()
+                        .HasForeignKey("FlagsDataFlagsSetID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Company");
+                    b.Navigation("Flags");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.ContactGroup", b =>
@@ -915,12 +914,6 @@ namespace DigitalPIR.Server.Migrations
                         .IsRequired();
 
                     b.Navigation("Company");
-                });
-
-            modelBuilder.Entity("DigitalPIR.Server.Models.Company", b =>
-                {
-                    b.Navigation("Flags")
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.ContactGroup", b =>

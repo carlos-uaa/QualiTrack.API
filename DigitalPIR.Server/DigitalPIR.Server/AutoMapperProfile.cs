@@ -10,6 +10,9 @@ namespace DigitalPIR.Server
         {
             CreateMap<Users, UserDto>();
             CreateMap<UserDto, Users>();
+
+            CreateMap<CompanyDataFlags, CompanyFlagsDto>();
+            CreateMap<CompanyFlagsDto, CompanyDataFlags>();
         }
     }
 }
