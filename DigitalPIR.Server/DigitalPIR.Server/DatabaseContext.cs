@@ -54,7 +54,7 @@ namespace DigitalPIR.Server
             modelBuilder.Entity<Users>(e =>
             {
                 e.HasOne(p => p.UserType)
-                .WithOne()
+                .WithMany()
                 .OnDelete(DeleteBehavior.Restrict);
             });
 

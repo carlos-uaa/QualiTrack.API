@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using DigitalPIR.Server.Models;
 using Microsoft.EntityFrameworkCore;
+using DigitalPIR.Server.DTOs;
+using AutoMapper;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -9,16 +11,18 @@ namespace DigitalPIR.Server.Controllers
     public class SupplierController : ControllerBase
     {
         private readonly DatabaseContext context;
+        private readonly IMapper mapper;
 
-        public SupplierController(DatabaseContext _context)
+        public SupplierController(DatabaseContext _context, IMapper mapper)
         {
             this.context = _context;
+            this.mapper = mapper;
         }
 
         [HttpGet]
         public async Task<ActionResult<List<Supplier>>> Get()
         {
-            return await context.Suppliers.ToListAsync();
+            return await context.Suppliers.Include(e=>e.Contacts).Include(e=>e.Contacts.Contacts).ToListAsync();
         }
 
         [HttpGet("{id}", Name = "GetSupplier")]
@@ -28,11 +32,30 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpPost]
-        public async Task<Supplier?> Post(Supplier supplier)
+        public async Task<Supplier?> Post(SupplierDto supplier)
         {
-            context.Add(supplier);
+            var _supplier = new Supplier
+            {
+                SupplierName = supplier.SupplierName,
+                CountryCode = supplier.CountryCode,
+                SupplierNumber = supplier.SupplierNumber,
+                Contacts = new ContactGroup
+                {
+                    Description = supplier.ContactGroup.Description,
+                    Contacts = new List<Users>()
+                }
+            };
+
+
+            for(int i=0; i<supplier.ContactGroup.Contacts.Count; i++)
+            {
+                _supplier.Contacts.Contacts.Add(
+                    await context.Users.FirstOrDefaultAsync(e=> e.UserID == supplier.ContactGroup.Contacts.ToList()[i]));
+            }
+
+            context.Add(_supplier);
             await context.SaveChangesAsync();
-            return (Supplier)new CreatedAtRouteResult("GetSupplier", new { id = supplier.SupplierID }, supplier).Value;
+            return (Supplier)new CreatedAtRouteResult("GetSupplier", new { id = _supplier.SupplierID }, _supplier).Value;
         }
 
         [HttpPut]

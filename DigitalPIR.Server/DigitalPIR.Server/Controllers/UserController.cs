@@ -47,8 +47,11 @@ namespace DigitalPIR.Server.Controllers
                 ID = user.ID,
                 JobTitle = user.JobTitle,
                 UserPrincipalName = user.UserPrincipalName,
-                UserType = type,
+                UserType = type
             };
+
+            //_user.UserTypeID = type.UserTypeID;
+            //_user.UserType = type;
 
             context.Users.Add(_user);
             await context.SaveChangesAsync();

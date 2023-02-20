@@ -13,6 +13,9 @@ namespace DigitalPIR.Server
 
             CreateMap<CompanyDataFlags, CompanyFlagsDto>();
             CreateMap<CompanyFlagsDto, CompanyDataFlags>();
+
+            CreateMap<ContactGroup, ContactGroupDto>();
+            CreateMap<ContactGroupDto, ContactGroup>();
         }
     }
 }
