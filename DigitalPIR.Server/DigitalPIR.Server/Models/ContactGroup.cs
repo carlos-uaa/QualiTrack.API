@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace DigitalPIR.Server.Models
 {
@@ -14,6 +15,8 @@ namespace DigitalPIR.Server.Models
         public string Description { get; set; }
 
         public int SupplierID { get; set; }
+
+        [JsonIgnore]
         public Supplier Supplier { get; set; }
     }
 }

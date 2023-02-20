@@ -587,8 +587,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasIndex("ContactGroupId");
 
-                    b.HasIndex("UserTypeID")
-                        .IsUnique();
+                    b.HasIndex("UserTypeID");
 
                     b.ToTable("Users");
                 });
@@ -897,8 +896,8 @@ namespace DigitalPIR.Server.Migrations
                         .HasForeignKey("ContactGroupId");
 
                     b.HasOne("DigitalPIR.Server.Models.UserType", "UserType")
-                        .WithOne()
-                        .HasForeignKey("DigitalPIR.Server.Models.Users", "UserTypeID")
+                        .WithMany()
+                        .HasForeignKey("UserTypeID")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
