@@ -23,8 +23,8 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<Users>>> GetUsers()
         {
-            //return await context.Users.Include(c=>c.UserType).ToListAsync();
-            return await context.Users.ToListAsync();
+            return await context.Users.Include(c=>c.UserType).ToListAsync();
+            //return await context.Users.ToListAsync();
         }
 
         [HttpGet("{id}", Name = "GetUser")]
