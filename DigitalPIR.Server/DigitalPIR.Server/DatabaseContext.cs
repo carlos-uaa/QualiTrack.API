@@ -56,8 +56,20 @@ namespace DigitalPIR.Server
                 e.HasOne(p => p.UserType)
                 .WithMany()
                 .OnDelete(DeleteBehavior.Restrict);
+
             });
 
+            modelBuilder.Entity<ContactGroup>(e=>
+            {
+                e.HasMany(p => p.Contacts)
+                .WithMany("ContactGroupId")
+                .UsingEntity<Dictionary<string, object>>(
+                    "ContactsRelations",
+                    x => x.HasOne<Users>().WithMany().OnDelete(DeleteBehavior.Cascade),
+                    x => x.HasOne<ContactGroup>().WithMany().OnDelete(DeleteBehavior.Cascade)
+                    );
+                //.OnDelete(DeleteBehavior.SetNull);
+            });
         }
 
     }

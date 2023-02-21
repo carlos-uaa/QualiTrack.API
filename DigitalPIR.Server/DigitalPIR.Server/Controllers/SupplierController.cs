@@ -22,7 +22,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<Supplier>>> Get()
         {
-            return await context.Suppliers.Include(e=>e.Contacts).Include(e=>e.Contacts.Contacts).ToListAsync();
+            return await context.Suppliers.Include(e=>e.Contacts).ThenInclude(l=>l.Contacts).ToListAsync();
         }
 
         [HttpGet("{id}", Name = "GetSupplier")]
@@ -41,16 +41,16 @@ namespace DigitalPIR.Server.Controllers
                 SupplierNumber = supplier.SupplierNumber,
                 Contacts = new ContactGroup
                 {
-                    Description = supplier.ContactGroup.Description,
+                    Description = supplier.Contacts.Description,
                     Contacts = new List<Users>()
                 }
             };
 
 
-            for(int i=0; i<supplier.ContactGroup.Contacts.Count; i++)
+            for(int i=0; i<supplier.Contacts.Contacts.Count; i++)
             {
                 _supplier.Contacts.Contacts.Add(
-                    await context.Users.FirstOrDefaultAsync(e=> e.UserID == supplier.ContactGroup.Contacts.ToList()[i]));
+                    await context.Users.FirstOrDefaultAsync(e=> e.UserID == supplier.Contacts.Contacts.ToList()[i]));
             }
 
             context.Add(_supplier);
@@ -59,11 +59,27 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpPut]
-        public async Task<Supplier?> Put(Supplier supplier)
+        public async Task<Supplier?> Put(SupplierDto supplier)
         {
-            context.Entry(supplier).State = EntityState.Modified;
+
+            var _supplier = await context.Suppliers.Include(x=>x.Contacts).Include(x=>x.Contacts.Contacts).FirstOrDefaultAsync(e=>e.SupplierID == supplier.SupplierID);
+
+            _supplier.SupplierName = supplier.SupplierName;
+            _supplier.SupplierNumber = supplier.SupplierNumber;
+            _supplier.CountryCode = supplier.CountryCode;
+            _supplier.Contacts.Description = supplier.Contacts.Description;
+
+            var someList = new List<Users>(); 
+
+            foreach(var ids in supplier.Contacts.Contacts)
+            {
+                someList.Add(context.Users.Find(ids));
+            }
+
+            _supplier.Contacts.Contacts = someList;
+
             await context.SaveChangesAsync();
-            return (Supplier)new CreatedAtRouteResult("GetSupplier", new { id = supplier.SupplierID }, supplier).Value;
+            return (Supplier)new CreatedAtRouteResult("GetSupplier", new { id = _supplier.SupplierID }, _supplier).Value;
         }
 
         [HttpDelete("{id}")]

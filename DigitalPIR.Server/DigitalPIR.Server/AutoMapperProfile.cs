@@ -16,6 +16,9 @@ namespace DigitalPIR.Server
 
             CreateMap<ContactGroup, ContactGroupDto>();
             CreateMap<ContactGroupDto, ContactGroup>();
+
+            CreateMap<Supplier, SupplierDto>();
+            CreateMap<SupplierDto, Supplier>();
         }
     }
 }

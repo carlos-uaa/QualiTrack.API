@@ -22,6 +22,21 @@ namespace DigitalPIR.Server.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ContactsRelations", b =>
+                {
+                    b.Property<int>("ContactGroupId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ContactsUserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ContactGroupId", "ContactsUserID");
+
+                    b.HasIndex("ContactsUserID");
+
+                    b.ToTable("ContactsRelations");
+                });
+
             modelBuilder.Entity("DigitalPIR.Server.Models.Company", b =>
                 {
                     b.Property<int>("CompanyID")
@@ -559,9 +574,6 @@ namespace DigitalPIR.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UserID"));
 
-                    b.Property<int?>("ContactGroupId")
-                        .HasColumnType("int");
-
                     b.Property<string>("DisplayName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -584,8 +596,6 @@ namespace DigitalPIR.Server.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("UserID");
-
-                    b.HasIndex("ContactGroupId");
 
                     b.HasIndex("UserTypeID");
 
@@ -621,6 +631,21 @@ namespace DigitalPIR.Server.Migrations
                     b.HasIndex("CompanyID");
 
                     b.ToTable("VehicleModels");
+                });
+
+            modelBuilder.Entity("ContactsRelations", b =>
+                {
+                    b.HasOne("DigitalPIR.Server.Models.ContactGroup", null)
+                        .WithMany()
+                        .HasForeignKey("ContactGroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DigitalPIR.Server.Models.Users", null)
+                        .WithMany()
+                        .HasForeignKey("ContactsUserID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Company", b =>
@@ -891,10 +916,6 @@ namespace DigitalPIR.Server.Migrations
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Users", b =>
                 {
-                    b.HasOne("DigitalPIR.Server.Models.ContactGroup", null)
-                        .WithMany("Contacts")
-                        .HasForeignKey("ContactGroupId");
-
                     b.HasOne("DigitalPIR.Server.Models.UserType", "UserType")
                         .WithMany()
                         .HasForeignKey("UserTypeID")
@@ -913,11 +934,6 @@ namespace DigitalPIR.Server.Migrations
                         .IsRequired();
 
                     b.Navigation("Company");
-                });
-
-            modelBuilder.Entity("DigitalPIR.Server.Models.ContactGroup", b =>
-                {
-                    b.Navigation("Contacts");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR", b =>
