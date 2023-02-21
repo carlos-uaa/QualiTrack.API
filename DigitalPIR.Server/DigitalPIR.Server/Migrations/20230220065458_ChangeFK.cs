@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace DigitalPIR.Server.Migrations
 {
     /// <inheritdoc />
-    public partial class updated : Migration
+    public partial class ChangeFK : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -130,6 +130,29 @@ namespace DigitalPIR.Server.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Users",
+                columns: table => new
+                {
+                    UserID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ID = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    UserPrincipalName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    DisplayName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    JobTitle = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    UserTypeID = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Users", x => x.UserID);
+                    table.ForeignKey(
+                        name: "FK_Users_UserTypes_UserTypeID",
+                        column: x => x.UserTypeID,
+                        principalTable: "UserTypes",
+                        principalColumn: "UserTypeID",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "VehicleModels",
                 columns: table => new
                 {
@@ -152,87 +175,27 @@ namespace DigitalPIR.Server.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Users",
+                name: "ContactsRelations",
                 columns: table => new
                 {
-                    UserID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    ID = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    UserPrincipalName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    DisplayName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    JobTitle = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    UserTypeID = table.Column<int>(type: "int", nullable: false),
-                    ContactGroupId = table.Column<int>(type: "int", nullable: true)
+                    ContactGroupId = table.Column<int>(type: "int", nullable: false),
+                    ContactsUserID = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Users", x => x.UserID);
+                    table.PrimaryKey("PK_ContactsRelations", x => new { x.ContactGroupId, x.ContactsUserID });
                     table.ForeignKey(
-                        name: "FK_Users_ContactGroups_ContactGroupId",
+                        name: "FK_ContactsRelations_ContactGroups_ContactGroupId",
                         column: x => x.ContactGroupId,
                         principalTable: "ContactGroups",
-                        principalColumn: "ContactGroupId");
-                    table.ForeignKey(
-                        name: "FK_Users_UserTypes_UserTypeID",
-                        column: x => x.UserTypeID,
-                        principalTable: "UserTypes",
-                        principalColumn: "UserTypeID",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "PartsMaster",
-                columns: table => new
-                {
-                    PartID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    CompanyID = table.Column<int>(type: "int", nullable: false),
-                    PartNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    AditionalPartNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    ModelID = table.Column<int>(type: "int", nullable: true),
-                    CompasStaffUserID = table.Column<int>(type: "int", nullable: false),
-                    MotherCompanyStaffUserID = table.Column<int>(type: "int", nullable: false),
-                    PartDescription = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    SupplierInfoSupplierID = table.Column<int>(type: "int", nullable: false),
-                    PlantID = table.Column<int>(type: "int", nullable: false),
-                    Shop = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_PartsMaster", x => x.PartID);
-                    table.ForeignKey(
-                        name: "FK_PartsMaster_Companies_CompanyID",
-                        column: x => x.CompanyID,
-                        principalTable: "Companies",
-                        principalColumn: "CompanyID",
+                        principalColumn: "ContactGroupId",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_PartsMaster_Plants_PlantID",
-                        column: x => x.PlantID,
-                        principalTable: "Plants",
-                        principalColumn: "PlantID",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_PartsMaster_Suppliers_SupplierInfoSupplierID",
-                        column: x => x.SupplierInfoSupplierID,
-                        principalTable: "Suppliers",
-                        principalColumn: "SupplierID",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_PartsMaster_Users_CompasStaffUserID",
-                        column: x => x.CompasStaffUserID,
+                        name: "FK_ContactsRelations_Users_ContactsUserID",
+                        column: x => x.ContactsUserID,
                         principalTable: "Users",
-                        principalColumn: "UserID");
-                    table.ForeignKey(
-                        name: "FK_PartsMaster_Users_MotherCompanyStaffUserID",
-                        column: x => x.MotherCompanyStaffUserID,
-                        principalTable: "Users",
-                        principalColumn: "UserID");
-                    table.ForeignKey(
-                        name: "FK_PartsMaster_VehicleModels_ModelID",
-                        column: x => x.ModelID,
-                        principalTable: "VehicleModels",
-                        principalColumn: "ModelID");
+                        principalColumn: "UserID",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -294,70 +257,58 @@ namespace DigitalPIR.Server.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Notifications",
+                name: "PartsMaster",
                 columns: table => new
                 {
-                    NotificationID = table.Column<int>(type: "int", nullable: false)
+                    PartID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    MadeBy = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    PartID = table.Column<int>(type: "int", nullable: false),
-                    StaffUserID = table.Column<int>(type: "int", nullable: false),
-                    IsAccepted = table.Column<bool>(type: "bit", nullable: false),
-                    EntryDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    CompanyID = table.Column<int>(type: "int", nullable: false),
+                    PartNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    AditionalPartNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    ModelID = table.Column<int>(type: "int", nullable: true),
+                    CompasStaffUserID = table.Column<int>(type: "int", nullable: false),
+                    MotherCompanyStaffUserID = table.Column<int>(type: "int", nullable: false),
+                    PartDescription = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    SupplierInfoSupplierID = table.Column<int>(type: "int", nullable: false),
+                    PlantID = table.Column<int>(type: "int", nullable: false),
+                    Shop = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Notifications", x => x.NotificationID);
+                    table.PrimaryKey("PK_PartsMaster", x => x.PartID);
                     table.ForeignKey(
-                        name: "FK_Notifications_PartsMaster_PartID",
-                        column: x => x.PartID,
-                        principalTable: "PartsMaster",
-                        principalColumn: "PartID",
+                        name: "FK_PartsMaster_Companies_CompanyID",
+                        column: x => x.CompanyID,
+                        principalTable: "Companies",
+                        principalColumn: "CompanyID",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Notifications_Users_StaffUserID",
-                        column: x => x.StaffUserID,
+                        name: "FK_PartsMaster_Plants_PlantID",
+                        column: x => x.PlantID,
+                        principalTable: "Plants",
+                        principalColumn: "PlantID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_PartsMaster_Suppliers_SupplierInfoSupplierID",
+                        column: x => x.SupplierInfoSupplierID,
+                        principalTable: "Suppliers",
+                        principalColumn: "SupplierID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_PartsMaster_Users_CompasStaffUserID",
+                        column: x => x.CompasStaffUserID,
                         principalTable: "Users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "FaultyParts",
-                columns: table => new
-                {
-                    FaultyPartId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    PIRID = table.Column<int>(type: "int", nullable: false),
-                    PartID = table.Column<int>(type: "int", nullable: false),
-                    Quantity = table.Column<int>(type: "int", nullable: false),
-                    AnalysisResponsable = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    StaffUserID = table.Column<int>(type: "int", nullable: false),
-                    EntryDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Group = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Comments = table.Column<string>(type: "nvarchar(max)", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_FaultyParts", x => x.FaultyPartId);
+                        principalColumn: "UserID");
                     table.ForeignKey(
-                        name: "FK_FaultyParts_PIR_PIRID",
-                        column: x => x.PIRID,
-                        principalTable: "PIR",
-                        principalColumn: "PIRID",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_FaultyParts_PartsMaster_PartID",
-                        column: x => x.PartID,
-                        principalTable: "PartsMaster",
-                        principalColumn: "PartID",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_FaultyParts_Users_StaffUserID",
-                        column: x => x.StaffUserID,
+                        name: "FK_PartsMaster_Users_MotherCompanyStaffUserID",
+                        column: x => x.MotherCompanyStaffUserID,
                         principalTable: "Users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "UserID");
+                    table.ForeignKey(
+                        name: "FK_PartsMaster_VehicleModels_ModelID",
+                        column: x => x.ModelID,
+                        principalTable: "VehicleModels",
+                        principalColumn: "ModelID");
                 });
 
             migrationBuilder.CreateTable(
@@ -435,6 +386,73 @@ namespace DigitalPIR.Server.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "FaultyParts",
+                columns: table => new
+                {
+                    FaultyPartId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PIRID = table.Column<int>(type: "int", nullable: false),
+                    PartID = table.Column<int>(type: "int", nullable: false),
+                    Quantity = table.Column<int>(type: "int", nullable: false),
+                    AnalysisResponsable = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    StaffUserID = table.Column<int>(type: "int", nullable: false),
+                    EntryDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Group = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Comments = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_FaultyParts", x => x.FaultyPartId);
+                    table.ForeignKey(
+                        name: "FK_FaultyParts_PIR_PIRID",
+                        column: x => x.PIRID,
+                        principalTable: "PIR",
+                        principalColumn: "PIRID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_FaultyParts_PartsMaster_PartID",
+                        column: x => x.PartID,
+                        principalTable: "PartsMaster",
+                        principalColumn: "PartID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_FaultyParts_Users_StaffUserID",
+                        column: x => x.StaffUserID,
+                        principalTable: "Users",
+                        principalColumn: "UserID",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Notifications",
+                columns: table => new
+                {
+                    NotificationID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    MadeBy = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    PartID = table.Column<int>(type: "int", nullable: false),
+                    StaffUserID = table.Column<int>(type: "int", nullable: false),
+                    IsAccepted = table.Column<bool>(type: "bit", nullable: false),
+                    EntryDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Notifications", x => x.NotificationID);
+                    table.ForeignKey(
+                        name: "FK_Notifications_PartsMaster_PartID",
+                        column: x => x.PartID,
+                        principalTable: "PartsMaster",
+                        principalColumn: "PartID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Notifications_Users_StaffUserID",
+                        column: x => x.StaffUserID,
+                        principalTable: "Users",
+                        principalColumn: "UserID",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "ReviewedParts",
                 columns: table => new
                 {
@@ -477,6 +495,11 @@ namespace DigitalPIR.Server.Migrations
                 table: "ContactGroups",
                 column: "SupplierID",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ContactsRelations_ContactsUserID",
+                table: "ContactsRelations",
+                column: "ContactsUserID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_FaultyParts_PartID",
@@ -592,15 +615,9 @@ namespace DigitalPIR.Server.Migrations
                 column: "PIRID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Users_ContactGroupId",
-                table: "Users",
-                column: "ContactGroupId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Users_UserTypeID",
                 table: "Users",
-                column: "UserTypeID",
-                unique: true);
+                column: "UserTypeID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_VehicleModels_CompanyID",
@@ -611,6 +628,9 @@ namespace DigitalPIR.Server.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "ContactsRelations");
+
             migrationBuilder.DropTable(
                 name: "FaultyParts");
 
@@ -630,6 +650,9 @@ namespace DigitalPIR.Server.Migrations
                 name: "ReviewedParts");
 
             migrationBuilder.DropTable(
+                name: "ContactGroups");
+
+            migrationBuilder.DropTable(
                 name: "PIR");
 
             migrationBuilder.DropTable(
@@ -642,22 +665,19 @@ namespace DigitalPIR.Server.Migrations
                 name: "Plants");
 
             migrationBuilder.DropTable(
+                name: "Suppliers");
+
+            migrationBuilder.DropTable(
                 name: "Users");
 
             migrationBuilder.DropTable(
                 name: "VehicleModels");
 
             migrationBuilder.DropTable(
-                name: "ContactGroups");
-
-            migrationBuilder.DropTable(
                 name: "UserTypes");
 
             migrationBuilder.DropTable(
                 name: "Companies");
-
-            migrationBuilder.DropTable(
-                name: "Suppliers");
 
             migrationBuilder.DropTable(
                 name: "CompanyDataFlags");

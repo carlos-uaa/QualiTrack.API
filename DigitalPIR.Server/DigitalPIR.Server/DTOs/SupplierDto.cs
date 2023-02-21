@@ -2,12 +2,13 @@
 {
     public class SupplierDto
     {
+        public int SupplierID { get; set; }
         public string SupplierNumber { get; set; } = string.Empty;
 
         public string CountryCode { get; set; } = string.Empty;
 
         public string SupplierName { get; set; } = string.Empty;
 
-        public ContactGroupDto ContactGroup { get; set; } 
+        public ContactGroupDto Contacts { get; set; } 
     }
 }
