@@ -1,6 +1,7 @@
 ﻿using DigitalPIR.Server.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using DigitalPIR.Server.DTOs;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -28,9 +29,54 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> Post(PartMaster part)
+        public async Task<ActionResult> Post(PartMasterDto part)
         {
-            context.Add(part);
+            var supplier = await context.Suppliers.FindAsync(part.SupplierInfo.SupplierID);
+
+            if (supplier == null)
+                return NotFound();
+
+            var company = await context.Companies.FindAsync(part.Company.CompanyID);
+
+            if (company == null)
+                return NotFound();
+
+            var model = await context.VehicleModels.FindAsync(part.Model.ModelID);
+
+            if (model == null)
+                return NotFound();
+
+            var compas = await context.Users.FindAsync(part.CompasStaffUserID);
+
+            if (compas == null)
+                return NotFound();
+
+            var mtcompany = await context.Users.FindAsync(part.MotherCompanyStaffUserID);
+
+            if (mtcompany == null)
+                return NotFound();
+
+            var plant = await context.Plants.FindAsync(part.Plant.PlantID);
+
+            if (plant == null)
+                return NotFound();
+
+            var _part = new PartMaster
+            {
+                PartID = part.PartID,
+                Company = company,
+                PartNumber = part.PartNumber,
+                AditionalPartNumber = part.AditionalPartNumber,
+                Model = model,
+                CompasStaff = compas,
+                MotherCompanyStaff = mtcompany,
+                PartDescription = part.PartDescription,
+                SupplierInfo = supplier,
+                Plant = plant,
+                Shop = part.Shop
+            };
+
+            context.Add(_part);
             await context.SaveChangesAsync();
             return new CreatedAtRouteResult("getPart", new { partNumber = part.PartNumber }, part);
         }

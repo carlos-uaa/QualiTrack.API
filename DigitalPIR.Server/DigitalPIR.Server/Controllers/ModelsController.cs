@@ -30,7 +30,8 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<VehicleModel>>> Get()
         {
-            return await context.VehicleModels.ToListAsync();
+
+            return await context.VehicleModels.Include(e => e.Company).ToListAsync();
         }
 
         [HttpGet("{modelId}", Name = "getModel")]
