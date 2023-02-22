@@ -42,6 +42,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpPost]
         public async Task<ActionResult> Post(VehicleModel vehicleModel)
         {
+            vehicleModel.Company = await context.Companies.FirstOrDefaultAsync( c => c.CompanyID == vehicleModel.Company.CompanyID);
             context.Add(vehicleModel);
             await context.SaveChangesAsync();
             return new CreatedAtRouteResult("getModel", new { modelId = vehicleModel.ModelID}, vehicleModel);

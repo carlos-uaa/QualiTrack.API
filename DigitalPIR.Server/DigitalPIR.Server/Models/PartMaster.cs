@@ -19,7 +19,7 @@ namespace DigitalPIR.Server.Models
 
         [MaxLength(50)]
         [StringLength(50)]
-        public string AditionalPartNumber { get; set; }
+        public string? AditionalPartNumber { get; set; }
 
         public VehicleModel? Model { get; set; }
 
@@ -28,20 +28,20 @@ namespace DigitalPIR.Server.Models
         public Users CompasStaff { get; set; }
 
         [ForeignKey("MotherCompanyStaff")]
-        public int MotherCompanyStaffUserID { get; set; }
-        public Users MotherCompanyStaff { get; set; }
+        public int? MotherCompanyStaffUserID { get; set; }
+        public Users? MotherCompanyStaff { get; set; }
 
         [Required]
         [MaxLength(50)]
         [StringLength(50)]
         public string PartDescription { get; set; }
 
-        public Supplier SupplierInfo { get; set; }
+        public Supplier? SupplierInfo { get; set; }
 
-        public Plants Plant { get; set; }
+        public Plants? Plant { get; set; }
 
         [MaxLength(50)]
         [StringLength(50)]
-        public string Shop { get; set; }
+        public string? Shop { get; set; }
     }
 }

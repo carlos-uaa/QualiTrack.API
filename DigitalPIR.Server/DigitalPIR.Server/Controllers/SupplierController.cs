@@ -78,6 +78,7 @@ namespace DigitalPIR.Server.Controllers
 
             _supplier.Contacts.Contacts = someList;
 
+
             await context.SaveChangesAsync();
             return (Supplier)new CreatedAtRouteResult("GetSupplier", new { id = _supplier.SupplierID }, _supplier).Value;
         }

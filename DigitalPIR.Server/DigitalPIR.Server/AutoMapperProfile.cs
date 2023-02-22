@@ -19,6 +19,9 @@ namespace DigitalPIR.Server
 
             CreateMap<Supplier, SupplierDto>();
             CreateMap<SupplierDto, Supplier>();
+
+            CreateMap<PartMaster, PartsDto>();
+            CreateMap<PartsDto, PartMaster>();
         }
     }
 }
