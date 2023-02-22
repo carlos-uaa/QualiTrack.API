@@ -439,7 +439,6 @@ namespace DigitalPIR.Server.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PartID"));
 
                     b.Property<string>("AditionalPartNumber")
-                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
@@ -452,7 +451,7 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int?>("ModelID")
                         .HasColumnType("int");
 
-                    b.Property<int>("MotherCompanyStaffUserID")
+                    b.Property<int?>("MotherCompanyStaffUserID")
                         .HasColumnType("int");
 
                     b.Property<string>("PartDescription")
@@ -465,28 +464,25 @@ namespace DigitalPIR.Server.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<int>("PlantID")
+                    b.Property<int?>("PlantID")
                         .HasColumnType("int");
 
                     b.Property<string>("Shop")
-                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<int>("SupplierInfoSupplierID")
+                    b.Property<int?>("SupplierInfoSupplierID")
                         .HasColumnType("int");
 
                     b.HasKey("PartID");
 
                     b.HasIndex("CompanyID");
 
-                    b.HasIndex("CompasStaffUserID")
-                        .IsUnique();
+                    b.HasIndex("CompasStaffUserID");
 
                     b.HasIndex("ModelID");
 
-                    b.HasIndex("MotherCompanyStaffUserID")
-                        .IsUnique();
+                    b.HasIndex("MotherCompanyStaffUserID");
 
                     b.HasIndex("PlantID");
 
@@ -874,8 +870,8 @@ namespace DigitalPIR.Server.Migrations
                         .IsRequired();
 
                     b.HasOne("DigitalPIR.Server.Models.Users", "CompasStaff")
-                        .WithOne()
-                        .HasForeignKey("DigitalPIR.Server.Models.PartMaster", "CompasStaffUserID")
+                        .WithMany()
+                        .HasForeignKey("CompasStaffUserID")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
@@ -884,22 +880,17 @@ namespace DigitalPIR.Server.Migrations
                         .HasForeignKey("ModelID");
 
                     b.HasOne("DigitalPIR.Server.Models.Users", "MotherCompanyStaff")
-                        .WithOne()
-                        .HasForeignKey("DigitalPIR.Server.Models.PartMaster", "MotherCompanyStaffUserID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .WithMany()
+                        .HasForeignKey("MotherCompanyStaffUserID")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("DigitalPIR.Server.Models.Plants", "Plant")
                         .WithMany()
-                        .HasForeignKey("PlantID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("PlantID");
 
                     b.HasOne("DigitalPIR.Server.Models.Supplier", "SupplierInfo")
                         .WithMany()
-                        .HasForeignKey("SupplierInfoSupplierID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("SupplierInfoSupplierID");
 
                     b.Navigation("Company");
 

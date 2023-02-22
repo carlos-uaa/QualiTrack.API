@@ -1,7 +1,8 @@
-﻿using DigitalPIR.Server.Models;
+﻿using AutoMapper;
+using DigitalPIR.Server.DTOs;
+using DigitalPIR.Server.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using DigitalPIR.Server.DTOs;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -10,10 +11,12 @@ namespace DigitalPIR.Server.Controllers
     public class PartMasterController : ControllerBase
     {
         private readonly DatabaseContext context;
+        private readonly IMapper mapper;
 
-        public PartMasterController(DatabaseContext context)
+        public PartMasterController(DatabaseContext context, IMapper mapper)
         {
             this.context = context;
+            this.mapper = mapper;
         }
 
         [HttpGet]
@@ -29,64 +32,52 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> Post(PartMasterDto part)
+        public async Task<ActionResult> Post(PartsDto part)
         {
-            var supplier = await context.Suppliers.FindAsync(part.SupplierInfo.SupplierID);
+            PartMaster _part = new PartMaster();
+            _part = mapper.Map<PartMaster>(part);
 
-            if (supplier == null)
-                return NotFound();
-
-            var company = await context.Companies.FindAsync(part.Company.CompanyID);
-
-            if (company == null)
-                return NotFound();
-
-            var model = await context.VehicleModels.FindAsync(part.Model.ModelID);
-
-            if (model == null)
-                return NotFound();
-
-            var compas = await context.Users.FindAsync(part.CompasStaffUserID);
-
-            if (compas == null)
-                return NotFound();
-
-            var mtcompany = await context.Users.FindAsync(part.MotherCompanyStaffUserID);
-
-            if (mtcompany == null)
-                return NotFound();
-
-            var plant = await context.Plants.FindAsync(part.Plant.PlantID);
-
-            if (plant == null)
-                return NotFound();
-
-            var _part = new PartMaster
+            _part.Company = context.Companies.FirstOrDefault(c => c.CompanyID == part.CompanyID);
+            _part.CompasStaff = context.Users.FirstOrDefault(u => u.UserID == part.CompasStaffUserID);
+            if (part.MotherCompanyStaffUserID != null)
             {
-                PartID = part.PartID,
-                Company = company,
-                PartNumber = part.PartNumber,
-                AditionalPartNumber = part.AditionalPartNumber,
-                Model = model,
-                CompasStaff = compas,
-                MotherCompanyStaff = mtcompany,
-                PartDescription = part.PartDescription,
-                SupplierInfo = supplier,
-                Plant = plant,
-                Shop = part.Shop
-            };
+                _part.MotherCompanyStaff = context.Users.FirstOrDefault(u => u.UserID == part.MotherCompanyStaffUserID);
+            }
+            _part.Model = context.VehicleModels.FirstOrDefault(m => m.ModelID == part.ModelID);
+            if (part.PlantID != null)
+            {
+                _part.Plant = context.Plants.FirstOrDefault(p => p.PlantID == part.PlantID);
+            }
+            _part.SupplierInfo = context.Suppliers.FirstOrDefault(s => s.SupplierID == part.SupplierInfoID);
 
             context.Add(_part);
             await context.SaveChangesAsync();
-            return new CreatedAtRouteResult("getPart", new { partNumber = part.PartNumber }, part);
+            return new CreatedAtRouteResult("getPart", new { partNumber = _part.PartNumber }, _part);
         }
 
         [HttpPut]
-        public async Task<ActionResult> Put (PartMaster part)
+        public async Task<ActionResult> Put (PartsDto part)
         {
-            context.Entry(part).State = EntityState.Modified;
+            //context.Entry(part).State = EntityState.Modified;
+            var _part = await context.PartsMaster.FirstOrDefaultAsync(p => p.PartID == part.PartID);
+
+            _part = mapper.Map<PartMaster>(part);
+
+            _part.Company = context.Companies.FirstOrDefault(c => c.CompanyID == part.CompanyID);
+            _part.CompasStaff = context.Users.FirstOrDefault(u => u.UserID == part.CompasStaffUserID);
+            if (part.MotherCompanyStaffUserID != null)
+            {
+                _part.MotherCompanyStaff = context.Users.FirstOrDefault(u => u.UserID == part.MotherCompanyStaffUserID);
+            }
+            _part.Model = context.VehicleModels.FirstOrDefault(m => m.ModelID == part.ModelID);
+            if (part.PlantID != null)
+            {
+                _part.Plant = context.Plants.FirstOrDefault(p => p.PlantID == part.PlantID);
+            }
+            _part.SupplierInfo = context.Suppliers.FirstOrDefault(s => s.SupplierID == part.SupplierInfoID);
+
             await context.SaveChangesAsync();
-            return new CreatedAtRouteResult("getPart", new { partNumber = part.PartNumber }, part);
+            return new CreatedAtRouteResult("getPart", new { partNumber = _part.PartNumber }, _part);
         }
 
         [HttpDelete("{partNumber}")]

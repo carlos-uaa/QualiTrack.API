@@ -42,12 +42,16 @@ namespace DigitalPIR.Server
                 e =>
                 {
                     e.HasOne(p => p.MotherCompanyStaff)
-                    .WithOne()
-                    .OnDelete(DeleteBehavior.NoAction);
+                    .WithMany()
+                    .OnDelete(DeleteBehavior.SetNull);
 
                     e.HasOne(p => p.CompasStaff)
-                    .WithOne()
+                    .WithMany()
                     .OnDelete(DeleteBehavior.NoAction);
+
+                    e.HasOne(p => p.Company)
+                    .WithMany()
+                    .OnDelete(DeleteBehavior.Cascade);
                 }
             );
 
