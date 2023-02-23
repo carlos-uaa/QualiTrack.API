@@ -59,8 +59,8 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult> Put (PartsDto part)
         {
             //context.Entry(part).State = EntityState.Modified;
-            var _part = await context.PartsMaster.FirstOrDefaultAsync(p => p.PartID == part.PartID);
-
+            //var _part = await context.PartsMaster.FirstOrDefaultAsync(p => p.PartID == part.PartID);
+            PartMaster _part = new PartMaster();
             _part = mapper.Map<PartMaster>(part);
 
             _part.Company = context.Companies.FirstOrDefault(c => c.CompanyID == part.CompanyID);
@@ -75,6 +75,8 @@ namespace DigitalPIR.Server.Controllers
                 _part.Plant = context.Plants.FirstOrDefault(p => p.PlantID == part.PlantID);
             }
             _part.SupplierInfo = context.Suppliers.FirstOrDefault(s => s.SupplierID == part.SupplierInfoID);
+
+            context.Entry(_part).State = EntityState.Modified;
 
             await context.SaveChangesAsync();
             return new CreatedAtRouteResult("getPart", new { partNumber = _part.PartNumber }, _part);
