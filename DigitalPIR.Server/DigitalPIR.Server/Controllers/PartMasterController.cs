@@ -22,7 +22,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<PartMaster>>> Get()
         {
-            return await context.PartsMaster.ToListAsync();
+            return await context.PartsMaster.Include(c => c.Company).ToListAsync();
         }
 
         [HttpGet("{partNumber}", Name = "getPart")]
@@ -82,10 +82,10 @@ namespace DigitalPIR.Server.Controllers
             return new CreatedAtRouteResult("getPart", new { partNumber = _part.PartNumber }, _part);
         }
 
-        [HttpDelete("{partNumber}")]
-        public async Task<ActionResult> Delete (string partNumber)
+        [HttpDelete("{partid}")]
+        public async Task<ActionResult> Delete (int partid)
         {
-            var part = new PartMaster { PartNumber = partNumber };
+            var part = new PartMaster { PartID = partid };
             context.Remove(part);
             await context.SaveChangesAsync();
             return NoContent();
