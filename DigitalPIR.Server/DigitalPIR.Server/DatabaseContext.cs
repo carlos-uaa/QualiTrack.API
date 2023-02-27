@@ -74,6 +74,14 @@ namespace DigitalPIR.Server
                     );
                 //.OnDelete(DeleteBehavior.SetNull);
             });
+
+            modelBuilder.Entity<PIR>(e=>
+            {
+                e.HasOne(p => p.Model)
+                .WithMany()
+                .OnDelete(DeleteBehavior.NoAction);
+            });
+
         }
 
     }

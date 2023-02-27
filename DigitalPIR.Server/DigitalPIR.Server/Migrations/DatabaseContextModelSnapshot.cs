@@ -310,6 +310,9 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int?>("MadeByUserID")
                         .HasColumnType("int");
 
+                    b.Property<int>("ModelID")
+                        .HasColumnType("int");
+
                     b.Property<int>("PIR_Status")
                         .HasColumnType("int");
 
@@ -342,6 +345,8 @@ namespace DigitalPIR.Server.Migrations
                     b.HasIndex("CompanyStaffUserID");
 
                     b.HasIndex("MadeByUserID");
+
+                    b.HasIndex("ModelID");
 
                     b.HasIndex("StaffUserID");
 
@@ -737,6 +742,12 @@ namespace DigitalPIR.Server.Migrations
                         .WithMany()
                         .HasForeignKey("MadeByUserID");
 
+                    b.HasOne("DigitalPIR.Server.Models.VehicleModel", "Model")
+                        .WithMany()
+                        .HasForeignKey("ModelID")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
                     b.HasOne("DigitalPIR.Server.Models.Users", "Staff")
                         .WithMany()
                         .HasForeignKey("StaffUserID");
@@ -775,6 +786,8 @@ namespace DigitalPIR.Server.Migrations
                     b.Navigation("CompanyStaff");
 
                     b.Navigation("MadeBy");
+
+                    b.Navigation("Model");
 
                     b.Navigation("Staff");
 

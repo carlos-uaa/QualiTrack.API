@@ -25,10 +25,10 @@ namespace DigitalPIR.Server.Controllers
             return await context.PartsMaster.Include(c => c.Company).ToListAsync();
         }
 
-        [HttpGet("{partNumber}", Name = "getPart")]
-        public async Task<ActionResult<PartMaster>> Get (string partNumber)
+        [HttpGet("{partID}", Name = "getPart")]
+        public async Task<ActionResult<PartMaster>> Get (int partID)
         {
-            return await context.PartsMaster.FirstOrDefaultAsync(x => x.PartNumber == partNumber);
+            return await context.PartsMaster.FirstOrDefaultAsync(x => x.PartID == partID);
         }
 
         [HttpPost]
@@ -52,15 +52,16 @@ namespace DigitalPIR.Server.Controllers
 
             context.Add(_part);
             await context.SaveChangesAsync();
-            return new CreatedAtRouteResult("getPart", new { partNumber = _part.PartNumber }, _part);
+            return new CreatedAtRouteResult("getPart", new { partID = _part.PartID }, _part);
         }
 
         [HttpPut]
         public async Task<ActionResult> Put (PartsDto part)
         {
             //context.Entry(part).State = EntityState.Modified;
-            //var _part = await context.PartsMaster.FirstOrDefaultAsync(p => p.PartID == part.PartID);
             PartMaster _part = new PartMaster();
+            //var _part = await context.PartsMaster.FirstOrDefaultAsync(p => p.PartID == part.PartID);
+
             _part = mapper.Map<PartMaster>(part);
 
             _part.Company = context.Companies.FirstOrDefault(c => c.CompanyID == part.CompanyID);
@@ -79,7 +80,7 @@ namespace DigitalPIR.Server.Controllers
             context.Entry(_part).State = EntityState.Modified;
 
             await context.SaveChangesAsync();
-            return new CreatedAtRouteResult("getPart", new { partNumber = _part.PartNumber }, _part);
+            return new CreatedAtRouteResult("getPart", new { partID = _part.PartID }, _part);
         }
 
         [HttpDelete("{partid}")]
