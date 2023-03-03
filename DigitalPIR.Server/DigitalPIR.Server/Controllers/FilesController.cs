@@ -38,7 +38,7 @@ namespace DigitalPIR.Server.Controllers
             return Ok(uploadedFiles); 
         }
 
-        public async Task<List<string[]>> GetDataTableFromExcel(IFormFile file)
+        protected async Task<List<string[]>> GetDataTableFromExcel(IFormFile file)
         {
             List<string[]> dtTable = new List<string[]>();
             List<string> Columns = new List<string>();

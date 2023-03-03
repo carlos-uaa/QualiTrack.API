@@ -290,6 +290,9 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int?>("CategoryDefectID")
                         .HasColumnType("int");
 
+                    b.Property<int>("CompanyID")
+                        .HasColumnType("int");
+
                     b.Property<int?>("CompanyStaffUserID")
                         .HasColumnType("int");
 
@@ -341,6 +344,8 @@ namespace DigitalPIR.Server.Migrations
                     b.HasKey("PIRID");
 
                     b.HasIndex("CategoryDefectID");
+
+                    b.HasIndex("CompanyID");
 
                     b.HasIndex("CompanyStaffUserID");
 
@@ -734,6 +739,12 @@ namespace DigitalPIR.Server.Migrations
                         .WithMany()
                         .HasForeignKey("CategoryDefectID");
 
+                    b.HasOne("DigitalPIR.Server.Models.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("DigitalPIR.Server.Models.Users", "CompanyStaff")
                         .WithMany()
                         .HasForeignKey("CompanyStaffUserID");
@@ -782,6 +793,8 @@ namespace DigitalPIR.Server.Migrations
                         });
 
                     b.Navigation("Category");
+
+                    b.Navigation("Company");
 
                     b.Navigation("CompanyStaff");
 

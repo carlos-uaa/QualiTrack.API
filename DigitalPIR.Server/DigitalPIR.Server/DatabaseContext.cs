@@ -80,6 +80,10 @@ namespace DigitalPIR.Server
                 e.HasOne(p => p.Model)
                 .WithMany()
                 .OnDelete(DeleteBehavior.NoAction);
+
+                e.HasOne(p => p.Company)
+                .WithMany()
+                .OnDelete(DeleteBehavior.Restrict);
             });
 
         }
