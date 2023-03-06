@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using DigitalPIR.Server.Models;
 using DigitalPIR.Server.DTOs;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using DocumentFormat.OpenXml.Spreadsheet;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -10,10 +12,12 @@ namespace DigitalPIR.Server.Controllers
     public class NotificationsController : ControllerBase
     {
         private readonly DatabaseContext context;
+        private readonly IMapper mapper;
 
-        public NotificationsController(DatabaseContext context)
+        public NotificationsController(DatabaseContext context, IMapper mapper)
         {
             this.context = context;
+            this.mapper = mapper;
         }
 
         [HttpGet]
@@ -31,15 +35,46 @@ namespace DigitalPIR.Server.Controllers
         [HttpPost]
         public async Task<ActionResult> Post(NotificationsDTO notification)
         {
-            context.Add(notification);
+            //Notification _noti = new Notification();
+            //_noti = mapper.Map<Notification>(notification);
+
+            //_noti.Part = context.PartsMaster.FirstOrDefault(x => x.PartID == notification.PartId);
+            //_noti.Staff = context.Users.FirstOrDefault(x => x.UserID == notification.StaffId);
+
+            var part = await context.PartsMaster.FindAsync(notification.PartId);
+
+            if (part == null)
+                return NotFound();
+
+            var staff = await context.Users.FindAsync(notification.StaffId);
+
+            if (staff == null)
+                return NotFound();
+
+            var _noti = new Notification
+            {
+                MadeBy = notification.MadeBy,
+                Part = part,
+                Staff = staff,
+                IsAccepted = notification.IsAccepted,
+                EntryDate = notification.EntryDate
+            };
+
+            context.Add(_noti);
             await context.SaveChangesAsync();
-            return new CreatedAtRouteResult("getNotification", new { modelId = notification.NotificationID }, notification);
+            return new CreatedAtRouteResult("getNotification", new { notificationId = notification.NotificationID }, notification);
         }
 
         [HttpPut]
         public async Task<ActionResult> Put(NotificationsDTO notification)
         {
-            context.Entry(notification).State = EntityState.Modified;
+            Notification _noti = new Notification();
+            _noti = mapper.Map<Notification>(notification);
+
+            _noti.Part = context.PartsMaster.FirstOrDefault(x => x.PartID == notification.PartId);
+            _noti.Staff = context.Users.FirstOrDefault(x => x.UserID == notification.StaffId);
+
+            context.Entry(_noti).State = EntityState.Modified;
             await context.SaveChangesAsync();
             return new CreatedAtRouteResult("getNotification", new { notification = notification.NotificationID }, notification);
         }

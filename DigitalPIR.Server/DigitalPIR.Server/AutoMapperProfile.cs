@@ -22,6 +22,9 @@ namespace DigitalPIR.Server
 
             CreateMap<PartMaster, PartsDto>();
             CreateMap<PartsDto, PartMaster>();
+
+            CreateMap<Notification, NotificationsDTO>();
+            CreateMap<NotificationsDTO, Notification>();
         }
     }
 }

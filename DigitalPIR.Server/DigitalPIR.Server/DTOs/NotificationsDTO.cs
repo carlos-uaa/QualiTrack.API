@@ -11,5 +11,7 @@
         public int StaffId { get; set; }
 
         public bool IsAccepted { get; set; } = false;
+
+        public DateTime EntryDate { get; set; } = DateTime.Now;
     }
 }

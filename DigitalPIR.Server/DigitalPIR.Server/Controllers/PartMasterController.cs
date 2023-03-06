@@ -22,8 +22,8 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<PartMaster>>> Get()
         {
-            return await context.PartsMaster.Include(c => c.Company).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
-                .Include(c=> c.SupplierInfo).Include(c => c.Model).Include(c=> c.Plant).ToListAsync();
+            return await context.PartsMaster.Include(c => c.Company).Include(c => c.Company.Flags).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
+                .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Company).Include(c => c.Model.Company).Include(c=> c.Plant).ToListAsync();
         }
 
         [HttpGet("{partID}", Name = "getPart")]
