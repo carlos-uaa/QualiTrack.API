@@ -38,7 +38,7 @@ namespace DigitalPIR.Server.Controllers
             _part = mapper.Map<PartMaster>(part);
 
             _part.Company = context.Companies.FirstOrDefault(c => c.CompanyID == part.CompanyID);
-            _part.CompasStaff = context.Users.FirstOrDefault(u => u.UserID == part.CompasStaffUserID);
+            _part.CompasStaff = context.Users.FirstOrDefault(u => u.UserID == part.StaffUserID);
             if (part.MotherCompanyStaffUserID != null)
             {
                 _part.MotherCompanyStaff = context.Users.FirstOrDefault(u => u.UserID == part.MotherCompanyStaffUserID);
@@ -65,7 +65,7 @@ namespace DigitalPIR.Server.Controllers
             _part = mapper.Map<PartMaster>(part);
 
             _part.Company = context.Companies.FirstOrDefault(c => c.CompanyID == part.CompanyID);
-            _part.CompasStaff = context.Users.FirstOrDefault(u => u.UserID == part.CompasStaffUserID);
+            _part.CompasStaff = context.Users.FirstOrDefault(u => u.UserID == part.StaffUserID);
             if (part.MotherCompanyStaffUserID != null)
             {
                 _part.MotherCompanyStaff = context.Users.FirstOrDefault(u => u.UserID == part.MotherCompanyStaffUserID);
