@@ -28,7 +28,7 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<string[]>> UploadFiles(PostDataDto request)
+        public async Task<ActionResult<string[]>> UploadFiles([FromForm]PostDataDto request)
         {
             company = await context.Companies.Include(e=>e.Flags).FirstOrDefaultAsync(p=>p.CompanyID==request.CompanyId);
             string[] uploadedFiles = new string[request.Files.Count];
@@ -43,7 +43,7 @@ namespace DigitalPIR.Server.Controllers
                     PartMaster _part = new PartMaster();
                     _part = mapper.Map<PartMaster>(row);
 
-                    _part.Company = context.Companies.FirstOrDefault(c => c.CompanyID == row.CompanyID);
+                    _part.Company = company;
                     _part.CompasStaff = context.Users.FirstOrDefault(u => u.UserID == row.StaffUserID);
                     if (row.MotherCompanyStaffUserID != null && company.Flags.UsesCompanyStaff)
                     {
@@ -64,7 +64,7 @@ namespace DigitalPIR.Server.Controllers
             return Ok(uploadedFiles); 
         }
 
-        protected async Task<List<PartsDto>> GetDataTableFromExcel([FromForm]IFormFile file)
+        protected async Task<List<PartsDto>> GetDataTableFromExcel(IFormFile file)
         {
             List<PartsDto> dtTable = new List<PartsDto>();
             PartsDto Columns;
@@ -88,7 +88,7 @@ namespace DigitalPIR.Server.Controllers
                         //Use the first row to add columns to DataTable.
                         if (firstRow)
                         {
-                            int i = 0;
+                            int i = 1;
                             bool IncCounterflag;
                             //Columns.Clear();
                             foreach (IXLCell cell in row.Cells())
@@ -121,6 +121,9 @@ namespace DigitalPIR.Server.Controllers
                                     case "Plant":
                                         format_cols.Plant_Col = i;
                                         break;
+                                    case "Shop":
+                                        format_cols.Shop_Col = i;
+                                        break;
                                     case var match when MoCoPartNumber.IsMatch(match):
                                         format_cols.MotherCopmanyPartNumber_Col = i;
                                         break;
@@ -147,11 +150,11 @@ namespace DigitalPIR.Server.Controllers
 
                                 Columns.PartNumber = row.Cell(format_cols.PartNumber_Col).Value.ToString();
                                 //Columns.MotherCompanyStaffUserID = context.Users.Where(e => e.UserPrincipalName == row.Cell(format_cols.MotherCompanyStaff_Col).ToString()).Select(p => p.UserID).FirstOrDefault();
-                                Columns.StaffUserID = context.Users.Where(e => e.UserPrincipalName == row.Cell(format_cols.Staff_Col).ToString()).Select(p => p.UserID).FirstOrDefault();
+                                Columns.StaffUserID = context.Users.Where(e => e.UserPrincipalName == row.Cell(format_cols.Staff_Col).Value.ToString()).Select(p => p.UserID).FirstOrDefault();
                                 Columns.PartDescription = row.Cell(format_cols.ItemDescription_Col).Value.ToString();
 
                                 if(company.Flags.UsesCompanyStaff)
-                                    Columns.MotherCompanyStaffUserID = context.Users.Where(e => e.UserPrincipalName == row.Cell(format_cols.MotherCompanyStaff_Col).ToString()).Select(p => p.UserID).FirstOrDefault();
+                                    Columns.MotherCompanyStaffUserID = context.Users.FirstOrDefault(p => p.UserPrincipalName == row.Cell(format_cols.MotherCompanyStaff_Col).Value.ToString()).UserID;
                                 if (company.Flags.UsesAditionalPartNumber)
                                     Columns.AditionalPartNumber = row.Cell(format_cols.MotherCopmanyPartNumber_Col).Value.ToString();
                                 if (company.Flags.UsesShop)
