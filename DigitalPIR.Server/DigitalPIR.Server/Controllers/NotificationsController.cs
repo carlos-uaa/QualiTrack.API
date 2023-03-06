@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using DigitalPIR.Server.Models;
+using DigitalPIR.Server.DTOs;
 using Microsoft.EntityFrameworkCore;
 
 namespace DigitalPIR.Server.Controllers
@@ -18,7 +19,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<Notification>>> Get()
         {
-            return await context.Notifications.ToListAsync();
+            return await context.Notifications.Include(c=> c.Part).Include(u=> u.Staff).ToListAsync();
         }
 
         [HttpGet("{notificationId}", Name = "getNotification")]
@@ -28,7 +29,7 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> Post(Notification notification)
+        public async Task<ActionResult> Post(NotificationsDTO notification)
         {
             context.Add(notification);
             await context.SaveChangesAsync();
@@ -36,7 +37,7 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpPut]
-        public async Task<ActionResult> Put(Notification notification)
+        public async Task<ActionResult> Put(NotificationsDTO notification)
         {
             context.Entry(notification).State = EntityState.Modified;
             await context.SaveChangesAsync();

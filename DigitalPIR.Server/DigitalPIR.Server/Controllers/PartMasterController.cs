@@ -51,6 +51,7 @@ namespace DigitalPIR.Server.Controllers
             }
             _part.SupplierInfo = context.Suppliers.FirstOrDefault(s => s.SupplierID == part.SupplierInfoID);
 
+            
             context.Add(_part);
             await context.SaveChangesAsync();
             return new CreatedAtRouteResult("getPart", new { partNumber = _part.PartNumber }, _part);
@@ -60,7 +61,8 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult> Put (PartsDto part)
         {
             //context.Entry(part).State = EntityState.Modified;
-            var _part = await context.PartsMaster.FirstOrDefaultAsync(p => p.PartID == part.PartID);
+            //var _part = await context.PartsMaster.FirstOrDefaultAsync(p => p.PartID == part.PartID);
+            PartMaster _part = new PartMaster();
 
             _part = mapper.Map<PartMaster>(part);
 
@@ -77,8 +79,10 @@ namespace DigitalPIR.Server.Controllers
             }
             _part.SupplierInfo = context.Suppliers.FirstOrDefault(s => s.SupplierID == part.SupplierInfoID);
 
+            context.Entry(_part).State = EntityState.Modified;
+
             await context.SaveChangesAsync();
-            return new CreatedAtRouteResult("getPart", new { partNumber = _part.PartNumber }, _part);
+            return new CreatedAtRouteResult("getPart", new { partNumber = part.PartNumber }, part);
         }
 
         [HttpDelete("{partid}")]
