@@ -15,6 +15,10 @@ namespace DigitalPIR.Server.Models.PIR_Models
         [Required]
         public int Status { get; set; }
 
+        public Company Company { get; set; }
+
+        public VehicleModel Model { get; set; }
+
         public string PreviousPIR { get; set; } = "NEW";
         public DateTime Date { get; set; } = DateTime.Now;
 

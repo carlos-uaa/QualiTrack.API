@@ -1,0 +1,247 @@
+﻿using AutoMapper;
+using ClosedXML.Excel;
+using DigitalPIR.Server.DTOs;
+using DigitalPIR.Server.Models;
+using DocumentFormat.OpenXml.ExtendedProperties;
+using DocumentFormat.OpenXml.Office2010.Drawing;
+using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Text.RegularExpressions;
+
+namespace DigitalPIR.Server.Controllers
+{
+    [ApiController]
+    [Route("[controller]")]
+    public class FilesController : ControllerBase
+    {
+        private readonly DatabaseContext context;
+        private readonly IMapper mapper;
+
+        private excellFormat format_cols = new excellFormat();
+        private Models.Company company;
+
+        public FilesController(DatabaseContext context, IMapper mapper)
+        {
+            this.context = context;
+            this.mapper = mapper;
+        }
+
+        [HttpPost]
+        public async Task<ActionResult<string[]>> UploadFiles(PostDataDto request)
+        {
+            company = await context.Companies.Include(e=>e.Flags).FirstOrDefaultAsync(p=>p.CompanyID==request.CompanyId);
+            string[] uploadedFiles = new string[request.Files.Count];
+            List<PartsDto> dtTable;
+
+            foreach (var file in request.Files) 
+            {
+                dtTable = await GetDataTableFromExcel(file);
+
+                foreach(var row in dtTable)
+                {
+                    PartMaster _part = new PartMaster();
+                    _part = mapper.Map<PartMaster>(row);
+
+                    _part.Company = context.Companies.FirstOrDefault(c => c.CompanyID == row.CompanyID);
+                    _part.CompasStaff = context.Users.FirstOrDefault(u => u.UserID == row.StaffUserID);
+                    if (row.MotherCompanyStaffUserID != null && company.Flags.UsesCompanyStaff)
+                    {
+                        _part.MotherCompanyStaff = context.Users.FirstOrDefault(u => u.UserID == row.MotherCompanyStaffUserID);
+                    }
+                    _part.Model = context.VehicleModels.FirstOrDefault(m => m.ModelID == row.ModelID);
+                    if (row.PlantID != null)
+                    {
+                        _part.Plant = context.Plants.FirstOrDefault(p => p.PlantID == row.PlantID);
+                    }
+                    _part.SupplierInfo = context.Suppliers.FirstOrDefault(s => s.SupplierID == row.SupplierInfoID);
+
+                    context.Add(_part);
+                    await context.SaveChangesAsync();
+                }
+            }
+
+            return Ok(uploadedFiles); 
+        }
+
+        protected async Task<List<PartsDto>> GetDataTableFromExcel([FromForm]IFormFile file)
+        {
+            List<PartsDto> dtTable = new List<PartsDto>();
+            PartsDto Columns;
+
+
+            using (Stream memStream = new MemoryStream())
+            {
+                await file.OpenReadStream().CopyToAsync(memStream);
+                using (XLWorkbook workBook = new XLWorkbook(memStream))
+                {
+                    Regex MoCoPartNumber = new Regex(".+\\ Part Number");
+                    Regex MoCoStaff = new Regex(".+\\ Staff");
+                    //Read the first Sheet from Excel file.
+                    IXLWorksheet workSheet = workBook.Worksheet(1);
+
+                    //Loop through the Worksheet rows.
+                    bool firstRow = true;
+
+                    foreach (IXLRow row in workSheet.Rows())
+                    {
+                        //Use the first row to add columns to DataTable.
+                        if (firstRow)
+                        {
+                            int i = 0;
+                            bool IncCounterflag;
+                            //Columns.Clear();
+                            foreach (IXLCell cell in row.Cells())
+                            {
+                                IncCounterflag = true;
+                                //Columns.Add(cell.Value.ToString());
+                                switch (cell.Value.ToString())
+                                {
+                                    case "Part Number":
+                                        format_cols.PartNumber_Col = i;
+                                        break;
+                                    case "Model":
+                                        format_cols.Model_Col = i;
+                                        break;
+                                    case "Staff":
+                                        format_cols.Staff_Col = i;
+                                        break;
+                                    case "Item Description":
+                                        format_cols.ItemDescription_Col = i;
+                                        break;
+                                    case "Supplier Number":
+                                        format_cols.SupplierNumber_Col = i;
+                                        break;
+                                    case "Supplier Country Code":
+                                        format_cols.SupplierCountryCode_Col = i;
+                                        break;
+                                    case "Supplier Name":
+                                        format_cols.SupplierName_Col = i;
+                                        break;
+                                    case "Plant":
+                                        format_cols.Plant_Col = i;
+                                        break;
+                                    case var match when MoCoPartNumber.IsMatch(match):
+                                        format_cols.MotherCopmanyPartNumber_Col = i;
+                                        break;
+                                    case var match when MoCoStaff.IsMatch(match):
+                                        format_cols.MotherCompanyStaff_Col = i;
+                                        break;
+                                    default:
+                                        IncCounterflag = false;
+                                        break;
+
+                                }
+                                if (IncCounterflag)
+                                    i++;
+                            }
+                            //dtTable.Add(Columns.ToArray());
+                            firstRow = false;
+                        }
+                        else
+                        {
+                            //Verificamos que no es columna vacia
+                            if (!row.IsEmpty())
+                            {
+                                Columns = new PartsDto();
+
+                                Columns.PartNumber = row.Cell(format_cols.PartNumber_Col).Value.ToString();
+                                //Columns.MotherCompanyStaffUserID = context.Users.Where(e => e.UserPrincipalName == row.Cell(format_cols.MotherCompanyStaff_Col).ToString()).Select(p => p.UserID).FirstOrDefault();
+                                Columns.StaffUserID = context.Users.Where(e => e.UserPrincipalName == row.Cell(format_cols.Staff_Col).ToString()).Select(p => p.UserID).FirstOrDefault();
+                                Columns.PartDescription = row.Cell(format_cols.ItemDescription_Col).Value.ToString();
+
+                                if(company.Flags.UsesCompanyStaff)
+                                    Columns.MotherCompanyStaffUserID = context.Users.Where(e => e.UserPrincipalName == row.Cell(format_cols.MotherCompanyStaff_Col).ToString()).Select(p => p.UserID).FirstOrDefault();
+                                if (company.Flags.UsesAditionalPartNumber)
+                                    Columns.AditionalPartNumber = row.Cell(format_cols.MotherCopmanyPartNumber_Col).Value.ToString();
+                                if (company.Flags.UsesShop)
+                                    Columns.Shop = row.Cell(format_cols.Shop_Col).Value.ToString();
+
+                                VehicleModel model = await context.VehicleModels.FirstOrDefaultAsync(e => e.Code == row.Cell(format_cols.Model_Col).Value.ToString());
+                                if(model == null)
+                                {
+                                    model = new VehicleModel {
+                                        Code = row.Cell(format_cols.Model_Col).Value.ToString(),
+                                        Company = company,
+                                        Description = "New Model Description Pending",
+                                        IsActive = true
+                                    };
+
+                                    context.Add(model);
+                                    await context.SaveChangesAsync();
+                                    Columns.ModelID = model.ModelID;
+                                }
+                                else
+                                {
+                                    Columns.ModelID = model.ModelID;
+                                }
+
+                                Plants plant = await context.Plants.FirstOrDefaultAsync(p=>p.Code == row.Cell(format_cols.Plant_Col).Value.ToString());
+                                if (plant == null)
+                                {
+                                    plant = new Plants
+                                    {
+                                        Code = row.Cell(format_cols.Model_Col).Value.ToString(),
+                                        Description = "New Plant Description Pending",
+                                        IsActive = true
+                                    };
+
+                                    context.Add(plant);
+                                    await context.SaveChangesAsync();
+                                    Columns.PlantID = plant.PlantID;
+                                }
+                                else
+                                {
+                                    Columns.PlantID = plant.PlantID;
+                                }
+
+                                Supplier supplier = await context.Suppliers.FirstOrDefaultAsync(p => p.SupplierNumber == row.Cell(format_cols.SupplierNumber_Col).Value.ToString());
+                                if (supplier == null)
+                                {
+                                    supplier = new Supplier
+                                    {
+                                        SupplierNumber = row.Cell(format_cols.SupplierNumber_Col).Value.ToString(),
+                                        CountryCode = row.Cell(format_cols.SupplierCountryCode_Col).Value.ToString(),
+                                        SupplierName = row.Cell(format_cols.SupplierName_Col).Value.ToString()
+                                    };
+
+                                    context.Add(supplier);
+                                    await context.SaveChangesAsync();
+                                    Columns.SupplierInfoID = supplier.SupplierID;
+                                }
+                                else
+                                {
+                                    Columns.SupplierInfoID = supplier.SupplierID;
+                                }
+                                dtTable.Add(Columns);
+                                
+                            }
+                        }
+                    }
+                }
+            }
+            return dtTable;
+        }
+    }
+
+    public class PostDataDto
+    {
+        public List<IFormFile> Files { get; set; }
+        public int CompanyId { get; set; }
+    }
+
+    public class excellFormat
+    {
+        public int PartNumber_Col { get; set; }
+        public int MotherCopmanyPartNumber_Col { get; set; }
+        public int Staff_Col { get; set; }
+        public int MotherCompanyStaff_Col { get; set; }
+        public int Model_Col { get; set; }
+        public int ItemDescription_Col { get; set; }
+        public int SupplierNumber_Col { get; set; }
+        public int SupplierName_Col { get; set; }
+        public int SupplierCountryCode_Col { get; set; }
+        public int Plant_Col { get; set; }
+        public int Shop_Col { get; set; }
+    }
+}

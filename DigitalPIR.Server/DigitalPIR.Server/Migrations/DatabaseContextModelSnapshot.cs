@@ -290,6 +290,9 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int?>("CategoryDefectID")
                         .HasColumnType("int");
 
+                    b.Property<int>("CompanyID")
+                        .HasColumnType("int");
+
                     b.Property<int?>("CompanyStaffUserID")
                         .HasColumnType("int");
 
@@ -308,6 +311,9 @@ namespace DigitalPIR.Server.Migrations
                         .HasColumnType("int");
 
                     b.Property<int?>("MadeByUserID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ModelID")
                         .HasColumnType("int");
 
                     b.Property<int>("PIR_Status")
@@ -339,9 +345,13 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasIndex("CategoryDefectID");
 
+                    b.HasIndex("CompanyID");
+
                     b.HasIndex("CompanyStaffUserID");
 
                     b.HasIndex("MadeByUserID");
+
+                    b.HasIndex("ModelID");
 
                     b.HasIndex("StaffUserID");
 
@@ -729,6 +739,12 @@ namespace DigitalPIR.Server.Migrations
                         .WithMany()
                         .HasForeignKey("CategoryDefectID");
 
+                    b.HasOne("DigitalPIR.Server.Models.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("DigitalPIR.Server.Models.Users", "CompanyStaff")
                         .WithMany()
                         .HasForeignKey("CompanyStaffUserID");
@@ -736,6 +752,12 @@ namespace DigitalPIR.Server.Migrations
                     b.HasOne("DigitalPIR.Server.Models.Users", "MadeBy")
                         .WithMany()
                         .HasForeignKey("MadeByUserID");
+
+                    b.HasOne("DigitalPIR.Server.Models.VehicleModel", "Model")
+                        .WithMany()
+                        .HasForeignKey("ModelID")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
 
                     b.HasOne("DigitalPIR.Server.Models.Users", "Staff")
                         .WithMany()
@@ -772,9 +794,13 @@ namespace DigitalPIR.Server.Migrations
 
                     b.Navigation("Category");
 
+                    b.Navigation("Company");
+
                     b.Navigation("CompanyStaff");
 
                     b.Navigation("MadeBy");
+
+                    b.Navigation("Model");
 
                     b.Navigation("Staff");
 
