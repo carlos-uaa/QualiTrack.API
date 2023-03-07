@@ -22,12 +22,11 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<PartMaster>>> Get()
         {
-            return await context.PartsMaster.Include(c => c.Company).Include(c => c.Company.Flags).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
-                .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Company).Include(c => c.Model.Company).Include(c=> c.Plant).ToListAsync();
+            return await context.PartsMaster.Include(c => c.Company).ToListAsync();
         }
 
         [HttpGet("{partID}", Name = "getPart")]
-        public async Task<ActionResult<PartMaster>> Get (int partID)
+        public async Task<ActionResult<PartMaster>> Get(int partID)
         {
             return await context.PartsMaster.FirstOrDefaultAsync(x => x.PartID == partID);
         }
@@ -51,18 +50,17 @@ namespace DigitalPIR.Server.Controllers
             }
             _part.SupplierInfo = context.Suppliers.FirstOrDefault(s => s.SupplierID == part.SupplierInfoID);
 
-            
             context.Add(_part);
             await context.SaveChangesAsync();
             return new CreatedAtRouteResult("getPart", new { partID = _part.PartID }, _part);
         }
 
         [HttpPut]
-        public async Task<ActionResult> Put (PartsDto part)
+        public async Task<ActionResult> Put(PartsDto part)
         {
             //context.Entry(part).State = EntityState.Modified;
-            //var _part = await context.PartsMaster.FirstOrDefaultAsync(p => p.PartID == part.PartID);
             PartMaster _part = new PartMaster();
+            //var _part = await context.PartsMaster.FirstOrDefaultAsync(p => p.PartID == part.PartID);
 
             _part = mapper.Map<PartMaster>(part);
 
@@ -82,11 +80,11 @@ namespace DigitalPIR.Server.Controllers
             context.Entry(_part).State = EntityState.Modified;
 
             await context.SaveChangesAsync();
-            return new CreatedAtRouteResult("getPart", new { partNumber = part.PartNumber }, part);
+            return new CreatedAtRouteResult("getPart", new { partID = _part.PartID }, _part);
         }
 
         [HttpDelete("{partid}")]
-        public async Task<ActionResult> Delete (int partid)
+        public async Task<ActionResult> Delete(int partid)
         {
             var part = new PartMaster { PartID = partid };
             context.Remove(part);
