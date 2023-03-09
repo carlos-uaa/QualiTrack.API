@@ -1,0 +1,29 @@
+﻿namespace DigitalPIR.Server.DTOs
+{
+    public class PirDto
+    {
+        public string ControlNumber { get; set; }
+        public int Status { get; set; }
+        public int CompanyID { get; set; }
+        public int ModelID { get; set; }
+        public string PreviousPIR { get; set; }
+        public DateTime Date { get; set; }
+        public int MadeByUserID { get; set; }
+        public int StaffUserID { get; set; }
+        public int? CompanyStaffUserID { get; set; }
+        public int SupplierID { get; set; }
+        public ICollection<ReviewedPartsDto> Parts { get; set; }
+        public PartsTallyDto TotalTally { get; set; }
+        public int InspectionTime { get; set; }
+        public int ReworkTime { get; set; }
+        public int ProductionShutdown { get; set; }
+        public int AdministrativeCharge { get; set; } = 1;
+        public int CategoryID { get; set; }
+        public string DefectDescription { get; set; }
+        //public List<IFormFile> Resources { get; set; }
+        public string Area { get; set; }
+        public int ScrapAt { get; set; }
+        public OverseasSupplierInformationDto ShippingInformation { get; set; }
+        public int PIR_Status { get; set; }
+    }
+}

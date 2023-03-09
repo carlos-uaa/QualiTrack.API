@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using DigitalPIR.Server.DTOs;
 using DigitalPIR.Server.Models;
+using DigitalPIR.Server.Models.PIR_Models;
 
 namespace DigitalPIR.Server
 {
@@ -25,6 +26,15 @@ namespace DigitalPIR.Server
 
             CreateMap<Notification, NotificationsDTO>();
             CreateMap<NotificationsDTO, Notification>();
+
+            CreateMap<PIR, PirDto>();
+            CreateMap<PirDto, PIR>();
+
+            CreateMap<PartsTally, PartsTallyDto>();
+            CreateMap<PartsTallyDto, PartsTally>();
+
+            CreateMap<OverseasSupplierInformation, OverseasSupplierInformationDto>();
+            CreateMap<OverseasSupplierInformationDto, OverseasSupplierInformation>();
         }
     }
 }
