@@ -10,7 +10,7 @@
 
         public int StaffId { get; set; }
 
-        public bool IsAccepted { get; set; } = false;
+        public bool IsAccepted { get; set; }
 
         public DateTime EntryDate { get; set; } = DateTime.Now;
     }

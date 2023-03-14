@@ -73,6 +73,9 @@ namespace DigitalPIR.Server.Controllers
 
             _noti.Part = context.PartsMaster.FirstOrDefault(x => x.PartID == notification.PartId);
             _noti.Staff = context.Users.FirstOrDefault(x => x.UserID == notification.StaffId);
+            _noti.EntryDate = notification.EntryDate;
+            _noti.IsAccepted = notification.IsAccepted;
+            _noti.MadeBy = notification.MadeBy;
 
             context.Entry(_noti).State = EntityState.Modified;
             await context.SaveChangesAsync();
