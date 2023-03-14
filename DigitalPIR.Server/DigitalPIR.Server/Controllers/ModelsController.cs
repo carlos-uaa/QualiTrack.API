@@ -50,11 +50,12 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpPut]
-        public async Task<ActionResult> Put (VehicleModel vehicleModel)
+        public async Task<VehicleModel> Put (VehicleModel vehicleModel)
         {
-            context.Entry(vehicleModel).State= EntityState.Modified;
+            vehicleModel.Company = await context.Companies.FirstOrDefaultAsync(c => c.CompanyID == vehicleModel.Company.CompanyID);
+            context.Entry(vehicleModel).State = EntityState.Modified;
             await context.SaveChangesAsync();
-            return new CreatedAtRouteResult("getModel", new { modelId = vehicleModel.ModelID }, vehicleModel);
+            return (VehicleModel)new CreatedAtRouteResult("getModel", new { modelId = vehicleModel.ModelID }, vehicleModel).Value;
         }
 
         [HttpDelete("{modelId}")]
