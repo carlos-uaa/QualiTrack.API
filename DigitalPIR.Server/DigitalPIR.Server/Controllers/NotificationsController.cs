@@ -23,7 +23,8 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<Notification>>> Get()
         {
-            return await context.Notifications.Include(c=> c.Part).Include(u=> u.Staff).ToListAsync();
+            //return await context.Notifications.Include(c=> c.Part).Include(u=> u.Staff).ToListAsync();
+            return await context.Notifications.ToListAsync();
         }
 
         [HttpGet("{notificationId}", Name = "getNotification")]
@@ -41,12 +42,16 @@ namespace DigitalPIR.Server.Controllers
             //_noti.Part = context.PartsMaster.FirstOrDefault(x => x.PartID == notification.PartId);
             //_noti.Staff = context.Users.FirstOrDefault(x => x.UserID == notification.StaffId);
 
-            var part = await context.PartsMaster.FindAsync(notification.PartId);
+            //var part = await context.PartsMaster.FindAsync(notification.PartId);
 
-            if (part == null)
-                return NotFound();
+            //if (part == null)
+            //    return NotFound();
 
-            var staff = await context.Users.FindAsync(notification.StaffId);
+            Models.Users staff = null;
+            if (notification.StaffId != null)
+            {
+                staff = await context.Users.FindAsync(notification.StaffId);
+            }
 
             if (staff == null)
                 return NotFound();
@@ -54,7 +59,8 @@ namespace DigitalPIR.Server.Controllers
             var _noti = new Notification
             {
                 MadeBy = notification.MadeBy,
-                Part = part,
+                TargetRelation = notification.TargetRelation,
+                NotificationType = notification.NotificationType,
                 Staff = staff,
                 IsAccepted = notification.IsAccepted,
                 EntryDate = notification.EntryDate
@@ -71,7 +77,8 @@ namespace DigitalPIR.Server.Controllers
             Notification _noti = new Notification();
             _noti = mapper.Map<Notification>(notification);
 
-            _noti.Part = context.PartsMaster.FirstOrDefault(x => x.PartID == notification.PartId);
+            //_noti.Part = context.PartsMaster.FirstOrDefault(x => x.PartID == notification.PartId);
+
             _noti.Staff = context.Users.FirstOrDefault(x => x.UserID == notification.StaffId);
 
             context.Entry(_noti).State = EntityState.Modified;

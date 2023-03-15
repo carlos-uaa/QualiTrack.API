@@ -34,7 +34,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasIndex("ContactsUserID");
 
-                    b.ToTable("ContactsRelations", (string)null);
+                    b.ToTable("ContactsRelations");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Company", b =>
@@ -64,7 +64,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasIndex("FlagsDataFlagsSetID");
 
-                    b.ToTable("Companies", (string)null);
+                    b.ToTable("Companies");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.CompanyDataFlags", b =>
@@ -98,7 +98,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasKey("DataFlagsSetID");
 
-                    b.ToTable("CompanyDataFlags", (string)null);
+                    b.ToTable("CompanyDataFlags");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.ContactGroup", b =>
@@ -121,7 +121,7 @@ namespace DigitalPIR.Server.Migrations
                     b.HasIndex("SupplierID")
                         .IsUnique();
 
-                    b.ToTable("ContactGroups", (string)null);
+                    b.ToTable("ContactGroups");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.DefectsCategory", b =>
@@ -138,7 +138,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasKey("DefectID");
 
-                    b.ToTable("DefectsCategories", (string)null);
+                    b.ToTable("DefectsCategories");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.FaultyPart", b =>
@@ -184,7 +184,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasIndex("StaffUserID");
 
-                    b.ToTable("FaultyParts", (string)null);
+                    b.ToTable("FaultyParts");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Notification", b =>
@@ -206,19 +206,21 @@ namespace DigitalPIR.Server.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<int>("PartID")
+                    b.Property<string>("NotificationType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("StaffUserID")
                         .HasColumnType("int");
 
-                    b.Property<int>("StaffUserID")
+                    b.Property<int>("TargetRelation")
                         .HasColumnType("int");
 
                     b.HasKey("NotificationID");
 
-                    b.HasIndex("PartID");
-
                     b.HasIndex("StaffUserID");
 
-                    b.ToTable("Notifications", (string)null);
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.OverseasSupplierInformation", b =>
@@ -269,7 +271,7 @@ namespace DigitalPIR.Server.Migrations
                     b.HasIndex("PIRID")
                         .IsUnique();
 
-                    b.ToTable("OverseasSupplierInformation", (string)null);
+                    b.ToTable("OverseasSupplierInformation");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR", b =>
@@ -357,7 +359,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasIndex("SupplierID");
 
-                    b.ToTable("PIR", (string)null);
+                    b.ToTable("PIR");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR_EditionHistory", b =>
@@ -383,7 +385,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasIndex("PIRID");
 
-                    b.ToTable("PIR_EditionHistories", (string)null);
+                    b.ToTable("PIR_EditionHistories");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.ResourceUri", b =>
@@ -405,7 +407,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasIndex("PIRID");
 
-                    b.ToTable("ResourceUris", (string)null);
+                    b.ToTable("ResourceUris");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.ReviewedParts", b =>
@@ -437,7 +439,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasIndex("PartInfoPartID");
 
-                    b.ToTable("ReviewedParts", (string)null);
+                    b.ToTable("ReviewedParts");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PartMaster", b =>
@@ -498,7 +500,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasIndex("SupplierInfoSupplierID");
 
-                    b.ToTable("PartsMaster", (string)null);
+                    b.ToTable("PartsMaster");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Plants", b =>
@@ -524,7 +526,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasKey("PlantID");
 
-                    b.ToTable("Plants", (string)null);
+                    b.ToTable("Plants");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Supplier", b =>
@@ -549,7 +551,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasKey("SupplierID");
 
-                    b.ToTable("Suppliers", (string)null);
+                    b.ToTable("Suppliers");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.UserType", b =>
@@ -569,7 +571,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasKey("UserTypeID");
 
-                    b.ToTable("UserTypes", (string)null);
+                    b.ToTable("UserTypes");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Users", b =>
@@ -605,7 +607,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasIndex("UserTypeID");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.VehicleModel", b =>
@@ -636,7 +638,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasIndex("CompanyID");
 
-                    b.ToTable("VehicleModels", (string)null);
+                    b.ToTable("VehicleModels");
                 });
 
             modelBuilder.Entity("ContactsRelations", b =>
@@ -705,19 +707,9 @@ namespace DigitalPIR.Server.Migrations
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Notification", b =>
                 {
-                    b.HasOne("DigitalPIR.Server.Models.PartMaster", "Part")
-                        .WithMany()
-                        .HasForeignKey("PartID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("DigitalPIR.Server.Models.Users", "Staff")
                         .WithMany()
-                        .HasForeignKey("StaffUserID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Part");
+                        .HasForeignKey("StaffUserID");
 
                     b.Navigation("Staff");
                 });
@@ -767,7 +759,7 @@ namespace DigitalPIR.Server.Migrations
                         .WithMany()
                         .HasForeignKey("SupplierID");
 
-                    b.OwnsOne("DigitalPIR.Server.Models.PIR_Models.PIR.TotalTally#DigitalPIR.Server.Models.PIR_Models.PartsTally", "TotalTally", b1 =>
+                    b.OwnsOne("DigitalPIR.Server.Models.PIR_Models.PartsTally", "TotalTally", b1 =>
                         {
                             b1.Property<int>("PIRID")
                                 .HasColumnType("int");
@@ -786,7 +778,7 @@ namespace DigitalPIR.Server.Migrations
 
                             b1.HasKey("PIRID");
 
-                            b1.ToTable("PIR", (string)null);
+                            b1.ToTable("PIR");
 
                             b1.WithOwner()
                                 .HasForeignKey("PIRID");
@@ -854,7 +846,7 @@ namespace DigitalPIR.Server.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsOne("DigitalPIR.Server.Models.PIR_Models.ReviewedParts.Tally#DigitalPIR.Server.Models.PIR_Models.PartsTally", "Tally", b1 =>
+                    b.OwnsOne("DigitalPIR.Server.Models.PIR_Models.PartsTally", "Tally", b1 =>
                         {
                             b1.Property<int>("ReviewedPartsReviewdPartID")
                                 .HasColumnType("int");
@@ -873,7 +865,7 @@ namespace DigitalPIR.Server.Migrations
 
                             b1.HasKey("ReviewedPartsReviewdPartID");
 
-                            b1.ToTable("ReviewedParts", (string)null);
+                            b1.ToTable("ReviewedParts");
 
                             b1.WithOwner()
                                 .HasForeignKey("ReviewedPartsReviewdPartID");

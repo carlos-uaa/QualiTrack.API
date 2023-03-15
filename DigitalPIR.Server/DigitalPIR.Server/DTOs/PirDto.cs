@@ -2,6 +2,7 @@
 {
     public class PirDto
     {
+        public int? PIRID { get; set; }
         public string ControlNumber { get; set; }
         public int Status { get; set; }
         public int CompanyID { get; set; }
@@ -12,7 +13,7 @@
         public int StaffUserID { get; set; }
         public int? CompanyStaffUserID { get; set; }
         public int SupplierID { get; set; }
-        public ICollection<ReviewedPartsDto> Parts { get; set; }
+        public List<ReviewedPartsDto> Parts { get; set; }
         public PartsTallyDto TotalTally { get; set; }
         public int InspectionTime { get; set; }
         public int ReworkTime { get; set; }
@@ -20,10 +21,10 @@
         public int AdministrativeCharge { get; set; } = 1;
         public int CategoryID { get; set; }
         public string DefectDescription { get; set; }
-        //public List<IFormFile> Resources { get; set; }
+        public List<int>? OldFileIDs { get; set; }
         public string Area { get; set; }
         public int ScrapAt { get; set; }
-        public OverseasSupplierInformationDto ShippingInformation { get; set; }
+        public OverseasSupplierInformationDto? ShippingInformation { get; set; }
         public int PIR_Status { get; set; }
     }
 }
