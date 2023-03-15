@@ -9,6 +9,7 @@ using DigitalPIR.Server;
 using DigitalPIR.Server.Models.PIR_Models;
 using DigitalPIR.Server.DTOs;
 using AutoMapper;
+using DocumentFormat.OpenXml.InkML;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -47,18 +48,18 @@ namespace DigitalPIR.Server.Controllers
             }
 
             var pIR = await _context.PIR
-                //.Include(e => e.Category)
-                //.Include(e => e.Company)
+                .Include(e => e.Category)
+                .Include(e => e.Company.CompanyID)
                 //.Include(e => e.Company.Flags)
-                //.Include(e => e.CompanyStaff)
-                //.Include(e => e.Staff)
-                //.Include(e => e.MadeBy)
-                //.Include(e => e.Model)
-                //.Include(e => e.Parts)
-                //.Include(e => e.Resources)
-                //.Include(e => e.ShippingInformation)
-                //.Include(e => e.Supplier)
-                //.Include(e => e.Supplier.Contacts)
+                .Include(e => e.CompanyStaff)
+                .Include(e => e.Staff)
+                .Include(e => e.MadeBy)
+                .Include(e => e.Model)
+                .Include(e => e.Parts)
+                .Include(e => e.Resources)
+                .Include(e => e.ShippingInformation)
+                .Include(e => e.Supplier)
+                .Include(e => e.Supplier.Contacts)
                 .FirstOrDefaultAsync(m => m.PIRID == id);
             if (pIR == null)
             {
@@ -74,8 +75,9 @@ namespace DigitalPIR.Server.Controllers
         {
             PIR _pir = mapper.Map<PIR>(request.pir);
             string host = Request.Host.ToString();
-            string dbPath = Path.Combine(host, "Resources", _pir.ControlNumber);
-            string basePath = Path.Combine(_environment.ContentRootPath, "wwwroot", dbPath);
+            string directory = Path.Combine("Resources", _pir.ControlNumber);
+            string dbPath = Path.Combine(host, directory);
+            string basePath = Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
 
             _pir.Company = await _context.Companies.Include(c=>c.Flags).FirstOrDefaultAsync(c=>c.CompanyID == request.pir.CompanyID);
             _pir.CompanyStaff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.StaffUserID);
@@ -88,7 +90,8 @@ namespace DigitalPIR.Server.Controllers
 
             foreach(var item in request.pir.Parts)
             {
-                var part = mapper.Map<ReviewedParts>(item);
+                var part = new ReviewedParts();
+                part = mapper.Map<ReviewedParts>(item);
                 part.PartInfo = await _context.PartsMaster.FirstOrDefaultAsync(p => p.PartID == item.PartID);
                 _pir.Parts.Add(part);
             }
@@ -121,6 +124,13 @@ namespace DigitalPIR.Server.Controllers
 
 
             return Ok();
+        }
+
+        [HttpPut]
+        public async Task<PIR?> Put([FromForm]PostPirDataDto request)
+        {
+            var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.pir.PIRID);
+            return (PIR)new CreatedAtRouteResult("getPIR", new { id = pir.PIRID }, pir).Value;
         }
 
         //// GET: PIRs/Edit/5

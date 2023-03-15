@@ -7,7 +7,7 @@ namespace DigitalPIR.Server.Controllers
     public class HelloWorld
     {
         [HttpGet]
-        public async Task<ActionResult<string>> Get()
+        public string Get()
         {
             return "hello world";
         }
