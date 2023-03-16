@@ -85,8 +85,11 @@ namespace DigitalPIR.Server.Controllers
             _pir.Staff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.StaffUserID);
             _pir.Model = await _context.VehicleModels.FirstOrDefaultAsync(m => m.ModelID == request.pir.ModelID);
             _pir.Category = await _context.DefectsCategories.FirstOrDefaultAsync(d => d.DefectID == request.pir.CategoryID);
-            //if (_pir.Company == null)
-            //    return new ContentResult() { Content = "The Company was not found", StatusCode = 404 };
+            if (request.pir.ScrapAt == 1)
+            {
+                _pir.ShippingInformation = null;
+            }
+                
 
             foreach(var item in request.pir.Parts)
             {
