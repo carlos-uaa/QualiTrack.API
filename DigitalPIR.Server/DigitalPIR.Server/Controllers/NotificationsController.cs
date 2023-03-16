@@ -23,8 +23,8 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<Notification>>> Get()
         {
-            //return await context.Notifications.Include(c=> c.Part).Include(u=> u.Staff).ToListAsync();
-            return await context.Notifications.ToListAsync();
+            return await context.Notifications.Include(u=> u.Staff).ToListAsync();
+            //return await context.Notifications.ToListAsync();
         }
 
         [HttpGet("{notificationId}", Name = "getNotification")]
@@ -47,11 +47,12 @@ namespace DigitalPIR.Server.Controllers
             //if (part == null)
             //    return NotFound();
 
-            Models.Users staff = null;
-            if (notification.StaffId != null)
-            {
-                staff = await context.Users.FindAsync(notification.StaffId);
-            }
+            Models.Users staff = new Models.Users();
+            //if (notification.StaffId != null)
+            //{
+            //    staff = await context.Users.FirstOrDefaultAsync( u => u.UserID == notification.StaffId);
+            //}
+            staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == notification.StaffId);
 
             if (staff == null)
                 return NotFound();
@@ -68,7 +69,7 @@ namespace DigitalPIR.Server.Controllers
 
             context.Add(_noti);
             await context.SaveChangesAsync();
-            return new CreatedAtRouteResult("getNotification", new { notificationId = notification.NotificationID }, notification);
+            return new CreatedAtRouteResult("getNotification", new { notificationId = _noti.NotificationID }, _noti);
         }
 
         [HttpPut]
@@ -86,7 +87,7 @@ namespace DigitalPIR.Server.Controllers
 
             context.Entry(_noti).State = EntityState.Modified;
             await context.SaveChangesAsync();
-            return new CreatedAtRouteResult("getNotification", new { notification = notification.NotificationID }, notification);
+            return new CreatedAtRouteResult("getNotification", new { notificationId = _noti.NotificationID }, _noti);
         }
 
         [HttpDelete("{notificationId}")]
