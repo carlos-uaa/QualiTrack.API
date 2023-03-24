@@ -10,6 +10,10 @@ using DigitalPIR.Server.Models.PIR_Models;
 using DigitalPIR.Server.DTOs;
 using AutoMapper;
 using DocumentFormat.OpenXml.InkML;
+using Microsoft.Extensions.Hosting;
+using DocumentFormat.OpenXml.Drawing;
+using Microsoft.AspNetCore.StaticFiles;
+using DocumentFormat.OpenXml.Drawing.Charts;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -70,14 +74,16 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpPost]
+        //[RequestFormLimits(ValueCountLimit = 2000)]
+        //[Consumes("application/x-www-form-urlencoded")]
         //[ValidateAntiForgeryToken]
-        public async Task<ActionResult> Create([FromForm]PostPirDataDto request)
+        public async Task<int> Create([FromForm]PostPirDataDto request)
         {
             PIR _pir = mapper.Map<PIR>(request.pir);
             string host = Request.Host.ToString();
-            string directory = Path.Combine("Resources", _pir.ControlNumber);
-            string dbPath = Path.Combine(host, directory);
-            string basePath = Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
+            string directory = System.IO.Path.Combine("Resources", _pir.ControlNumber);
+            string dbPath = System.IO.Path.Combine(host, directory);
+            string basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
 
             _pir.Company = await _context.Companies.Include(c=>c.Flags).FirstOrDefaultAsync(c=>c.CompanyID == request.pir.CompanyID);
             _pir.CompanyStaff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.StaffUserID);
@@ -111,13 +117,22 @@ namespace DigitalPIR.Server.Controllers
 
             foreach (var file in request.Files)
             {
-                string dbFilePath = Path.Combine(dbPath, file.FileName);
-                string filePath = Path.Combine(basePath, file.FileName);
+                string dbFilePath = System.IO.Path.Combine(dbPath, file.FileName);
+                string filePath = System.IO.Path.Combine(basePath, file.FileName);
                 using (var fileStream = new FileStream(filePath, FileMode.Create))
                 {
                     file.CopyTo(fileStream);
                 }
-                _pir.Resources.Add(new ResourceUri { Uri = dbFilePath });
+                string contentType = "";
+                if (file.ContentType.StartsWith("image/"))
+                {
+                    contentType = "img";
+                }
+                else if (file.ContentType.StartsWith("video/"))
+                {
+                    contentType = "vdo";
+                }
+                _pir.Resources.Add(new ResourceUri { Uri = dbFilePath, type = contentType });
             }
 
             _context.PIR.Add(_pir);
@@ -126,13 +141,72 @@ namespace DigitalPIR.Server.Controllers
 
 
 
-            return Ok();
+            return _pir.PIRID;
         }
 
         [HttpPut]
+        //[RequestFormLimits(ValueCountLimit = 2000, Order = 1)]
+        //[Consumes("application/x-www-form-urlencoded")]
         public async Task<PIR?> Put([FromForm]PostPirDataDto request)
         {
             var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.pir.PIRID);
+            pir = mapper.Map<PIR>(request.pir);
+            string host = Request.Host.ToString();
+            string directory = System.IO.Path.Combine("Resources", pir.ControlNumber);
+            string dbPath = System.IO.Path.Combine(host, directory);
+            string basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
+
+            pir.Company = await _context.Companies.Include(c => c.Flags).FirstOrDefaultAsync(c => c.CompanyID == request.pir.CompanyID);
+            pir.CompanyStaff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.StaffUserID);
+            pir.MadeBy = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.MadeByUserID);
+            pir.Staff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.StaffUserID);
+            pir.Model = await _context.VehicleModels.FirstOrDefaultAsync(m => m.ModelID == request.pir.ModelID);
+            pir.Category = await _context.DefectsCategories.FirstOrDefaultAsync(d => d.DefectID == request.pir.CategoryID);
+            if (request.pir.ScrapAt == 1)
+            {
+                pir.ShippingInformation = null;
+            }
+
+
+            foreach (var item in request.pir.Parts)
+            {
+                var part = new ReviewedParts();
+                part = mapper.Map<ReviewedParts>(item);
+                part.PartInfo = await _context.PartsMaster.FirstOrDefaultAsync(p => p.PartID == item.PartID);
+                pir.Parts.Add(part);
+            }
+
+            foreach (var item in pir.Resources)
+            {
+                if (!request.pir.OldFileIDs.Contains(item.Id))
+                {
+                    pir.Resources.Remove(item);
+                }
+            }
+
+            try
+            {
+                if (!Directory.Exists(basePath))
+                    Directory.CreateDirectory(basePath);
+            }
+            catch (Exception ex)
+            {
+                // handle them here
+            }
+
+            foreach (var file in request.Files)
+            {
+                string dbFilePath = System.IO.Path.Combine(dbPath, file.FileName);
+                string filePath = System.IO.Path.Combine(basePath, file.FileName);
+                using (var fileStream = new FileStream(filePath, FileMode.Create))
+                {
+                    file.CopyTo(fileStream);
+                }
+                pir.Resources.Add(new ResourceUri { Uri = dbFilePath });
+            }
+
+            _context.Entry(pir).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
             return (PIR)new CreatedAtRouteResult("getPIR", new { id = pir.PIRID }, pir).Value;
         }
 
@@ -156,20 +230,21 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult> Delete(int id)
         {
             //var pir = new PIR { PIRID = id };
-            var pir = await _context.PIR.Include(e=>e.Resources).FirstOrDefaultAsync(p=>p.PIRID==id);
-            var basePath = Path.Combine(_environment.ContentRootPath,"wwwroot","Resources",pir.ControlNumber);
-            if (Directory.Exists(basePath))
-            {
-                var files = Directory.GetFiles(basePath);
-                foreach(var file in files)
-                {
-                    if (System.IO.File.Exists(file))
-                    {
-                        System.IO.File.Delete(file);
-                    }
-                }
-            }
-            _context.Remove(pir);
+            var pir = await _context.PIR.FirstOrDefaultAsync(p=>p.PIRID==id);
+            //var basePath = Path.Combine(_environment.ContentRootPath,"wwwroot","Resources",pir.ControlNumber);
+            //if (Directory.Exists(basePath))
+            //{
+            //    var files = Directory.GetFiles(basePath);
+            //    foreach(var file in files)
+            //    {
+            //        if (System.IO.File.Exists(file))
+            //        {
+            //            System.IO.File.Delete(file);
+            //        }
+            //    }
+            //}
+            //_context.Remove(pir);
+            pir.isActive = false;
             await _context.SaveChangesAsync();
             return Ok();
         }

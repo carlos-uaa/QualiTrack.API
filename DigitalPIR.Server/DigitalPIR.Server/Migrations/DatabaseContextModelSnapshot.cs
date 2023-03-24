@@ -343,6 +343,9 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int?>("SupplierID")
                         .HasColumnType("int");
 
+                    b.Property<bool>("isActive")
+                        .HasColumnType("bit");
+
                     b.HasKey("PIRID");
 
                     b.HasIndex("CategoryDefectID");
@@ -396,10 +399,14 @@ namespace DigitalPIR.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("PIRID")
+                    b.Property<int?>("PIRID")
                         .HasColumnType("int");
 
                     b.Property<string>("Uri")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("type")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -823,13 +830,9 @@ namespace DigitalPIR.Server.Migrations
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.ResourceUri", b =>
                 {
-                    b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", "PIR")
+                    b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", null)
                         .WithMany("Resources")
-                        .HasForeignKey("PIRID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("PIR");
+                        .HasForeignKey("PIRID");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.ReviewedParts", b =>
