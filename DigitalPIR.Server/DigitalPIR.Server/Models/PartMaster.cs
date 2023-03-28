@@ -24,8 +24,8 @@ namespace DigitalPIR.Server.Models
         public VehicleModel? Model { get; set; }
 
         [ForeignKey("CompasStaff")]
-        public int CompasStaffUserID { get; set; }
-        public Users CompasStaff { get; set; }
+        public int? CompasStaffUserID { get; set; }
+        public Users? CompasStaff { get; set; }
 
         [ForeignKey("MotherCompanyStaff")]
         public int? MotherCompanyStaffUserID { get; set; }

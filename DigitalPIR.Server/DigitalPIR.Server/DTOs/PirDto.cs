@@ -25,6 +25,6 @@
         public string Area { get; set; }
         public int ScrapAt { get; set; }
         public OverseasSupplierInformationDto? ShippingInformation { get; set; }
-        public int PIR_Status { get; set; }
+        public int Judgement { get; set; }
     }
 }

@@ -59,6 +59,8 @@ namespace DigitalPIR.Server.Models.PIR_Models
 
         public OverseasSupplierInformation? ShippingInformation { get; set; }
 
-        public int PIR_Status { get; set; }
+        public int Judgement { get; set; }
+
+        public bool isActive { get; set; }
     }
 }

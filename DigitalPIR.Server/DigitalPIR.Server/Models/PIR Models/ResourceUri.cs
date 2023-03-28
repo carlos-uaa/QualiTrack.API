@@ -8,9 +8,10 @@ namespace DigitalPIR.Server.Models.PIR_Models
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
-        public string Uri { get; set; } = null!;
+        public string Uri { get; set; } = "";
+        public string type { get; set; }
 
-        public int PIRID { get; set; }
-        public PIR PIR { get; set; }
+        //public int? PIRID { get; set; }
+        //public PIR? PIR { get; set; }
     }
 }
