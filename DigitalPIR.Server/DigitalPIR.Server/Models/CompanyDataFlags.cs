@@ -12,7 +12,8 @@ namespace DigitalPIR.Server.Models
 
         public bool UsesAditionalPartNumber { get; set; }
         public bool UsesShop { get; set; }
-        public bool UsesCompanyStaff { get; set; }
+        public bool UsesMotherCompanyStaff { get; set; }
+        public string? PositionName { get; set; }
         public bool UsesTRIM { get; set; }
         public bool UsesPIRExtraOptions { get; set; }
         public bool UsesReviewdPartsOrder { get; set; }

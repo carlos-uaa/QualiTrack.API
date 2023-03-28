@@ -12,7 +12,7 @@
 
         public int ModelID { get; set; }
 
-        public int StaffUserID { get; set; }
+        public int? StaffUserID { get; set; }
 
         public int? MotherCompanyStaffUserID { get; set; }
 

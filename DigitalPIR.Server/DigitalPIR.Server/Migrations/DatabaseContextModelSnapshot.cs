@@ -75,13 +75,16 @@ namespace DigitalPIR.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DataFlagsSetID"));
 
+                    b.Property<string>("PositionName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("ShowsAdministrativeCharge")
                         .HasColumnType("bit");
 
                     b.Property<bool>("UsesAditionalPartNumber")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("UsesCompanyStaff")
+                    b.Property<bool>("UsesMotherCompanyStaff")
                         .HasColumnType("bit");
 
                     b.Property<bool>("UsesPIRExtraOptions")
@@ -312,13 +315,13 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int>("InspectionTime")
                         .HasColumnType("int");
 
+                    b.Property<int>("Judgement")
+                        .HasColumnType("int");
+
                     b.Property<int?>("MadeByUserID")
                         .HasColumnType("int");
 
                     b.Property<int>("ModelID")
-                        .HasColumnType("int");
-
-                    b.Property<int>("PIR_Status")
                         .HasColumnType("int");
 
                     b.Property<string>("PreviousPIR")
@@ -464,7 +467,7 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int>("CompanyID")
                         .HasColumnType("int");
 
-                    b.Property<int>("CompasStaffUserID")
+                    b.Property<int?>("CompasStaffUserID")
                         .HasColumnType("int");
 
                     b.Property<int?>("ModelID")
@@ -594,6 +597,10 @@ namespace DigitalPIR.Server.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid>("ID")
                         .HasColumnType("uniqueidentifier");
 
@@ -601,6 +608,10 @@ namespace DigitalPIR.Server.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserPrincipalName")
                         .IsRequired()
@@ -893,8 +904,7 @@ namespace DigitalPIR.Server.Migrations
                     b.HasOne("DigitalPIR.Server.Models.Users", "CompasStaff")
                         .WithMany()
                         .HasForeignKey("CompasStaffUserID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("DigitalPIR.Server.Models.VehicleModel", "Model")
                         .WithMany()

@@ -45,7 +45,7 @@ namespace DigitalPIR.Server.Controllers
 
                     _part.Company = company;
                     _part.CompasStaff = context.Users.FirstOrDefault(u => u.UserID == row.StaffUserID);
-                    if (row.MotherCompanyStaffUserID != null && company.Flags.UsesCompanyStaff)
+                    if (row.MotherCompanyStaffUserID != null && company.Flags.UsesMotherCompanyStaff)
                     {
                         _part.MotherCompanyStaff = context.Users.FirstOrDefault(u => u.UserID == row.MotherCompanyStaffUserID);
                     }
@@ -153,7 +153,7 @@ namespace DigitalPIR.Server.Controllers
                                 Columns.StaffUserID = context.Users.Where(e => e.UserPrincipalName == row.Cell(format_cols.Staff_Col).Value.ToString()).Select(p => p.UserID).FirstOrDefault();
                                 Columns.PartDescription = row.Cell(format_cols.ItemDescription_Col).Value.ToString();
 
-                                if(company.Flags.UsesCompanyStaff)
+                                if(company.Flags.UsesMotherCompanyStaff)
                                     Columns.MotherCompanyStaffUserID = context.Users.FirstOrDefault(p => p.UserPrincipalName == row.Cell(format_cols.MotherCompanyStaff_Col).Value.ToString()).UserID;
                                 if (company.Flags.UsesAditionalPartNumber)
                                     Columns.AditionalPartNumber = row.Cell(format_cols.MotherCopmanyPartNumber_Col).Value.ToString();
