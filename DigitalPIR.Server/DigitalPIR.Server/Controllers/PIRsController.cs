@@ -95,6 +95,8 @@ namespace DigitalPIR.Server.Controllers
             _pir.Staff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.StaffUserID);
             _pir.Model = await _context.VehicleModels.FirstOrDefaultAsync(m => m.ModelID == request.pir.ModelID);
             _pir.Category = await _context.DefectsCategories.FirstOrDefaultAsync(d => d.DefectID == request.pir.CategoryID);
+            _pir.Supplier = await _context.Suppliers.FirstOrDefaultAsync(d=>d.SupplierID == request.pir.SupplierID);
+
             if (request.pir.ScrapAt == 1)
             {
                 _pir.ShippingInformation = null;
