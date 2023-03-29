@@ -30,6 +30,9 @@ namespace DigitalPIR.Server
             CreateMap<PIR, PirDto>();
             CreateMap<PirDto, PIR>();
 
+            CreateMap<ReviewedParts, ReviewedPartsDto>();
+            CreateMap<ReviewedPartsDto, ReviewedParts>();
+
             CreateMap<PartsTally, PartsTallyDto>();
             CreateMap<PartsTallyDto, PartsTally>();
 

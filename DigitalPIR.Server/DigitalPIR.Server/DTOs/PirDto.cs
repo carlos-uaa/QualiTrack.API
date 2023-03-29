@@ -13,7 +13,7 @@
         public int StaffUserID { get; set; }
         public int? CompanyStaffUserID { get; set; }
         public int SupplierID { get; set; }
-        public string Parts { get; set; }
+        public string PartsString { get; set; }
         public PartsTallyDto TotalTally { get; set; }
         public int InspectionTime { get; set; }
         public int ReworkTime { get; set; }

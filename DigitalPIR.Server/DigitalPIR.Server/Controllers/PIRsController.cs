@@ -81,7 +81,7 @@ namespace DigitalPIR.Server.Controllers
         //[ValidateAntiForgeryToken]
         public async Task<int> Create([FromForm]PostPirDataDto request)
         {
-            List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.Parts);
+            List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.PartsString);
 
             PIR _pir = mapper.Map<PIR>(request.pir);
             string host = Request.Host.ToString();
@@ -153,7 +153,7 @@ namespace DigitalPIR.Server.Controllers
         //[Consumes("application/x-www-form-urlencoded")]
         public async Task<PIR?> Put([FromForm]PostPirDataDto request)
         {
-            List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.Parts);
+            List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.PartsString);
 
             var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.pir.PIRID);
             pir = mapper.Map<PIR>(request.pir);

@@ -67,6 +67,8 @@ namespace DigitalPIR.Server.Controllers
             _supplier.SupplierName = supplier.SupplierName;
             _supplier.SupplierNumber = supplier.SupplierNumber;
             _supplier.CountryCode = supplier.CountryCode;
+            if (_supplier.Contacts == null)
+                _supplier.Contacts = new ContactGroup();
             _supplier.Contacts.Description = supplier.Contacts.Description;
 
             var someList = new List<Users>(); 
