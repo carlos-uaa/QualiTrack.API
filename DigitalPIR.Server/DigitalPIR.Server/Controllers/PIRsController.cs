@@ -232,7 +232,7 @@ namespace DigitalPIR.Server.Controllers
         //    return View(pIR);
         //}
 
-        public async Task<ActionResult> LogicDelete(int id)
+        protected async Task<ActionResult> LogicDelete(int id)
         {
             var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == id);
 
@@ -244,7 +244,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {
-            var pir = new PIR { PIRID = id };
+            var pir = await _context.PIR.Include(e=>e.Resources).FirstOrDefaultAsync(p=> p.PIRID == id);
 
             var basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", "Resources", pir.ControlNumber);
             if (Directory.Exists(basePath))
@@ -258,6 +258,12 @@ namespace DigitalPIR.Server.Controllers
                     }
                 }
             }
+
+            foreach(var rscrs in pir.Resources)
+            {
+                _context.Remove(rscrs);
+            }
+
             _context.Remove(pir);
             await _context.SaveChangesAsync();
             return Ok();
