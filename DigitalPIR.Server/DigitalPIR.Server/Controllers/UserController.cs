@@ -47,6 +47,8 @@ namespace DigitalPIR.Server.Controllers
                 DisplayName= user.DisplayName,
                 ID = user.ID,
                 JobTitle = user.JobTitle,
+                Email = user.Email,
+                PhoneNumber = user.PhoneNumber,
                 UserPrincipalName = user.UserPrincipalName,
                 UserType = type
             };
