@@ -14,6 +14,8 @@ using Microsoft.Extensions.Hosting;
 using DocumentFormat.OpenXml.Drawing;
 using Microsoft.AspNetCore.StaticFiles;
 using DocumentFormat.OpenXml.Drawing.Charts;
+using Newtonsoft.Json;
+using System.Text.Json;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -79,6 +81,8 @@ namespace DigitalPIR.Server.Controllers
         //[ValidateAntiForgeryToken]
         public async Task<int> Create([FromForm]PostPirDataDto request)
         {
+            List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.Parts);
+
             PIR _pir = mapper.Map<PIR>(request.pir);
             string host = Request.Host.ToString();
             string directory = System.IO.Path.Combine("Resources", _pir.ControlNumber);
@@ -97,7 +101,7 @@ namespace DigitalPIR.Server.Controllers
             }
                 
 
-            foreach(var item in request.pir.Parts)
+            foreach(var item in revieweds)
             {
                 var part = new ReviewedParts();
                 part = mapper.Map<ReviewedParts>(item);
@@ -149,6 +153,8 @@ namespace DigitalPIR.Server.Controllers
         //[Consumes("application/x-www-form-urlencoded")]
         public async Task<PIR?> Put([FromForm]PostPirDataDto request)
         {
+            List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.Parts);
+
             var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.pir.PIRID);
             pir = mapper.Map<PIR>(request.pir);
             string host = Request.Host.ToString();
@@ -168,7 +174,7 @@ namespace DigitalPIR.Server.Controllers
             }
 
 
-            foreach (var item in request.pir.Parts)
+            foreach (var item in revieweds)
             {
                 var part = new ReviewedParts();
                 part = mapper.Map<ReviewedParts>(item);

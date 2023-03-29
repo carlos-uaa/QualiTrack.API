@@ -68,9 +68,9 @@ if (app.Environment.IsDevelopment())
     app.UseCors("CORSPolicyDev");
 }
 
-app.UseStaticFiles();
-
 app.UseHttpsRedirection();
+
+app.UseStaticFiles();
 
 app.UseAuthorization();
 
