@@ -16,6 +16,7 @@ using Microsoft.AspNetCore.StaticFiles;
 using DocumentFormat.OpenXml.Drawing.Charts;
 using Newtonsoft.Json;
 using System.Text.Json;
+using DocumentFormat.OpenXml.Office2010.Excel;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -218,21 +219,31 @@ namespace DigitalPIR.Server.Controllers
             return (PIR)new CreatedAtRouteResult("getPIR", new { id = pir.PIRID }, pir).Value;
         }
 
-        //// GET: PIRs/Edit/5
-        //public async Task<IActionResult> Edit(int? id)
-        //{
-        //    if (id == null || _context.PIR == null)
-        //    {
-        //        return NotFound();
-        //    }
+        [HttpPatch]
+        public async Task<ActionResult> ChangeState(PatchPirState request)
+        {
+            var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+            pir.Status = request.state;
 
-        //    var pIR = await _context.PIR.FindAsync(id);
-        //    if (pIR == null)
-        //    {
-        //        return NotFound();
-        //    }
-        //    return View(pIR);
-        //}
+            _context.Entry(pir).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            return Ok();
+        }
+            //// GET: PIRs/Edit/5
+            //public async Task<IActionResult> Edit(int? id)
+            //{
+            //    if (id == null || _context.PIR == null)
+            //    {
+            //        return NotFound();
+            //    }
+
+            //    var pIR = await _context.PIR.FindAsync(id);
+            //    if (pIR == null)
+            //    {
+            //        return NotFound();
+            //    }
+            //    return View(pIR);
+            //}
 
         protected async Task<ActionResult> LogicDelete(int id)
         {
@@ -276,5 +287,11 @@ namespace DigitalPIR.Server.Controllers
     {
         public List<IFormFile> Files { get; set; }
         public PirDto pir { get; set; }
+    }
+
+    public class PatchPirState
+    {
+        public int PIRID { get; set; }
+        public int state { get; set; }
     }
 }
