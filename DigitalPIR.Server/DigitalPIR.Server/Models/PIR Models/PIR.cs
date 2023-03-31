@@ -19,7 +19,7 @@ namespace DigitalPIR.Server.Models.PIR_Models
 
         public VehicleModel Model { get; set; }
 
-        public string PreviousPIR { get; set; } = "NEW";
+        public string? PreviousPIR { get; set; }
         public DateTime Date { get; set; } = DateTime.Now;
 
         public Users? MadeBy { get; set; }

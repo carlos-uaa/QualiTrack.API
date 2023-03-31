@@ -325,7 +325,6 @@ namespace DigitalPIR.Server.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("PreviousPIR")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ProductionShutdown")
