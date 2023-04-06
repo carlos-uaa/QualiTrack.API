@@ -161,12 +161,14 @@ namespace DigitalPIR.Server.Controllers
         [HttpPut]
         //[RequestFormLimits(ValueCountLimit = 2000, Order = 1)]
         //[Consumes("application/x-www-form-urlencoded")]
-        public async Task<PIR?> Put([FromForm]PostPirDataDto request)
+        public async Task<ActionResult> Put([FromForm]PostPirDataDto request)
         {
             List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.PartsString);
 
-            var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.pir.PIRID);
+            PIR pir = await _context.PIR.Include(p=>p.Resources).FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+            var resources = pir.Resources;
             pir = mapper.Map<PIR>(request.pir);
+            pir.Resources = resources;
             string host = Request.Host.ToString();
             string directory = System.IO.Path.Combine("Resources", pir.ControlNumber);
             string dbPath = System.IO.Path.Combine(host, directory);
@@ -180,6 +182,8 @@ namespace DigitalPIR.Server.Controllers
             pir.Category = await _context.DefectsCategories.FirstOrDefaultAsync(d => d.DefectID == request.pir.CategoryID);
             if (request.pir.ScrapAt == 1)
             {
+                //in the future if the option is changed from scrap at supplier to scrap at compas 
+                //Add the necessary steps to remove the relation
                 pir.ShippingInformation = null;
             }
 
@@ -218,12 +222,24 @@ namespace DigitalPIR.Server.Controllers
                 {
                     file.CopyTo(fileStream);
                 }
-                pir.Resources.Add(new ResourceUri { Uri = dbFilePath });
+                string contentType = "";
+                if (file.ContentType.StartsWith("image/"))
+                {
+                    contentType = "img";
+                }
+                else if (file.ContentType.StartsWith("video/"))
+                {
+                    contentType = "vdo";
+                }
+                pir.Resources.Add(new ResourceUri { Uri = dbFilePath, type = contentType });
             }
 
-            _context.Entry(pir).State = EntityState.Modified;
+            //PIR_EditionHistory historyEntry = new PIR_EditionHistory { Pir = pir, EditedBy };
+
+            //_context.Entry(pir).State = EntityState.Modified;
+            _context.Update(pir);
             await _context.SaveChangesAsync();
-            return (PIR)new CreatedAtRouteResult("getPIR", new { id = pir.PIRID }, pir).Value;
+            return Ok();
         }
 
         [HttpPatch]
@@ -293,6 +309,7 @@ namespace DigitalPIR.Server.Controllers
     public class PostPirDataDto
     {
         public List<IFormFile> Files { get; set; }
+        public int? PIRID { get; set; }
         public PirDto pir { get; set; }
     }
 
