@@ -10,6 +10,9 @@ namespace DigitalPIR.Server.Models
         public int DefectID { get; set; }
 
         [Required]
+        public string Code { get; set; }
+
+        [Required]
         public string Description { get; set; } = "";
     }
 }

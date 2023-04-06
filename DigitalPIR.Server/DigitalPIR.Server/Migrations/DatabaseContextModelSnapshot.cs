@@ -160,6 +160,10 @@ namespace DigitalPIR.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DefectID"));
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -350,7 +354,6 @@ namespace DigitalPIR.Server.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("PreviousPIR")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ProductionShutdown")

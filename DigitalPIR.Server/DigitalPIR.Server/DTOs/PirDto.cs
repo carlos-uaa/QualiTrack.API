@@ -2,12 +2,12 @@
 {
     public class PirDto
     {
-        public int? PIRID { get; set; }
+        //public int? PIRID { get; set; }
         public string ControlNumber { get; set; }
         public int Status { get; set; }
         public int CompanyID { get; set; }
         public int ModelID { get; set; }
-        public string PreviousPIR { get; set; }
+        public string? PreviousPIR { get; set; }
         public DateTime Date { get; set; }
         public int MadeByUserID { get; set; }
         public int StaffUserID { get; set; }
