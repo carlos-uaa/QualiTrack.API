@@ -37,6 +37,31 @@ namespace DigitalPIR.Server.Migrations
                     b.ToTable("ContactsRelations");
                 });
 
+            modelBuilder.Entity("DigitalPIR.Server.Models.Areas", b =>
+                {
+                    b.Property<int>("AreaID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AreaID"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.HasKey("AreaID");
+
+                    b.ToTable("Areas");
+                });
+
             modelBuilder.Entity("DigitalPIR.Server.Models.Company", b =>
                 {
                     b.Property<int>("CompanyID")

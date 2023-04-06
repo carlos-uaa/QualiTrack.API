@@ -29,6 +29,7 @@ namespace DigitalPIR.Server
         public DbSet<ReviewedParts> ReviewedParts { get; set; }
         public DbSet<ResourceUri> ResourceUris { get; set; }
         public DbSet<PIR_EditionHistory> PIR_EditionHistories { get; set; }
+        public DbSet<Areas> Areas { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
