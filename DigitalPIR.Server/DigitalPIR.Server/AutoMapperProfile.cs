@@ -19,7 +19,7 @@ namespace DigitalPIR.Server
             CreateMap<ContactGroupDto, ContactGroup>();
 
             CreateMap<Supplier, SupplierDto>();
-            CreateMap<SupplierDto, Supplier>();
+            CreateMap<SupplierDto, Supplier>().ForMember(p=>p.Contacts, opt=>opt.Ignore());
 
             CreateMap<PartMaster, PartsDto>();
             CreateMap<PartsDto, PartMaster>();
@@ -28,7 +28,7 @@ namespace DigitalPIR.Server
             CreateMap<NotificationsDTO, Notification>();
 
             CreateMap<PIR, PirDto>();
-            CreateMap<PirDto, PIR>();
+            CreateMap<PirDto, PIR>().ForMember(p=>p.Resources, opt=>opt.UseDestinationValue());
 
             CreateMap<ReviewedParts, ReviewedPartsDto>();
             CreateMap<ReviewedPartsDto, ReviewedParts>();

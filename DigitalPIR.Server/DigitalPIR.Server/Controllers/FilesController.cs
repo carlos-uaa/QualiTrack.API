@@ -57,11 +57,44 @@ namespace DigitalPIR.Server.Controllers
                     _part.SupplierInfo = context.Suppliers.FirstOrDefault(s => s.SupplierID == row.SupplierInfoID);
 
                     context.Add(_part);
-                    await context.SaveChangesAsync();
+                    
                 }
+                await context.SaveChangesAsync();
             }
 
             return Ok(uploadedFiles); 
+        }
+
+        [HttpPost("/supplier")]
+        public async Task<ActionResult> UploadedSupplier(IFormFile file)
+        {
+            List<SupplierDto> dtTable;
+            if(file != null)
+            {
+                dtTable = await GetDataFromSupplierExcel(file);
+
+                foreach (var row in dtTable)
+                {
+                    Supplier supplier = new Supplier();
+                    supplier = mapper.Map<Supplier>(row);
+
+                    supplier.Contacts = new ContactGroup();
+                    supplier.Contacts.Description = row.Contacts.Description;
+
+                    supplier.Contacts.Contacts = new List<Users>();
+                    foreach(var user in row.Contacts.Contacts)
+                    {
+                        supplier.Contacts.Contacts.Add(
+                            await context.Users.FirstOrDefaultAsync(p=>p.UserID == user)
+                            );
+                    }
+
+                    context.Add(supplier);
+                }
+
+                await context.SaveChangesAsync();
+            }
+            return Ok();
         }
 
         protected async Task<List<PartsDto>> GetDataTableFromExcel(IFormFile file)
@@ -224,6 +257,70 @@ namespace DigitalPIR.Server.Controllers
                 }
             }
             return dtTable;
+        }
+
+        protected async Task<List<SupplierDto>> GetDataFromSupplierExcel(IFormFile file)
+        {
+            List<SupplierDto> dtTable = new List<SupplierDto>();
+            SupplierDto Columns;
+
+
+            using (Stream memStream = new MemoryStream())
+            {
+                await file.OpenReadStream().CopyToAsync(memStream);
+                using (XLWorkbook workBook = new XLWorkbook(memStream))
+                {
+                    //Read the first Sheet from Excel file.
+                    IXLWorksheet workSheet = workBook.Worksheet(1);
+
+                    //Loop through the Worksheet rows.
+                    bool firstRow = true;
+
+                    foreach (IXLRow row in workSheet.Rows())
+                    {
+                        //Use the first row to add columns to DataTable.
+                        if (firstRow)
+                        {
+                            //dtTable.Add(Columns.ToArray());
+                            firstRow = false;
+                            continue;
+                        }
+                        else
+                        {
+                            //Verificamos que no es columna vacia
+                            if (!row.IsEmpty())
+                            {
+                                Columns = new SupplierDto();
+
+                                Columns.SupplierNumber = row.Cell(1).Value.ToString();
+                                Columns.SupplierName = row.Cell(2).Value.ToString();
+                                Columns.CountryCode = row.Cell(3).Value.ToString();
+
+                                Columns.Contacts = new ContactGroupDto();
+                                Columns.Contacts.Description = row.Cell(4).Value.ToString();
+
+                                Columns.Contacts.Contacts = new List<int>(); 
+
+                                for(int i =5; i<10; i++)
+                                {
+                                    if (!row.Cell(i).IsEmpty())
+                                    {
+                                        Columns.Contacts.Contacts.Add(context.Users
+                                            .Where(p => p.UserPrincipalName == row.Cell(i).Value.ToString())
+                                            .Select(p => p.UserID)
+                                            .FirstOrDefault());
+                                    }
+                                }
+                                
+                                dtTable.Add(Columns);
+
+                            }
+                        }
+                    }
+
+                    return dtTable;
+                }
+            }
         }
     }
 

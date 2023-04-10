@@ -21,34 +21,36 @@ builder.WebHost.ConfigureKestrel(serverOptions =>
     serverOptions.Limits.MaxRequestBodySize = 1073741824;
 });
 
-builder.Services.AddCors(
-    p => {
-        p.AddPolicy(
-            "CORSPolicyDev",
-            build => { build.WithOrigins("https://*:7225/")
-                .SetIsOriginAllowedToAllowWildcardSubdomains()
-                .AllowAnyOrigin()
-                .AllowAnyMethod()
-                .AllowAnyHeader(); }
-        );
-        p.AddPolicy(
-            "CORSPolicy",
-            build => { build.WithOrigins("").AllowAnyMethod().AllowAnyHeader(); }
-        );
-    }
-);
+//builder.Services.AddCors(
+//    p => {
+//        p.AddPolicy(
+//            "CORSPolicyDev",
+//            build => { build.WithOrigins("https://*:7225/")
+//                .SetIsOriginAllowedToAllowWildcardSubdomains()
+//                .AllowAnyOrigin()
+//                .AllowAnyMethod()
+//                .AllowAnyHeader(); }
+//        );
+//        p.AddPolicy(
+//            "CORSPolicy",
+//            build => { build.WithOrigins("").AllowAnyMethod().AllowAnyHeader(); }
+//        );
+//    }
+//);
 
 builder.Services.AddDbContext<DatabaseContext>(options => {
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
+
 //Add Cors
 builder.Services.AddCors(policy => {
 
-    policy.AddPolicy("Policy_Name", builder =>
-      builder.WithOrigins("https://*:7225/")
+    policy.AddPolicy("Cors", builder =>
+      builder.WithOrigins("https://*:10204/")
         .SetIsOriginAllowedToAllowWildcardSubdomains()
         .AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader()
  );
+
 });
 
 var app = builder.Build();
@@ -60,21 +62,23 @@ using (var scope = app.Services.CreateScope())
     context.Database.Migrate();
 }
 
-// Configure the HTTP request pipeline.
+
+app.UseCors("Cors");
+
+//Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-    app.UseCors("CORSPolicyDev");
 }
-
-app.UseHttpsRedirection();
 
 app.UseStaticFiles();
 
-app.UseAuthorization();
+app.UseHttpsRedirection();
 
-app.UseCors("Policy_Name");
+//app.UseStaticFiles();
+
+app.UseAuthorization();
 
 app.MapControllers();
 
