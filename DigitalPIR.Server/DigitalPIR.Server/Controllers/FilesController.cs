@@ -65,7 +65,7 @@ namespace DigitalPIR.Server.Controllers
             return Ok(uploadedFiles); 
         }
 
-        [HttpPost("/supplier")]
+        [HttpPost("supplier")]
         public async Task<ActionResult> UploadedSupplier(IFormFile file)
         {
             List<SupplierDto> dtTable;
@@ -90,6 +90,27 @@ namespace DigitalPIR.Server.Controllers
                     }
 
                     context.Add(supplier);
+                }
+
+                await context.SaveChangesAsync();
+            }
+            return Ok();
+        }
+
+        [HttpPost("areas")]
+        public async Task<ActionResult> UploadedArea(IFormFile file)
+        {
+            List<AreasDto> dtTable;
+            if (file != null)
+            {
+                dtTable = await GetDataFromAreasExcel(file);
+
+                foreach (var row in dtTable)
+                {
+                    Areas area = new Areas();
+                    area = mapper.Map<Areas>(row);
+
+                    context.Add(area);
                 }
 
                 await context.SaveChangesAsync();
@@ -312,6 +333,62 @@ namespace DigitalPIR.Server.Controllers
                                     }
                                 }
                                 
+                                dtTable.Add(Columns);
+
+                            }
+                        }
+                    }
+
+                    return dtTable;
+                }
+            }
+        }
+
+        protected async Task<List<AreasDto>> GetDataFromAreasExcel(IFormFile file)
+        {
+            List<AreasDto> dtTable = new List<AreasDto>();
+            AreasDto Columns;
+
+
+            using (Stream memStream = new MemoryStream())
+            {
+                await file.OpenReadStream().CopyToAsync(memStream);
+                using (XLWorkbook workBook = new XLWorkbook(memStream))
+                {
+                    //Read the first Sheet from Excel file.
+                    IXLWorksheet workSheet = workBook.Worksheet(1);
+
+                    //Loop through the Worksheet rows.
+                    bool firstRow = true;
+
+                    foreach (IXLRow row in workSheet.Rows())
+                    {
+                        //Use the first row to add columns to DataTable.
+                        if (firstRow)
+                        {
+                            //dtTable.Add(Columns.ToArray());
+                            firstRow = false;
+                            continue;
+                        }
+                        else
+                        {
+                            //Verificamos que no es columna vacia
+                            if (!row.IsEmpty())
+                            {
+                                Columns = new AreasDto();
+
+                                Columns.Code = row.Cell(1).Value.ToString();
+                                Columns.Description = row.Cell(2).Value.ToString();
+                                Columns.IsActive = true;
+                                //if (row.Cell(3).Value.ToString() == "Active")
+                                //{
+                                //    Columns.IsActive = true;
+                                //}
+                                //else
+                                //{
+                                //    Columns.IsActive = false;
+                                //}
+
                                 dtTable.Add(Columns);
 
                             }
