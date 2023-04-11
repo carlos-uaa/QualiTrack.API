@@ -65,7 +65,7 @@ namespace DigitalPIR.Server.Controllers
             return Ok(uploadedFiles); 
         }
 
-        [HttpPost("/supplier")]
+        [HttpPost("supplier")]
         public async Task<ActionResult> UploadedSupplier(IFormFile file)
         {
             List<SupplierDto> dtTable;
