@@ -34,7 +34,9 @@ namespace DigitalPIR.Server
             CreateMap<NotificationsDTO, Notification>();
 
             CreateMap<PIR, PirDto>();
-            CreateMap<PirDto, PIR>().ForMember(p=>p.Resources, opt=>opt.UseDestinationValue());
+            CreateMap<PirDto, PIR>().ForMember(p=>p.Resources, opt=>opt.UseDestinationValue())
+                                    .ForMember(p=>p.PIRID, opt=>opt.UseDestinationValue())
+                                    .ForMember(p=>p.Parts, opt=>opt.UseDestinationValue());
 
             CreateMap<ReviewedParts, ReviewedPartsDto>();
             CreateMap<ReviewedPartsDto, ReviewedParts>();
