@@ -106,7 +106,7 @@ namespace DigitalPIR.Server.Controllers
             _pir.Category = await _context.DefectsCategories.FirstOrDefaultAsync(d => d.DefectID == request.pir.CategoryID);
             _pir.Supplier = await _context.Suppliers.FirstOrDefaultAsync(d=>d.SupplierID == request.pir.SupplierID);
 
-            if (request.pir.ScrapAt == 1)
+            if (request.pir.ScrapAt != 1)
             {
                 _pir.ShippingInformation = null;
             }
@@ -204,7 +204,7 @@ namespace DigitalPIR.Server.Controllers
             pir.Staff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.StaffUserID);
             pir.Model = await _context.VehicleModels.FirstOrDefaultAsync(m => m.ModelID == request.pir.ModelID);
             pir.Category = await _context.DefectsCategories.FirstOrDefaultAsync(d => d.DefectID == request.pir.CategoryID);
-            if (request.pir.ScrapAt == 1)
+            if (request.pir.ScrapAt != 1)
             {
                 //in the future if the option is changed from scrap at supplier to scrap at compas 
                 //Add the necessary steps to remove the relation
