@@ -17,6 +17,7 @@ using DocumentFormat.OpenXml.Drawing.Charts;
 using Newtonsoft.Json;
 using System.Text.Json;
 using DocumentFormat.OpenXml.Office2010.Excel;
+using Microsoft.IdentityModel.Tokens;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -164,11 +165,34 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult> Put([FromForm]PostPirDataDto request)
         {
             List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.PartsString);
+            List<int> OldFilesIds = null;
+            if (!request.pir.OldFileIDs.IsNullOrEmpty())
+                OldFilesIds = System.Text.Json.JsonSerializer.Deserialize<List<int>>(request.pir.OldFileIDs);
 
-            PIR pir = await _context.PIR.Include(p=>p.Resources).FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
-            var resources = pir.Resources;
-            pir = mapper.Map<PIR>(request.pir);
-            pir.Resources = resources;
+            PIR pir = await _context.PIR.Include(p=>p.Resources)
+                                        .Include(p=>p.Parts).ThenInclude(p=>p.PartInfo)
+                                        .FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+
+            pir.Status = request.pir.Status;
+            pir.PreviousPIR = request.pir.PreviousPIR;
+            pir.TotalTally = mapper.Map<PartsTally>(request.pir.TotalTally);
+            pir.InspectionTime = request.pir.InspectionTime;
+            pir.ReworkTime = request.pir.ReworkTime;
+            pir.ProductionShutdown = request.pir.ProductionShutdown;
+            pir.AdministrativeCharge = request.pir.AdministrativeCharge;
+            pir.DefectDescription = request.pir.DefectDescription;
+            pir.Area = request.pir.Area;
+            pir.ScrapAt = request.pir.ScrapAt;
+            pir.Judgement = request.pir.Judgement;
+
+            //var tp = pir.Parts;
+            //var tr = pir.Resources;
+            //var tid = pir.PIRID;
+
+            //pir = mapper.Map<PIR>(request.pir);
+
+            //pir.Parts = tp; pir.Resources = tr; pir.PIRID = tid;
+
             string host = Request.Host.ToString();
             string directory = System.IO.Path.Combine("Resources", pir.ControlNumber);
             string dbPath = System.IO.Path.Combine(host, directory);
@@ -186,58 +210,95 @@ namespace DigitalPIR.Server.Controllers
                 //Add the necessary steps to remove the relation
                 pir.ShippingInformation = null;
             }
-
-
-            foreach (var item in revieweds)
+            else
             {
-                var part = new ReviewedParts();
-                part = mapper.Map<ReviewedParts>(item);
-                part.PartInfo = await _context.PartsMaster.FirstOrDefaultAsync(p => p.PartID == item.PartID);
-                pir.Parts.Add(part);
+                pir.ShippingInformation = mapper.Map<OverseasSupplierInformation>(request.pir.ShippingInformation);
             }
 
-            foreach (var item in pir.Resources)
+            if (revieweds != null)
             {
-                if (!request.pir.OldFileIDs.Contains(item.Id))
+                foreach (var item in revieweds)
                 {
-                    pir.Resources.Remove(item);
+                    var pirPart = pir.Parts.FirstOrDefault(p => p.PartInfo.PartID == item.PartID);
+                    if (pirPart != null)
+                    {
+                        pirPart.Order = item.Order;
+                        pirPart.PDSN_RAN_VIN = item.PDSN_RAN_VIN;
+                        pirPart.VIN_TRIM = item.VIN_TRIM;
+                        pirPart.Tally = mapper.Map<PartsTally>(item.Tally);
+                        //pirPart = mapper.Map<ReviewedParts>(item);
+                        _context.Entry(pirPart).State = EntityState.Modified;
+                    }
+                    else
+                    {
+                        var part = new ReviewedParts();
+                        part = mapper.Map<ReviewedParts>(item);
+                        part.PartInfo = await _context.PartsMaster.FirstOrDefaultAsync(p => p.PartID == item.PartID);
+                        pir.Parts.Add(part);
+                    }
+                }
+
+                foreach (var item in pir.Parts)
+                {
+                    if (revieweds.FirstOrDefault(p => p.PartID == item.PartInfo.PartID) == null)
+                    {
+                        pir.Parts.Remove(item);
+                    }
                 }
             }
 
-            try
+            if (OldFilesIds.IsNullOrEmpty())
             {
-                if (!Directory.Exists(basePath))
-                    Directory.CreateDirectory(basePath);
+                pir.Resources.Clear();
             }
-            catch (Exception ex)
+            else
             {
-                // handle them here
-            }
+                foreach (var item in pir.Resources)
+                {
 
-            foreach (var file in request.Files)
+                    if (!OldFilesIds.Contains(item.Id))
+                    {
+                        pir.Resources.Remove(item);
+                    }
+                }
+            }
+            
+            if (request.Files != null)
             {
-                string dbFilePath = System.IO.Path.Combine(dbPath, file.FileName);
-                string filePath = System.IO.Path.Combine(basePath, file.FileName);
-                using (var fileStream = new FileStream(filePath, FileMode.Create))
+                try
                 {
-                    file.CopyTo(fileStream);
+                    if (!Directory.Exists(basePath))
+                        Directory.CreateDirectory(basePath);
                 }
-                string contentType = "";
-                if (file.ContentType.StartsWith("image/"))
+                catch (Exception ex)
                 {
-                    contentType = "img";
+                    // handle them here
                 }
-                else if (file.ContentType.StartsWith("video/"))
+                foreach (var file in request.Files)
                 {
-                    contentType = "vdo";
+                    string dbFilePath = System.IO.Path.Combine(dbPath, file.FileName);
+                    string filePath = System.IO.Path.Combine(basePath, file.FileName);
+                    using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    {
+                        file.CopyTo(fileStream);
+                    }
+                    string contentType = "";
+                    if (file.ContentType.StartsWith("image/"))
+                    {
+                        contentType = "img";
+                    }
+                    else if (file.ContentType.StartsWith("video/"))
+                    {
+                        contentType = "vdo";
+                    }
+                    pir.Resources.Add(new ResourceUri { Uri = dbFilePath, type = contentType });
                 }
-                pir.Resources.Add(new ResourceUri { Uri = dbFilePath, type = contentType });
             }
 
             //PIR_EditionHistory historyEntry = new PIR_EditionHistory { Pir = pir, EditedBy };
 
-            //_context.Entry(pir).State = EntityState.Modified;
-            _context.Update(pir);
+            _context.PIR.Entry(pir).State = EntityState.Modified;
+            //_context.Update(pir);
             await _context.SaveChangesAsync();
             return Ok();
         }
@@ -308,7 +369,7 @@ namespace DigitalPIR.Server.Controllers
 
     public class PostPirDataDto
     {
-        public List<IFormFile> Files { get; set; }
+        public List<IFormFile>? Files { get; set; }
         public int? PIRID { get; set; }
         public PirDto pir { get; set; }
     }
