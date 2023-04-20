@@ -371,6 +371,9 @@ namespace DigitalPIR.Server.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("FollowUpStatus")
+                        .HasColumnType("int");
+
                     b.Property<int>("InspectionTime")
                         .HasColumnType("int");
 
@@ -387,6 +390,9 @@ namespace DigitalPIR.Server.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ProductionShutdown")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("QuantityToCharge")
                         .HasColumnType("int");
 
                     b.Property<int>("ReworkTime")
@@ -426,7 +432,7 @@ namespace DigitalPIR.Server.Migrations
                     b.ToTable("PIR");
                 });
 
-            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR_EditionHistory", b =>
+            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR_ActionHistory", b =>
                 {
                     b.Property<int>("HistoryID")
                         .ValueGeneratedOnAdd()
@@ -434,13 +440,22 @@ namespace DigitalPIR.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("HistoryID"));
 
+                    b.Property<int>("ActionType")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("Date")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("EditedByUserID")
+                    b.Property<int?>("EditedByUserID")
                         .HasColumnType("int");
 
+                    b.Property<string>("Message")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("PIRID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
                         .HasColumnType("int");
 
                     b.HasKey("HistoryID");
@@ -449,7 +464,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasIndex("PIRID");
 
-                    b.ToTable("PIR_EditionHistories");
+                    b.ToTable("PIR_ActionHistories");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.ResourceUri", b =>
@@ -885,13 +900,11 @@ namespace DigitalPIR.Server.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR_EditionHistory", b =>
+            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR_ActionHistory", b =>
                 {
                     b.HasOne("DigitalPIR.Server.Models.Users", "EditedBy")
                         .WithMany()
-                        .HasForeignKey("EditedByUserID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("EditedByUserID");
 
                     b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", "Pir")
                         .WithMany()

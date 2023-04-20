@@ -44,6 +44,10 @@ namespace DigitalPIR.Server.Models.PIR_Models
         public int ProductionShutdown { get; set; }
 
         public int AdministrativeCharge { get; set; } = 1;
+
+        public int? QuantityToCharge { get; set; }
+        public int FollowUpStatus { get; set; }
+
         public DefectsCategory? Category { get; set; }
 
         [Required]
