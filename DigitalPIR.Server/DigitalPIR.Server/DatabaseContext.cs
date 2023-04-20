@@ -28,7 +28,7 @@ namespace DigitalPIR.Server
         public DbSet<OverseasSupplierInformation> OverseasSupplierInformation { get; set; }
         public DbSet<ReviewedParts> ReviewedParts { get; set; }
         public DbSet<ResourceUri> ResourceUris { get; set; }
-        public DbSet<PIR_EditionHistory> PIR_EditionHistories { get; set; }
+        public DbSet<PIR_ActionHistory> PIR_ActionHistories { get; set; }
         public DbSet<Areas> Areas { get; set; }
         public DbSet<FileUpload> FileUpload { get; set; }
 
