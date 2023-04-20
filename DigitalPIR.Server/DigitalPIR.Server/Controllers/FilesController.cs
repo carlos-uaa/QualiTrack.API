@@ -2,9 +2,11 @@
 using ClosedXML.Excel;
 using DigitalPIR.Server.DTOs;
 using DigitalPIR.Server.Models;
+using DigitalPIR.Server.Models.PIR_Models;
 using DocumentFormat.OpenXml.ExtendedProperties;
 using DocumentFormat.OpenXml.Office2010.Drawing;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Text.RegularExpressions;
@@ -18,13 +20,16 @@ namespace DigitalPIR.Server.Controllers
         private readonly DatabaseContext context;
         private readonly IMapper mapper;
 
+        private readonly IWebHostEnvironment _env;
+
         private excellFormat format_cols = new excellFormat();
         private Models.Company company;
 
-        public FilesController(DatabaseContext context, IMapper mapper)
+        public FilesController(DatabaseContext context, IMapper mapper, IWebHostEnvironment env)
         {
             this.context = context;
             this.mapper = mapper;
+            _env = env;
         }
 
         [HttpPost]
@@ -64,6 +69,53 @@ namespace DigitalPIR.Server.Controllers
 
             return Ok(uploadedFiles); 
         }
+
+        [HttpPost("UploadEvidences")]
+        public async Task<ActionResult<FileUpload>> UploadEvidences(int pirId, IFormFile file)
+        {
+            var uploadResult = new FileUpload();
+            string trustedFileNameForStorage = string.Empty;
+            var unstrustedFileName = file.FileName;
+
+            trustedFileNameForStorage = Path.GetRandomFileName();
+            var path = Path.Combine(_env.ContentRootPath, "uploads\\attachents", trustedFileNameForStorage);
+
+            await using FileStream fs = new(path, FileMode.Create);
+            await file.CopyToAsync(fs);
+
+            uploadResult.FileName = unstrustedFileName;
+            uploadResult.StorageFileName = trustedFileNameForStorage;
+            uploadResult.ContentType = file.ContentType;
+            uploadResult.UploadDate = DateTime.Now;
+
+            context.Add(uploadResult);
+            await context.SaveChangesAsync();
+            FileUpload entity = await context.FileUpload.Where(f => f.FileUploadId == uploadResult.FileUploadId).FirstOrDefaultAsync();
+
+            if (entity == null)
+            {
+                return NotFound("No hay file");
+            }
+
+            PIR pir = await context.PIR.Where(p => p.PIRID == pirId).FirstOrDefaultAsync();
+            if(pir != null)
+            {
+                if(pir.Attachments != null)
+                {
+                    pir.Attachments.Add(uploadResult);
+                }
+                else
+                {
+                    pir.Attachments = new List<FileUpload>();
+                    pir.Attachments.Add(uploadResult);
+                }
+            }
+            await context.SaveChangesAsync();
+
+            return Ok(uploadResult);
+
+        }
+
 
         [HttpPost("supplier")]
         public async Task<ActionResult> UploadedSupplier(IFormFile file)
@@ -116,6 +168,29 @@ namespace DigitalPIR.Server.Controllers
                 await context.SaveChangesAsync();
             }
             return Ok();
+        }
+
+        [EnableCors("Cors")]
+        [HttpGet("Evidence/{fileid}")]
+        public async Task<IActionResult> DownloadEvidence(int fileid)
+        {
+            FileUpload FileInfo = await context.FileUpload.Where(f => f.FileUploadId == fileid).FirstOrDefaultAsync();
+
+            if (FileInfo is not null)
+            {
+                var path = Path.Combine(_env.ContentRootPath, "uploads\\attachents", FileInfo.StorageFileName);
+
+                var memory = new MemoryStream();
+                using (var stream = new FileStream(path, FileMode.Open))
+                {
+                    await stream.CopyToAsync(memory);
+                }
+                memory.Position = 0;
+                return File(memory, FileInfo.ContentType, Path.GetFileName(path));
+
+
+            }
+            return NotFound("Error File download");
         }
 
         protected async Task<List<PartsDto>> GetDataTableFromExcel(IFormFile file)

@@ -62,5 +62,7 @@ namespace DigitalPIR.Server.Models.PIR_Models
         public int Judgement { get; set; }
 
         public bool isActive { get; set; }
+
+        public ICollection<FileUpload> Attachments { get; set; } = new List<FileUpload>();
     }
 }

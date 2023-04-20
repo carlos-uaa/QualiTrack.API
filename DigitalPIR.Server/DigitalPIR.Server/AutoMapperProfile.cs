@@ -33,7 +33,8 @@ namespace DigitalPIR.Server
             CreateMap<Notification, NotificationsDTO>();
             CreateMap<NotificationsDTO, Notification>();
 
-            CreateMap<PIR, PirDto>();
+            CreateMap<PIR, PirDto>().ReverseMap();
+            CreateMap<PIR, PirEditDto>().ReverseMap();
             CreateMap<PirDto, PIR>().ForMember(p=>p.Resources, opt=>opt.UseDestinationValue())
                                     .ForMember(p=>p.PIRID, opt=>opt.UseDestinationValue())
                                     .ForMember(p=>p.Parts, opt=>opt.UseDestinationValue());

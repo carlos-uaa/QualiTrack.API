@@ -48,6 +48,7 @@ namespace DigitalPIR.Server.Controllers
                                         .Include(e=>e.Category)
                                         .Include(e=>e.Supplier)
                                         .Include(e=>e.Resources)
+                                        .Include(e=>e.Attachments)
                                         .Include(e=>e.Parts)
                                         .ThenInclude(e=>e.PartInfo)
                                         .ToListAsync();
@@ -64,17 +65,19 @@ namespace DigitalPIR.Server.Controllers
 
             var pIR = await _context.PIR
                 .Include(e => e.Category)
-                .Include(e => e.Company.CompanyID)
+                .Include(e => e.Company)
                 //.Include(e => e.Company.Flags)
                 .Include(e => e.CompanyStaff)
                 .Include(e => e.Staff)
                 .Include(e => e.MadeBy)
                 .Include(e => e.Model)
-                .Include(e => e.Parts)
                 .Include(e => e.Resources)
                 .Include(e => e.ShippingInformation)
                 .Include(e => e.Supplier)
+                .Include(e => e.Attachments)
                 .Include(e => e.Supplier.Contacts)
+                .Include(e => e.Parts)
+                .ThenInclude(e => e.PartInfo)
                 .FirstOrDefaultAsync(m => m.PIRID == id);
             if (pIR == null)
             {
@@ -313,21 +316,39 @@ namespace DigitalPIR.Server.Controllers
             await _context.SaveChangesAsync();
             return Ok();
         }
-            //// GET: PIRs/Edit/5
-            //public async Task<IActionResult> Edit(int? id)
-            //{
-            //    if (id == null || _context.PIR == null)
-            //    {
-            //        return NotFound();
-            //    }
+        //// GET: PIRs/Edit/5
+        //public async Task<IActionResult> Edit(int? id)
+        //{
+        //    if (id == null || _context.PIR == null)
+        //    {
+        //        return NotFound();
+        //    }
 
-            //    var pIR = await _context.PIR.FindAsync(id);
-            //    if (pIR == null)
-            //    {
-            //        return NotFound();
-            //    }
-            //    return View(pIR);
-            //}
+        //    var pIR = await _context.PIR.FindAsync(id);
+        //    if (pIR == null)
+        //    {
+        //        return NotFound();
+        //    }
+        //    return View(pIR);
+        //}
+
+        [HttpPost("{pirId}/evidence/remove")]
+        public async Task<ActionResult<int>> RemoveEvidence(int pirId, [FromBody] int fileUploadId)
+        {
+
+            PIR pir = await _context.PIR.Where(p=>p.PIRID == pirId).FirstOrDefaultAsync();
+            FileUpload file = await _context.FileUpload.Where(f => f.FileUploadId == fileUploadId).FirstOrDefaultAsync();
+
+            if (pir == null)
+            {
+                return NotFound("No lup Exists");
+            }
+
+            pir.Attachments.Remove(file);
+            await _context.SaveChangesAsync();
+
+            return Ok();
+        }
 
         protected async Task<ActionResult> LogicDelete(int id)
         {

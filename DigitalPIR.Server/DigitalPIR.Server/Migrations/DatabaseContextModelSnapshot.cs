@@ -255,6 +255,36 @@ namespace DigitalPIR.Server.Migrations
                     b.ToTable("Notifications");
                 });
 
+            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.FileUpload", b =>
+                {
+                    b.Property<int>("FileUploadId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FileUploadId"));
+
+                    b.Property<string>("ContentType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("PirId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StorageFileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UploadDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("FileUploadId");
+
+                    b.HasIndex("PirId");
+
+                    b.ToTable("FileUpload");
+                });
+
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.OverseasSupplierInformation", b =>
                 {
                     b.Property<int>("Id")
@@ -760,6 +790,13 @@ namespace DigitalPIR.Server.Migrations
                     b.Navigation("Staff");
                 });
 
+            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.FileUpload", b =>
+                {
+                    b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", null)
+                        .WithMany("Attachments")
+                        .HasForeignKey("PirId");
+                });
+
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.OverseasSupplierInformation", b =>
                 {
                     b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", "PIR")
@@ -988,6 +1025,8 @@ namespace DigitalPIR.Server.Migrations
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR", b =>
                 {
+                    b.Navigation("Attachments");
+
                     b.Navigation("Parts");
 
                     b.Navigation("Resources");

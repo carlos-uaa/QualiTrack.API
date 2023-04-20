@@ -30,6 +30,7 @@ namespace DigitalPIR.Server
         public DbSet<ResourceUri> ResourceUris { get; set; }
         public DbSet<PIR_EditionHistory> PIR_EditionHistories { get; set; }
         public DbSet<Areas> Areas { get; set; }
+        public DbSet<FileUpload> FileUpload { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
