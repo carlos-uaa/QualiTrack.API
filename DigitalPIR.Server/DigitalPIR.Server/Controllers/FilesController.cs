@@ -136,9 +136,9 @@ namespace DigitalPIR.Server.Controllers
                     supplier.Contacts.Contacts = new List<Users>();
                     foreach(var user in row.Contacts.Contacts)
                     {
-                        supplier.Contacts.Contacts.Add(
-                            await context.Users.FirstOrDefaultAsync(p=>p.UserID == user)
-                            );
+                        var usr = await context.Users.FirstOrDefaultAsync(p => p.UserID == user);
+                        if (usr != null)
+                            supplier.Contacts.Contacts.Add(usr);
                     }
 
                     context.Add(supplier);

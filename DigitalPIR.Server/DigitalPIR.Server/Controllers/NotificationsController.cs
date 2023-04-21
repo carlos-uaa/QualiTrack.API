@@ -36,22 +36,8 @@ namespace DigitalPIR.Server.Controllers
         [HttpPost]
         public async Task<ActionResult> Post(NotificationsDTO notification)
         {
-            //Notification _noti = new Notification();
-            //_noti = mapper.Map<Notification>(notification);
-
-            //_noti.Part = context.PartsMaster.FirstOrDefault(x => x.PartID == notification.PartId);
-            //_noti.Staff = context.Users.FirstOrDefault(x => x.UserID == notification.StaffId);
-
-            //var part = await context.PartsMaster.FindAsync(notification.PartId);
-
-            //if (part == null)
-            //    return NotFound();
-
             Models.Users staff = new Models.Users();
-            //if (notification.StaffId != null)
-            //{
-            //    staff = await context.Users.FirstOrDefaultAsync( u => u.UserID == notification.StaffId);
-            //}
+
             staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == notification.StaffId);
 
             if (staff == null)
