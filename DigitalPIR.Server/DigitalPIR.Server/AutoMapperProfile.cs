@@ -21,6 +21,9 @@ namespace DigitalPIR.Server
             CreateMap<ContactGroup, ContactGroupDto>();
             CreateMap<ContactGroupDto, ContactGroup>();
 
+            CreateMap<PIR_ActionHistory, ActionHistoryDto>().ReverseMap();
+            CreateMap<ActionHistoryDto, PIR_ActionHistory>();
+
             CreateMap<Supplier, SupplierDto>();
             CreateMap<SupplierDto, Supplier>().ForMember(p=>p.Contacts, opt=>opt.Ignore());
 

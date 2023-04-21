@@ -18,6 +18,7 @@ using Newtonsoft.Json;
 using System.Text.Json;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using Microsoft.IdentityModel.Tokens;
+using DigitalPIR.Server.Models;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -87,6 +88,59 @@ namespace DigitalPIR.Server.Controllers
             return pIR;
         }
 
+        [HttpGet("ActionHistory")]
+        public async Task<ActionResult<List<PIR_ActionHistory>>> GetHistory()
+        {
+            return await _context.PIR_ActionHistories.Include(a => a.EditedBy).Include(a => a.Pir).ToListAsync();
+        }
+
+        [HttpGet("ActionHistory/{id}", Name = "getAction")]
+        public async Task<ActionResult<PIR_ActionHistory>> SingleAction(int? id)
+        {
+            if (id == null || _context.PIR_ActionHistories == null)
+            {
+                return NotFound();
+            }
+
+            var action = await _context.PIR_ActionHistories.FirstOrDefaultAsync(a => a.HistoryID == id);
+                
+            if (action == null)
+            {
+                return NotFound();
+            }
+
+            return action;
+        }
+
+        [HttpPost("ActionHistory")]
+        public async Task<ActionResult> CreateActionHistory(ActionHistoryDto Action)
+        {
+            PIR_ActionHistory _action = mapper.Map<PIR_ActionHistory>(Action);
+
+            Users EditBy = new Users();
+            PIR pir = new PIR();
+
+            EditBy = await _context.Users.FirstOrDefaultAsync(u => u.UserID == Action.EditedByID);
+            pir = await _context.PIR.FirstOrDefaultAsync(u => u.PIRID == Action.PirID);
+
+            if (EditBy == null)
+                return NotFound();
+
+            _action = new PIR_ActionHistory
+            {
+                Pir = pir,
+                EditedBy = EditBy,
+                Type = Action.Type,
+                ActionType = Action.ActionType,
+                Message = Action.Message,
+                Date = Action.Date
+            };
+
+            _context.Add(_action);
+            await _context.SaveChangesAsync();
+            return new CreatedAtRouteResult("getAction", new { id = _action.HistoryID }, _action);
+        }
+
         [HttpPost]
         //[RequestFormLimits(ValueCountLimit = 2000)]
         //[Consumes("application/x-www-form-urlencoded")]
@@ -154,6 +208,16 @@ namespace DigitalPIR.Server.Controllers
             }
 
             _context.PIR.Add(_pir);
+
+            _context.Add(new PIR_ActionHistory
+            {
+                Pir = _pir,
+                EditedBy = _pir.MadeBy,
+                Type = 0,
+                ActionType = 0,
+                Message = "",
+                Date = _pir.Date
+            });
 
             await _context.SaveChangesAsync();
 
@@ -299,6 +363,15 @@ namespace DigitalPIR.Server.Controllers
             }
 
             //PIR_EditionHistory historyEntry = new PIR_EditionHistory { Pir = pir, EditedBy };
+            _context.Add(new PIR_ActionHistory
+            {
+                Pir = pir,
+                EditedBy = pir.MadeBy,
+                Type = 0,
+                ActionType = 0,
+                Message = "",
+                Date = DateTime.Now
+            }); ;
 
             _context.PIR.Entry(pir).State = EntityState.Modified;
             //_context.Update(pir);
@@ -377,15 +450,25 @@ namespace DigitalPIR.Server.Controllers
                 }
             }
 
-            foreach(var rscrs in pir.Resources)
+            await _context.PIR_ActionHistories.Where(a => a.Pir.PIRID == id).ExecuteDeleteAsync();
+            //var actions = await _context.PIR_ActionHistories.Where(a => a.Pir.PIRID == id).ToListAsync();
+
+            //foreach (var action in actions)
+            //{
+            //    _context.Remove(action);
+            //}
+
+            foreach (var rscrs in pir.Resources)
             {
                 _context.Remove(rscrs);
             }
 
             _context.Remove(pir);
             await _context.SaveChangesAsync();
+
             return Ok();
         }
+
     }
 
     public class PostPirDataDto
