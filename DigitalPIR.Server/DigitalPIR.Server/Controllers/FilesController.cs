@@ -170,7 +170,7 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
-        [EnableCors("Cors")]
+        [EnableCors]
         [HttpGet("Evidence/{fileid}")]
         public async Task<IActionResult> DownloadEvidence(int fileid)
         {
