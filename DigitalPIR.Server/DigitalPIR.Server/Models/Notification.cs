@@ -16,6 +16,7 @@ namespace DigitalPIR.Server.Models
 
         public int TargetRelation { get; set; }
         public string NotificationType { get; set; }
+        public string? Message { get; set; }
 
         public Users? Staff { get; set; }
 

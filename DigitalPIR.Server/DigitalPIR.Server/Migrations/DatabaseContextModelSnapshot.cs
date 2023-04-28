@@ -238,6 +238,9 @@ namespace DigitalPIR.Server.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("Message")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("NotificationType")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -379,6 +382,12 @@ namespace DigitalPIR.Server.Migrations
 
                     b.Property<int>("Judgement")
                         .HasColumnType("int");
+
+                    b.Property<DateTime>("LastMoveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("LimitDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int?>("MadeByUserID")
                         .HasColumnType("int");
