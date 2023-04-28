@@ -652,6 +652,12 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<int>("PermitionType")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RelationID")
+                        .HasColumnType("int");
+
                     b.HasKey("UserTypeID");
 
                     b.ToTable("UserTypes");

@@ -29,9 +29,9 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpGet("{id}", Name = "GetUser")]
-        public async Task<ActionResult<Users>> GetUser(int id)
+        public async Task<ActionResult<Users>> GetUser(Guid id)
         {
-            return await context.Users.FirstOrDefaultAsync(x => x.UserID == id);
+            return await context.Users.Include(p=>p.UserType).FirstOrDefaultAsync(x => x.ID == id);
         }
 
         [HttpPost]
