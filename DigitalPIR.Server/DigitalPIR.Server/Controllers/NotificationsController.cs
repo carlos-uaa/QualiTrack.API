@@ -58,6 +58,32 @@ namespace DigitalPIR.Server.Controllers
             return new CreatedAtRouteResult("getNotification", new { notificationId = _noti.NotificationID }, _noti);
         }
 
+        [HttpPost("WithMessage")]
+        public async Task<ActionResult> CreateWithMessage (NotificacionWMessageDto notification)
+        {
+            Models.Users staff = new Models.Users();
+
+            staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == notification.StaffId);
+
+            if (staff == null)
+                return NotFound();
+
+            var _noti = new Notification
+            {
+                MadeBy = notification.MadeBy,
+                TargetRelation = notification.TargetRelation,
+                NotificationType = notification.NotificationType,
+                Message = notification.Message,
+                Staff = staff,
+                IsAccepted = notification.IsAccepted,
+                EntryDate = notification.EntryDate
+            };
+
+            context.Add(_noti);
+            await context.SaveChangesAsync();
+            return new CreatedAtRouteResult("getNotification", new { notificationId = _noti.NotificationID }, _noti);
+        }
+
         [HttpPut]
         public async Task<ActionResult> Put(NotificationsDTO notification)
         {

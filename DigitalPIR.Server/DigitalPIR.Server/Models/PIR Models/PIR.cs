@@ -21,6 +21,8 @@ namespace DigitalPIR.Server.Models.PIR_Models
 
         public string? PreviousPIR { get; set; }
         public DateTime Date { get; set; } = DateTime.Now;
+        public DateTime LastMoveDate { get; set; }
+        public DateTime LimitDate { get; set; } 
 
         public Users? MadeBy { get; set; }
 

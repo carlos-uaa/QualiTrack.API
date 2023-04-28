@@ -91,7 +91,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("ActionHistory")]
         public async Task<ActionResult<List<PIR_ActionHistory>>> GetHistory()
         {
-            return await _context.PIR_ActionHistories.Include(a => a.EditedBy).Include(a => a.Pir).ToListAsync();
+            return await _context.PIR_ActionHistories.Include(a => a.Pir).Include(a => a.EditedBy).ThenInclude(t => t.UserType).ToListAsync();
         }
 
         [HttpGet("ActionHistory/{id}", Name = "getAction")]
@@ -162,6 +162,8 @@ namespace DigitalPIR.Server.Controllers
             _pir.Model = await _context.VehicleModels.FirstOrDefaultAsync(m => m.ModelID == request.pir.ModelID);
             _pir.Category = await _context.DefectsCategories.FirstOrDefaultAsync(d => d.DefectID == request.pir.CategoryID);
             _pir.Supplier = await _context.Suppliers.FirstOrDefaultAsync(d=>d.SupplierID == request.pir.SupplierID);
+            _pir.LastMoveDate = _pir.Date;
+            _pir.FollowUpStatus = 0;
 
             if (request.pir.ScrapAt != 1)
             {
@@ -251,6 +253,7 @@ namespace DigitalPIR.Server.Controllers
             pir.Area = request.pir.Area;
             pir.ScrapAt = request.pir.ScrapAt;
             pir.Judgement = request.pir.Judgement;
+            pir.LastMoveDate = DateTime.Now;    
 
             //var tp = pir.Parts;
             //var tr = pir.Resources;
@@ -371,7 +374,7 @@ namespace DigitalPIR.Server.Controllers
                 ActionType = 0,
                 Message = "",
                 Date = DateTime.Now
-            }); ;
+            });
 
             _context.PIR.Entry(pir).State = EntityState.Modified;
             //_context.Update(pir);
@@ -387,6 +390,32 @@ namespace DigitalPIR.Server.Controllers
 
             _context.Entry(pir).State = EntityState.Modified;
             await _context.SaveChangesAsync();
+            return Ok();
+        }
+
+        [HttpPatch("FollowUpStatus")]
+        public async Task<ActionResult> ChangeFollowUpStatus(PatchPirState request)
+        {
+            var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+            pir.FollowUpStatus = request.state;
+            pir.LastMoveDate = DateTime.Now;
+
+            _context.Entry(pir).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+
+            return Ok();
+        }
+
+        [HttpPatch("LimitDate")]
+        public async Task<ActionResult> ChangeLimitDate(PatchLimitDate request)
+        {
+            var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+            DateTime newDate = pir.LastMoveDate.AddDays(request.addDays);
+            pir.LimitDate = newDate;
+
+            _context.Entry(pir).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+
             return Ok();
         }
         //// GET: PIRs/Edit/5
@@ -430,6 +459,15 @@ namespace DigitalPIR.Server.Controllers
             pir.isActive = false;
             await _context.SaveChangesAsync();
             return Ok();
+        }
+
+        [HttpDelete("ActionHistory/{id}")]
+        public async Task<ActionResult> DeleteActionHistory(int id)
+        {
+            var actionHistory = new PIR_ActionHistory { HistoryID = id };
+            _context.Remove(actionHistory);
+            await _context.SaveChangesAsync();
+            return NoContent();
         }
 
         [HttpDelete("{id}")]
@@ -482,5 +520,11 @@ namespace DigitalPIR.Server.Controllers
     {
         public int PIRID { get; set; }
         public int state { get; set; }
+    }
+
+    public class PatchLimitDate
+    {
+        public int PIRID { get; set; }
+        public int addDays { get; set; }
     }
 }
