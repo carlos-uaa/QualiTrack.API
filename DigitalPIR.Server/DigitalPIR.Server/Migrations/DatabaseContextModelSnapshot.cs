@@ -395,6 +395,9 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int>("ModelID")
                         .HasColumnType("int");
 
+                    b.Property<bool>("OutOfLimitNotified")
+                        .HasColumnType("bit");
+
                     b.Property<string>("PreviousPIR")
                         .HasColumnType("nvarchar(max)");
 
@@ -697,6 +700,9 @@ namespace DigitalPIR.Server.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int?>("PIRID")
+                        .HasColumnType("int");
+
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -710,6 +716,8 @@ namespace DigitalPIR.Server.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("UserID");
+
+                    b.HasIndex("PIRID");
 
                     b.HasIndex("UserTypeID");
 
@@ -1031,6 +1039,10 @@ namespace DigitalPIR.Server.Migrations
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Users", b =>
                 {
+                    b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", null)
+                        .WithMany("HistoryGroup")
+                        .HasForeignKey("PIRID");
+
                     b.HasOne("DigitalPIR.Server.Models.UserType", "UserType")
                         .WithMany()
                         .HasForeignKey("UserTypeID")
@@ -1054,6 +1066,8 @@ namespace DigitalPIR.Server.Migrations
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR", b =>
                 {
                     b.Navigation("Attachments");
+
+                    b.Navigation("HistoryGroup");
 
                     b.Navigation("Parts");
 

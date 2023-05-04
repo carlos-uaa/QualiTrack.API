@@ -50,6 +50,7 @@ namespace DigitalPIR.Server.Controllers
                                         .Include(e=>e.Supplier)
                                         .Include(e=>e.Resources)
                                         .Include(e=>e.Attachments)
+                                        .Include(e=>e.HistoryGroup)
                                         .Include(e=>e.Parts)
                                         .ThenInclude(e=>e.PartInfo)
                                         .ToListAsync();
@@ -76,6 +77,7 @@ namespace DigitalPIR.Server.Controllers
                 .Include(e => e.ShippingInformation)
                 .Include(e => e.Supplier)
                 .Include(e => e.Attachments)
+                .Include(e => e.HistoryGroup)
                 .Include(e => e.Supplier.Contacts)
                 .Include(e => e.Parts)
                 .ThenInclude(e => e.PartInfo)
@@ -274,6 +276,7 @@ namespace DigitalPIR.Server.Controllers
             pir.Staff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.StaffUserID);
             pir.Model = await _context.VehicleModels.FirstOrDefaultAsync(m => m.ModelID == request.pir.ModelID);
             pir.Category = await _context.DefectsCategories.FirstOrDefaultAsync(d => d.DefectID == request.pir.CategoryID);
+            pir.HistoryGroup.Add(pir.MadeBy);
             if (request.pir.ScrapAt != 1)
             {
                 //in the future if the option is changed from scrap at supplier to scrap at compas 
@@ -398,6 +401,7 @@ namespace DigitalPIR.Server.Controllers
         {
             var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
             pir.FollowUpStatus = request.state;
+            pir.HistoryGroup.Add(await _context.Users.Where(u => u.UserID == request.UserID).FirstOrDefaultAsync());
             pir.LastMoveDate = DateTime.Now;
 
             _context.Entry(pir).State = EntityState.Modified;
@@ -410,8 +414,22 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult> ChangeLimitDate(PatchLimitDate request)
         {
             var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
-            DateTime newDate = pir.LastMoveDate.AddDays(request.addDays);
+            DateTime newDate = pir.LastMoveDate.AddDays(3);
             pir.LimitDate = newDate;
+            pir.OutOfLimitNotified = false;
+
+            _context.Entry(pir).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+
+            return Ok();
+        }
+
+        [HttpPatch("LimitDate/Notified")]
+        public async Task<ActionResult> Notified(PatchIfNotified request)
+        {
+            var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+
+            pir.OutOfLimitNotified = request.state;
 
             _context.Entry(pir).State = EntityState.Modified;
             await _context.SaveChangesAsync();
@@ -443,7 +461,7 @@ namespace DigitalPIR.Server.Controllers
 
             if (pir == null)
             {
-                return NotFound("No lup Exists");
+                return NotFound("No PIR Exists");
             }
 
             pir.Attachments.Remove(file);
@@ -520,11 +538,17 @@ namespace DigitalPIR.Server.Controllers
     {
         public int PIRID { get; set; }
         public int state { get; set; }
+        public int UserID { get; set; }
     }
 
     public class PatchLimitDate
     {
         public int PIRID { get; set; }
         public int addDays { get; set; }
+    }
+    public class PatchIfNotified
+    {
+        public int PIRID { get; set; }
+        public bool state { get; set; }
     }
 }
