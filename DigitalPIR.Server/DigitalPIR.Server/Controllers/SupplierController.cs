@@ -3,6 +3,7 @@ using DigitalPIR.Server.Models;
 using Microsoft.EntityFrameworkCore;
 using DigitalPIR.Server.DTOs;
 using AutoMapper;
+using Microsoft.AspNetCore.Cors;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -86,6 +87,7 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpDelete("{id}")]
+        [EnableCors]
         public async Task<ActionResult> Delete(int id)
         {
             var supplier = new Supplier { SupplierID = id };

@@ -4,6 +4,7 @@ using DigitalPIR.Server.DTOs;
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using DocumentFormat.OpenXml.Spreadsheet;
+using Microsoft.AspNetCore.Cors;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -103,6 +104,7 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpDelete("{notificationId}")]
+        [EnableCors]
         public async Task<ActionResult> Delete(int notificationId)
         {
             var notification = new Notification { NotificationID = notificationId };

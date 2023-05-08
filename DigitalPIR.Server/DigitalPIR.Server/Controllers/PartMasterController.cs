@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using DigitalPIR.Server.DTOs;
 using DigitalPIR.Server.Models;
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -85,6 +86,7 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpDelete("{partid}")]
+        [EnableCors]
         public async Task<ActionResult> Delete(int partid)
         {
             var part = new PartMaster { PartID = partid };

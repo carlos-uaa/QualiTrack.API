@@ -2,6 +2,7 @@
 using DigitalPIR.Server.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Cors;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -59,6 +60,7 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpDelete("{modelId}")]
+        [EnableCors]
         public async Task<ActionResult> Delete(int modelId)
         {
             var vehicleModel = new VehicleModel { ModelID = modelId };
