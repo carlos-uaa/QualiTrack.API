@@ -19,6 +19,7 @@ using System.Text.Json;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using Microsoft.IdentityModel.Tokens;
 using DigitalPIR.Server.Models;
+using Microsoft.AspNetCore.Cors;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -385,6 +386,7 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
+        [EnableCors]
         [HttpPatch]
         public async Task<ActionResult> ChangeState(PatchPirState request)
         {
@@ -396,14 +398,17 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
+        [EnableCors]
         [HttpPatch("FollowUpStatus")]
         public async Task<ActionResult> ChangeFollowUpStatus(PatchPirState request)
         {
-            var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+            var pir = await _context.PIR.Include(p=>p.HistoryGroup).FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
             pir.FollowUpStatus = request.state;
-            Users author = new Users();
-            author = await _context.Users.Where(u => u.UserID == request.UserID).FirstOrDefaultAsync();
-            pir.HistoryGroup.Add(author);
+            if(pir.HistoryGroup == null)
+            {
+                pir.HistoryGroup = new List<Users>();
+            }
+            pir.HistoryGroup.Add(await _context.Users.Where(u => u.UserID == request.UserID).FirstOrDefaultAsync());
             pir.LastMoveDate = DateTime.Now;
 
             _context.Entry(pir).State = EntityState.Modified;
@@ -412,6 +417,7 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
+        [EnableCors]
         [HttpPatch("LimitDate")]
         public async Task<ActionResult> ChangeLimitDate(PatchLimitDate request)
         {
@@ -427,6 +433,7 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpPatch("LimitDate/Notified")]
+        [EnableCors]
         public async Task<ActionResult> Notified(PatchIfNotified request)
         {
             var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
@@ -482,6 +489,7 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpDelete("ActionHistory/{id}")]
+        [EnableCors]
         public async Task<ActionResult> DeleteActionHistory(int id)
         {
             var actionHistory = new PIR_ActionHistory { HistoryID = id };
@@ -491,6 +499,7 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpDelete("{id}")]
+        [EnableCors]
         public async Task<ActionResult> Delete(int id)
         {
             var pir = await _context.PIR.Include(e => e.Resources).FirstOrDefaultAsync(p => p.PIRID == id);

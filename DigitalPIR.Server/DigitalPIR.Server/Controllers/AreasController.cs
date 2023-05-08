@@ -1,4 +1,5 @@
 ﻿using DigitalPIR.Server.Models;
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -44,6 +45,7 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpDelete("{id}")]
+        [EnableCors]
         public async Task<ActionResult> Delete(int id)
         {
             var area = new Areas { AreaID = id };
