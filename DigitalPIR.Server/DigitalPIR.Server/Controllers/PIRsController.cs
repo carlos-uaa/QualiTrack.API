@@ -401,7 +401,9 @@ namespace DigitalPIR.Server.Controllers
         {
             var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
             pir.FollowUpStatus = request.state;
-            pir.HistoryGroup.Add(await _context.Users.Where(u => u.UserID == request.UserID).FirstOrDefaultAsync());
+            Users author = new Users();
+            author = await _context.Users.Where(u => u.UserID == request.UserID).FirstOrDefaultAsync();
+            pir.HistoryGroup.Add(author);
             pir.LastMoveDate = DateTime.Now;
 
             _context.Entry(pir).State = EntityState.Modified;
