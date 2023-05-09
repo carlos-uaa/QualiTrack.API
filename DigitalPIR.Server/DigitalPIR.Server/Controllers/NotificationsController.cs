@@ -5,6 +5,7 @@ using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Cors;
+using DocumentFormat.OpenXml.InkML;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -82,7 +83,7 @@ namespace DigitalPIR.Server.Controllers
 
             context.Add(_noti);
             await context.SaveChangesAsync();
-            return new CreatedAtRouteResult("getNotification", new { notificationId = _noti.NotificationID }, _noti);
+            return Ok(_noti);
         }
 
         [HttpPut]
@@ -103,6 +104,24 @@ namespace DigitalPIR.Server.Controllers
             return new CreatedAtRouteResult("getNotification", new { notificationId = _noti.NotificationID }, _noti);
         }
 
+        [HttpPatch]
+        public async Task<ActionResult> ChangeState(PatchNotiState request)
+        {
+            var noti = await context.Notifications.FirstOrDefaultAsync(p => p.NotificationID == request.NotificationID);
+            if(request.state == 0)
+            {
+                noti.IsAccepted = false;
+            }
+            else
+            {
+                noti.IsAccepted = true;
+            }
+
+            context.Entry(noti).State = EntityState.Modified;
+            await context.SaveChangesAsync();
+            return Ok();
+        }
+
         [HttpDelete("{notificationId}")]
         [EnableCors]
         public async Task<ActionResult> Delete(int notificationId)
@@ -112,5 +131,11 @@ namespace DigitalPIR.Server.Controllers
             await context.SaveChangesAsync();
             return NoContent();
         }
+    }
+
+    public class PatchNotiState
+    {
+        public int NotificationID { get; set; }
+        public int state { get; set; }
     }
 }
