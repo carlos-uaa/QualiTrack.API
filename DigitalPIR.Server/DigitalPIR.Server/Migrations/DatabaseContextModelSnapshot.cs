@@ -1004,8 +1004,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasOne("DigitalPIR.Server.Models.Users", "CompasStaff")
                         .WithMany()
-                        .HasForeignKey("CompasStaffUserID")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .HasForeignKey("CompasStaffUserID");
 
                     b.HasOne("DigitalPIR.Server.Models.VehicleModel", "Model")
                         .WithMany()

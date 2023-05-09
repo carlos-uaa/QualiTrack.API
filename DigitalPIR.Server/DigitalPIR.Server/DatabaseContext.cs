@@ -49,7 +49,7 @@ namespace DigitalPIR.Server
 
                     e.HasOne(p => p.CompasStaff)
                     .WithMany()
-                    .OnDelete(DeleteBehavior.NoAction);
+                    .OnDelete(DeleteBehavior.ClientSetNull);
 
                     e.HasOne(p => p.Company)
                     .WithMany()

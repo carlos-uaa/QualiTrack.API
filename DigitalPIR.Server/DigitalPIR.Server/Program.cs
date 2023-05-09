@@ -17,7 +17,7 @@ builder.Services.AddCors(policy => {
     //  );
     policy.AddDefaultPolicy(builder =>
     {
-        builder.AllowAnyOrigin()
+        builder.WithOrigins("*")
                 .AllowAnyHeader()
                 .AllowAnyMethod()
                 .SetIsOriginAllowedToAllowWildcardSubdomains();

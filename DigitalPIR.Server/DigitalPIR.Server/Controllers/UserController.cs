@@ -75,6 +75,16 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult> Delete(int id)
         {
             var user = new Users { UserID = id };
+            var parts = context.PartsMaster.Include(p => p.CompasStaff).Where(p => p.CompasStaff.UserID == id).ToList();
+            foreach (var item in parts)
+            {
+                item.CompasStaffUserID = null;
+                item.CompasStaff = null;
+                context.Entry(item).Property(p => p.CompasStaffUserID).IsModified = true;
+                context.Entry(item).Reference(p => p.CompasStaff).IsModified = true;
+            }
+            await context.SaveChangesAsync();
+
             context.Remove(user);
             await context.SaveChangesAsync();
             return Ok();
