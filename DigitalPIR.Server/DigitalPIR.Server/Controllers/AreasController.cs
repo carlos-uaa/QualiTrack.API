@@ -51,7 +51,7 @@ namespace DigitalPIR.Server.Controllers
             var area = new Areas { AreaID = id };
             context.Remove(area);
             await context.SaveChangesAsync();
-            return NoContent();
+            return Ok();
         }
     }
 }

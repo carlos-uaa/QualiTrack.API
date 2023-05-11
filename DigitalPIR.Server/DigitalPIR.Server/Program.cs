@@ -18,8 +18,8 @@ builder.Services.AddCors(policy => {
     policy.AddDefaultPolicy(builder =>
     {
         builder.WithOrigins("*")
-                .AllowAnyHeader()
                 .AllowAnyMethod()
+                .AllowAnyHeader()
                 .SetIsOriginAllowedToAllowWildcardSubdomains();
     });
 });

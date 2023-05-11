@@ -74,18 +74,31 @@ namespace DigitalPIR.Server.Controllers
         [EnableCors]
         public async Task<ActionResult> Delete(int id)
         {
-            var user = new Users { UserID = id };
-            var parts = context.PartsMaster.Include(p => p.CompasStaff).Where(p => p.CompasStaff.UserID == id).ToList();
+            var user = context.Users.FirstOrDefault(p=>p.UserID == id);
+
+            var parts = context.PartsMaster.Include(p => p.CompasStaff).Where(p => p.CompasStaff.UserID == id || p.MotherCompanyStaff.UserID == id).ToList();
             foreach (var item in parts)
             {
-                item.CompasStaffUserID = null;
-                item.CompasStaff = null;
-                context.Entry(item).Property(p => p.CompasStaffUserID).IsModified = true;
-                context.Entry(item).Reference(p => p.CompasStaff).IsModified = true;
+                if(item.CompasStaffUserID == id)
+                {
+                    item.CompasStaffUserID = null;
+                    item.CompasStaff = null;
+
+                    context.Entry(item).Property(p => p.CompasStaffUserID).IsModified = true;
+                    context.Entry(item).Reference(p => p.CompasStaff).IsModified = true;
+                }
+                else if (item.MotherCompanyStaffUserID == id)
+                {
+                    item.MotherCompanyStaffUserID = null;
+                    item.MotherCompanyStaff = null;
+
+                    context.Entry(item).Property(p => p.MotherCompanyStaffUserID).IsModified = true;
+                    context.Entry(item).Reference(p => p.MotherCompanyStaff).IsModified = true;
+                }
             }
             await context.SaveChangesAsync();
 
-            context.Remove(user);
+            context.Users.Remove(user);
             await context.SaveChangesAsync();
             return Ok();
         }
