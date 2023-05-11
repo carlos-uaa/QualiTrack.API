@@ -351,13 +351,12 @@ namespace DigitalPIR.Server.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Area")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("CategoryDefectID")
                         .HasColumnType("int");
 
-                    b.Property<int>("CompanyID")
+                    b.Property<int?>("CompanyID")
                         .HasColumnType("int");
 
                     b.Property<int?>("CompanyStaffUserID")
@@ -371,7 +370,6 @@ namespace DigitalPIR.Server.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("DefectDescription")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("FollowUpStatus")
@@ -380,7 +378,7 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int>("InspectionTime")
                         .HasColumnType("int");
 
-                    b.Property<int>("Judgement")
+                    b.Property<int?>("Judgement")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("LastMoveDate")
@@ -392,7 +390,7 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int?>("MadeByUserID")
                         .HasColumnType("int");
 
-                    b.Property<int>("ModelID")
+                    b.Property<int?>("ModelID")
                         .HasColumnType("int");
 
                     b.Property<bool>("OutOfLimitNotified")
@@ -410,7 +408,7 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int>("ReworkTime")
                         .HasColumnType("int");
 
-                    b.Property<int>("ScrapAt")
+                    b.Property<int?>("ScrapAt")
                         .HasColumnType("int");
 
                     b.Property<int?>("StaffUserID")
@@ -855,8 +853,7 @@ namespace DigitalPIR.Server.Migrations
                     b.HasOne("DigitalPIR.Server.Models.Company", "Company")
                         .WithMany()
                         .HasForeignKey("CompanyID")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("DigitalPIR.Server.Models.Users", "CompanyStaff")
                         .WithMany()
@@ -869,8 +866,7 @@ namespace DigitalPIR.Server.Migrations
                     b.HasOne("DigitalPIR.Server.Models.VehicleModel", "Model")
                         .WithMany()
                         .HasForeignKey("ModelID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("DigitalPIR.Server.Models.Users", "Staff")
                         .WithMany()
@@ -919,8 +915,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.Navigation("Supplier");
 
-                    b.Navigation("TotalTally")
-                        .IsRequired();
+                    b.Navigation("TotalTally");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR_ActionHistory", b =>

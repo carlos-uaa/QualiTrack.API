@@ -12,17 +12,17 @@
         public int MadeByUserID { get; set; }
         public int StaffUserID { get; set; }
         public int? CompanyStaffUserID { get; set; }
-        public int SupplierID { get; set; }
+        public int? SupplierID { get; set; }
         public string PartsString { get; set; }
         public PartsTallyDto TotalTally { get; set; }
         public int InspectionTime { get; set; }
         public int ReworkTime { get; set; }
         public int ProductionShutdown { get; set; }
         public int AdministrativeCharge { get; set; } = 1;
-        public int CategoryID { get; set; }
-        public string DefectDescription { get; set; }
+        public int? CategoryID { get; set; }
+        public string? DefectDescription { get; set; }
         public string? OldFileIDs { get; set; }
-        public string Area { get; set; }
+        public string? Area { get; set; }
         public int ScrapAt { get; set; }
         public OverseasSupplierInformationDto? ShippingInformation { get; set; }
         public int Judgement { get; set; }

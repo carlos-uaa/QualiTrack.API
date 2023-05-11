@@ -13,16 +13,16 @@ namespace DigitalPIR.Server.Models.PIR_Models
         public string? ControlNumber { get; set; }
 
         [Required]
-        public int? Status { get; set; }
+        public int Status { get; set; }
 
         public Company? Company { get; set; }
 
         public VehicleModel? Model { get; set; }
 
         public string? PreviousPIR { get; set; }
-        public DateTime? Date { get; set; }
-        public DateTime? LastMoveDate { get; set; }
-        public DateTime? LimitDate { get; set; }
+        public DateTime Date { get; set; }
+        public DateTime LastMoveDate { get; set; }
+        public DateTime LimitDate { get; set; }
 
         public bool OutOfLimitNotified { get; set; } = false;
 
@@ -40,27 +40,25 @@ namespace DigitalPIR.Server.Models.PIR_Models
         public PartsTally? TotalTally { get; set; }
 
         [Required]
-        public int? InspectionTime { get; set; }
+        public int InspectionTime { get; set; }
 
         [Required]
-        public int? ReworkTime { get; set; }
+        public int ReworkTime { get; set; }
 
         [Required]
-        public int? ProductionShutdown { get; set; }
+        public int ProductionShutdown { get; set; }
 
-        public int? AdministrativeCharge { get; set; } = 1;
+        public int AdministrativeCharge { get; set; } = 1;
 
         public int? QuantityToCharge { get; set; }
-        public int? FollowUpStatus { get; set; }
+        public int FollowUpStatus { get; set; }
 
         public DefectsCategory? Category { get; set; }
 
-        [Required]
         public string? DefectDescription { get; set; }
 
         public ICollection<ResourceUri> Resources { get; set; } = new List<ResourceUri>();
 
-        [Required]
         public string? Area { get; set; }
 
         public int? ScrapAt { get; set; }

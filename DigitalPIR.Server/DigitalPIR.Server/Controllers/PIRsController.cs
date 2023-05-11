@@ -192,24 +192,27 @@ namespace DigitalPIR.Server.Controllers
                 // handle them here
             }
 
-            foreach (var file in request.Files)
+            if(request.Files != null)
             {
-                string dbFilePath = System.IO.Path.Combine(dbPath, file.FileName);
-                string filePath = System.IO.Path.Combine(basePath, file.FileName);
-                using (var fileStream = new FileStream(filePath, FileMode.Create))
+                foreach (var file in request.Files)
                 {
-                    file.CopyTo(fileStream);
+                    string dbFilePath = System.IO.Path.Combine(dbPath, file.FileName);
+                    string filePath = System.IO.Path.Combine(basePath, file.FileName);
+                    using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    {
+                        file.CopyTo(fileStream);
+                    }
+                    string contentType = "";
+                    if (file.ContentType.StartsWith("image/"))
+                    {
+                        contentType = "img";
+                    }
+                    else if (file.ContentType.StartsWith("video/"))
+                    {
+                        contentType = "vdo";
+                    }
+                    _pir.Resources.Add(new ResourceUri { Uri = dbFilePath, type = contentType });
                 }
-                string contentType = "";
-                if (file.ContentType.StartsWith("image/"))
-                {
-                    contentType = "img";
-                }
-                else if (file.ContentType.StartsWith("video/"))
-                {
-                    contentType = "vdo";
-                }
-                _pir.Resources.Add(new ResourceUri { Uri = dbFilePath, type = contentType });
             }
 
             _context.PIR.Add(_pir);
@@ -221,7 +224,7 @@ namespace DigitalPIR.Server.Controllers
                 Type = 0,
                 ActionType = 0,
                 Message = "",
-                Date = _pir.Date.Value
+                Date = _pir.Date
             });
 
             await _context.SaveChangesAsync();
@@ -422,7 +425,7 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult> ChangeLimitDate(PatchLimitDate request)
         {
             var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
-            DateTime newDate = pir.LastMoveDate.Value.AddDays(3);
+            DateTime newDate = pir.LastMoveDate.AddDays(3);
             pir.LimitDate = newDate;
             pir.OutOfLimitNotified = false;
 
