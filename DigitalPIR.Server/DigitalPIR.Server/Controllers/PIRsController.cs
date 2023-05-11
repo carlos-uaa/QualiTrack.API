@@ -221,7 +221,7 @@ namespace DigitalPIR.Server.Controllers
                 Type = 0,
                 ActionType = 0,
                 Message = "",
-                Date = _pir.Date
+                Date = _pir.Date.Value
             });
 
             await _context.SaveChangesAsync();
@@ -422,7 +422,7 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult> ChangeLimitDate(PatchLimitDate request)
         {
             var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
-            DateTime newDate = pir.LastMoveDate.AddDays(3);
+            DateTime newDate = pir.LastMoveDate.Value.AddDays(3);
             pir.LimitDate = newDate;
             pir.OutOfLimitNotified = false;
 

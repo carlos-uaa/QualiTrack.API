@@ -7,7 +7,7 @@ namespace DigitalPIR.Server.Models.PIR_Models
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int? PIRID { get; set; }
+        public int PIRID { get; set; }
 
         [Required]
         public string? ControlNumber { get; set; }
