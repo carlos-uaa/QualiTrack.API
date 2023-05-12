@@ -32,7 +32,21 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("{id}", Name = "GetUser")]
         public async Task<ActionResult<Users>> GetUser(Guid id)
         {
-            return await context.Users.Include(p=>p.UserType).FirstOrDefaultAsync(x => x.ID == id);
+            var user = await context.Users.Include(p => p.UserType)
+                .ThenInclude(p => p.AreasPermits)
+                .Include(p=>p.UserType).ThenInclude(p => p.CompaniesPermits)
+                .Include(p=>p.UserType).ThenInclude(p => p.ContactsPermits)
+                .Include(p=>p.UserType).ThenInclude(p => p.DefectsPermits)
+                .Include(p=>p.UserType).ThenInclude(p => p.ModelsPermits)
+                .Include(p=>p.UserType).ThenInclude(p => p.NGMatPermits)
+                .Include(p=>p.UserType).ThenInclude(p => p.PartPermits)
+                .Include(p=>p.UserType).ThenInclude(p => p.PirPermits)
+                .Include(p=>p.UserType).ThenInclude(p => p.PlantsPermits)
+                .Include(p=>p.UserType).ThenInclude(p => p.SupplierPermits)
+                .Include(p=>p.UserType).ThenInclude(p => p.UsersPermits)
+                .Include(p=>p.UserType).ThenInclude(p => p.UserTypesPermits)
+                .FirstOrDefaultAsync(x => x.ID == id);
+            return user;
         }
 
         [HttpPost]

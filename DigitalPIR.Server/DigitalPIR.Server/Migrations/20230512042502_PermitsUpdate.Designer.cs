@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DigitalPIR.Server.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20230321192308_FileType")]
-    partial class FileType
+    [Migration("20230512042502_PermitsUpdate")]
+    partial class PermitsUpdate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -38,6 +38,31 @@ namespace DigitalPIR.Server.Migrations
                     b.HasIndex("ContactsUserID");
 
                     b.ToTable("ContactsRelations");
+                });
+
+            modelBuilder.Entity("DigitalPIR.Server.Models.Areas", b =>
+                {
+                    b.Property<int>("AreaID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AreaID"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.HasKey("AreaID");
+
+                    b.ToTable("Areas");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Company", b =>
@@ -78,13 +103,16 @@ namespace DigitalPIR.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DataFlagsSetID"));
 
+                    b.Property<string>("PositionName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("ShowsAdministrativeCharge")
                         .HasColumnType("bit");
 
                     b.Property<bool>("UsesAditionalPartNumber")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("UsesCompanyStaff")
+                    b.Property<bool>("UsesMotherCompanyStaff")
                         .HasColumnType("bit");
 
                     b.Property<bool>("UsesPIRExtraOptions")
@@ -134,6 +162,10 @@ namespace DigitalPIR.Server.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DefectID"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -209,6 +241,9 @@ namespace DigitalPIR.Server.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("Message")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("NotificationType")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -224,6 +259,36 @@ namespace DigitalPIR.Server.Migrations
                     b.HasIndex("StaffUserID");
 
                     b.ToTable("Notifications");
+                });
+
+            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.FileUpload", b =>
+                {
+                    b.Property<int>("FileUploadId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FileUploadId"));
+
+                    b.Property<string>("ContentType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("PirId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StorageFileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UploadDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("FileUploadId");
+
+                    b.HasIndex("PirId");
+
+                    b.ToTable("FileUpload");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.OverseasSupplierInformation", b =>
@@ -289,13 +354,12 @@ namespace DigitalPIR.Server.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Area")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("CategoryDefectID")
                         .HasColumnType("int");
 
-                    b.Property<int>("CompanyID")
+                    b.Property<int?>("CompanyID")
                         .HasColumnType("int");
 
                     b.Property<int?>("CompanyStaffUserID")
@@ -309,32 +373,45 @@ namespace DigitalPIR.Server.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("DefectDescription")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("FollowUpStatus")
+                        .HasColumnType("int");
 
                     b.Property<int>("InspectionTime")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Judgement")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("LastMoveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("LimitDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int?>("MadeByUserID")
                         .HasColumnType("int");
 
-                    b.Property<int>("ModelID")
+                    b.Property<int?>("ModelID")
                         .HasColumnType("int");
 
-                    b.Property<int>("PIR_Status")
-                        .HasColumnType("int");
+                    b.Property<bool>("OutOfLimitNotified")
+                        .HasColumnType("bit");
 
                     b.Property<string>("PreviousPIR")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ProductionShutdown")
                         .HasColumnType("int");
 
+                    b.Property<int?>("QuantityToCharge")
+                        .HasColumnType("int");
+
                     b.Property<int>("ReworkTime")
                         .HasColumnType("int");
 
-                    b.Property<int>("ScrapAt")
+                    b.Property<int?>("ScrapAt")
                         .HasColumnType("int");
 
                     b.Property<int?>("StaffUserID")
@@ -368,7 +445,7 @@ namespace DigitalPIR.Server.Migrations
                     b.ToTable("PIR");
                 });
 
-            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR_EditionHistory", b =>
+            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR_ActionHistory", b =>
                 {
                     b.Property<int>("HistoryID")
                         .ValueGeneratedOnAdd()
@@ -376,13 +453,22 @@ namespace DigitalPIR.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("HistoryID"));
 
+                    b.Property<int>("ActionType")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("Date")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("EditedByUserID")
+                    b.Property<int?>("EditedByUserID")
                         .HasColumnType("int");
 
+                    b.Property<string>("Message")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("PIRID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
                         .HasColumnType("int");
 
                     b.HasKey("HistoryID");
@@ -391,7 +477,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasIndex("PIRID");
 
-                    b.ToTable("PIR_EditionHistories");
+                    b.ToTable("PIR_ActionHistories");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.ResourceUri", b =>
@@ -467,7 +553,7 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int>("CompanyID")
                         .HasColumnType("int");
 
-                    b.Property<int>("CompasStaffUserID")
+                    b.Property<int?>("CompasStaffUserID")
                         .HasColumnType("int");
 
                     b.Property<int?>("ModelID")
@@ -511,6 +597,34 @@ namespace DigitalPIR.Server.Migrations
                     b.HasIndex("SupplierInfoSupplierID");
 
                     b.ToTable("PartsMaster");
+                });
+
+            modelBuilder.Entity("DigitalPIR.Server.Models.Permits", b =>
+                {
+                    b.Property<int>("PermitID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PermitID"));
+
+                    b.Property<bool>("Create")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Deactivate")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Delete")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Update")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("View")
+                        .HasColumnType("bit");
+
+                    b.HasKey("PermitID");
+
+                    b.ToTable("Permits");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Plants", b =>
@@ -572,6 +686,18 @@ namespace DigitalPIR.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UserTypeID"));
 
+                    b.Property<int?>("AreasPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CompaniesPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ContactsPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DefectsPermitsPermitID")
+                        .HasColumnType("int");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -579,7 +705,61 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("ModelsPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("NGMatPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PartPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PirPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PlantsPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RelationID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SupplierPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UserTypesPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UsersPermitsPermitID")
+                        .HasColumnType("int");
+
                     b.HasKey("UserTypeID");
+
+                    b.HasIndex("AreasPermitsPermitID");
+
+                    b.HasIndex("CompaniesPermitsPermitID");
+
+                    b.HasIndex("ContactsPermitsPermitID");
+
+                    b.HasIndex("DefectsPermitsPermitID");
+
+                    b.HasIndex("ModelsPermitsPermitID");
+
+                    b.HasIndex("NGMatPermitsPermitID");
+
+                    b.HasIndex("PartPermitsPermitID");
+
+                    b.HasIndex("PirPermitsPermitID");
+
+                    b.HasIndex("PlantsPermitsPermitID");
+
+                    b.HasIndex("SupplierPermitsPermitID");
+
+                    b.HasIndex("UserTypesPermitsPermitID");
+
+                    b.HasIndex("UsersPermitsPermitID");
 
                     b.ToTable("UserTypes");
                 });
@@ -597,6 +777,10 @@ namespace DigitalPIR.Server.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid>("ID")
                         .HasColumnType("uniqueidentifier");
 
@@ -604,6 +788,13 @@ namespace DigitalPIR.Server.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("PIRID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserPrincipalName")
                         .IsRequired()
@@ -614,6 +805,8 @@ namespace DigitalPIR.Server.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("UserID");
+
+                    b.HasIndex("PIRID");
 
                     b.HasIndex("UserTypeID");
 
@@ -724,6 +917,13 @@ namespace DigitalPIR.Server.Migrations
                     b.Navigation("Staff");
                 });
 
+            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.FileUpload", b =>
+                {
+                    b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", null)
+                        .WithMany("Attachments")
+                        .HasForeignKey("PirId");
+                });
+
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.OverseasSupplierInformation", b =>
                 {
                     b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", "PIR")
@@ -744,8 +944,7 @@ namespace DigitalPIR.Server.Migrations
                     b.HasOne("DigitalPIR.Server.Models.Company", "Company")
                         .WithMany()
                         .HasForeignKey("CompanyID")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("DigitalPIR.Server.Models.Users", "CompanyStaff")
                         .WithMany()
@@ -758,8 +957,7 @@ namespace DigitalPIR.Server.Migrations
                     b.HasOne("DigitalPIR.Server.Models.VehicleModel", "Model")
                         .WithMany()
                         .HasForeignKey("ModelID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("DigitalPIR.Server.Models.Users", "Staff")
                         .WithMany()
@@ -808,17 +1006,14 @@ namespace DigitalPIR.Server.Migrations
 
                     b.Navigation("Supplier");
 
-                    b.Navigation("TotalTally")
-                        .IsRequired();
+                    b.Navigation("TotalTally");
                 });
 
-            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR_EditionHistory", b =>
+            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR_ActionHistory", b =>
                 {
                     b.HasOne("DigitalPIR.Server.Models.Users", "EditedBy")
                         .WithMany()
-                        .HasForeignKey("EditedByUserID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("EditedByUserID");
 
                     b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", "Pir")
                         .WithMany()
@@ -895,9 +1090,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasOne("DigitalPIR.Server.Models.Users", "CompasStaff")
                         .WithMany()
-                        .HasForeignKey("CompasStaffUserID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .HasForeignKey("CompasStaffUserID");
 
                     b.HasOne("DigitalPIR.Server.Models.VehicleModel", "Model")
                         .WithMany()
@@ -929,8 +1122,87 @@ namespace DigitalPIR.Server.Migrations
                     b.Navigation("SupplierInfo");
                 });
 
+            modelBuilder.Entity("DigitalPIR.Server.Models.UserType", b =>
+                {
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "AreasPermits")
+                        .WithMany()
+                        .HasForeignKey("AreasPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "CompaniesPermits")
+                        .WithMany()
+                        .HasForeignKey("CompaniesPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "ContactsPermits")
+                        .WithMany()
+                        .HasForeignKey("ContactsPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "DefectsPermits")
+                        .WithMany()
+                        .HasForeignKey("DefectsPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "ModelsPermits")
+                        .WithMany()
+                        .HasForeignKey("ModelsPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "NGMatPermits")
+                        .WithMany()
+                        .HasForeignKey("NGMatPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "PartPermits")
+                        .WithMany()
+                        .HasForeignKey("PartPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "PirPermits")
+                        .WithMany()
+                        .HasForeignKey("PirPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "PlantsPermits")
+                        .WithMany()
+                        .HasForeignKey("PlantsPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "SupplierPermits")
+                        .WithMany()
+                        .HasForeignKey("SupplierPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "UserTypesPermits")
+                        .WithMany()
+                        .HasForeignKey("UserTypesPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "UsersPermits")
+                        .WithMany()
+                        .HasForeignKey("UsersPermitsPermitID");
+
+                    b.Navigation("AreasPermits");
+
+                    b.Navigation("CompaniesPermits");
+
+                    b.Navigation("ContactsPermits");
+
+                    b.Navigation("DefectsPermits");
+
+                    b.Navigation("ModelsPermits");
+
+                    b.Navigation("NGMatPermits");
+
+                    b.Navigation("PartPermits");
+
+                    b.Navigation("PirPermits");
+
+                    b.Navigation("PlantsPermits");
+
+                    b.Navigation("SupplierPermits");
+
+                    b.Navigation("UserTypesPermits");
+
+                    b.Navigation("UsersPermits");
+                });
+
             modelBuilder.Entity("DigitalPIR.Server.Models.Users", b =>
                 {
+                    b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", null)
+                        .WithMany("HistoryGroup")
+                        .HasForeignKey("PIRID");
+
                     b.HasOne("DigitalPIR.Server.Models.UserType", "UserType")
                         .WithMany()
                         .HasForeignKey("UserTypeID")
@@ -953,6 +1225,10 @@ namespace DigitalPIR.Server.Migrations
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR", b =>
                 {
+                    b.Navigation("Attachments");
+
+                    b.Navigation("HistoryGroup");
+
                     b.Navigation("Parts");
 
                     b.Navigation("Resources");

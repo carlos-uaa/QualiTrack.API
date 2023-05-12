@@ -596,6 +596,34 @@ namespace DigitalPIR.Server.Migrations
                     b.ToTable("PartsMaster");
                 });
 
+            modelBuilder.Entity("DigitalPIR.Server.Models.Permits", b =>
+                {
+                    b.Property<int>("PermitID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PermitID"));
+
+                    b.Property<bool>("Create")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Deactivate")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Delete")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Update")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("View")
+                        .HasColumnType("bit");
+
+                    b.HasKey("PermitID");
+
+                    b.ToTable("Permits");
+                });
+
             modelBuilder.Entity("DigitalPIR.Server.Models.Plants", b =>
                 {
                     b.Property<int>("PlantID")
@@ -655,6 +683,18 @@ namespace DigitalPIR.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UserTypeID"));
 
+                    b.Property<int?>("AreasPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CompaniesPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ContactsPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DefectsPermitsPermitID")
+                        .HasColumnType("int");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -662,13 +702,61 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
-                    b.Property<int>("PermitionType")
+                    b.Property<int?>("ModelsPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("NGMatPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PartPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PirPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PlantsPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Position")
                         .HasColumnType("int");
 
                     b.Property<int?>("RelationID")
                         .HasColumnType("int");
 
+                    b.Property<int?>("SupplierPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UserTypesPermitsPermitID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UsersPermitsPermitID")
+                        .HasColumnType("int");
+
                     b.HasKey("UserTypeID");
+
+                    b.HasIndex("AreasPermitsPermitID");
+
+                    b.HasIndex("CompaniesPermitsPermitID");
+
+                    b.HasIndex("ContactsPermitsPermitID");
+
+                    b.HasIndex("DefectsPermitsPermitID");
+
+                    b.HasIndex("ModelsPermitsPermitID");
+
+                    b.HasIndex("NGMatPermitsPermitID");
+
+                    b.HasIndex("PartPermitsPermitID");
+
+                    b.HasIndex("PirPermitsPermitID");
+
+                    b.HasIndex("PlantsPermitsPermitID");
+
+                    b.HasIndex("SupplierPermitsPermitID");
+
+                    b.HasIndex("UserTypesPermitsPermitID");
+
+                    b.HasIndex("UsersPermitsPermitID");
 
                     b.ToTable("UserTypes");
                 });
@@ -1029,6 +1117,81 @@ namespace DigitalPIR.Server.Migrations
                     b.Navigation("Plant");
 
                     b.Navigation("SupplierInfo");
+                });
+
+            modelBuilder.Entity("DigitalPIR.Server.Models.UserType", b =>
+                {
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "AreasPermits")
+                        .WithMany()
+                        .HasForeignKey("AreasPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "CompaniesPermits")
+                        .WithMany()
+                        .HasForeignKey("CompaniesPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "ContactsPermits")
+                        .WithMany()
+                        .HasForeignKey("ContactsPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "DefectsPermits")
+                        .WithMany()
+                        .HasForeignKey("DefectsPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "ModelsPermits")
+                        .WithMany()
+                        .HasForeignKey("ModelsPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "NGMatPermits")
+                        .WithMany()
+                        .HasForeignKey("NGMatPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "PartPermits")
+                        .WithMany()
+                        .HasForeignKey("PartPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "PirPermits")
+                        .WithMany()
+                        .HasForeignKey("PirPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "PlantsPermits")
+                        .WithMany()
+                        .HasForeignKey("PlantsPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "SupplierPermits")
+                        .WithMany()
+                        .HasForeignKey("SupplierPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "UserTypesPermits")
+                        .WithMany()
+                        .HasForeignKey("UserTypesPermitsPermitID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "UsersPermits")
+                        .WithMany()
+                        .HasForeignKey("UsersPermitsPermitID");
+
+                    b.Navigation("AreasPermits");
+
+                    b.Navigation("CompaniesPermits");
+
+                    b.Navigation("ContactsPermits");
+
+                    b.Navigation("DefectsPermits");
+
+                    b.Navigation("ModelsPermits");
+
+                    b.Navigation("NGMatPermits");
+
+                    b.Navigation("PartPermits");
+
+                    b.Navigation("PirPermits");
+
+                    b.Navigation("PlantsPermits");
+
+                    b.Navigation("SupplierPermits");
+
+                    b.Navigation("UserTypesPermits");
+
+                    b.Navigation("UsersPermits");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Users", b =>

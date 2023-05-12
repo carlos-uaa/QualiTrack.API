@@ -16,6 +16,7 @@ namespace DigitalPIR.Server
         public DbSet<CompanyDataFlags> CompanyDataFlags { get; set; }
         public DbSet<Users> Users { get; set; }
         public DbSet<UserType> UserTypes { get; set; }
+        public DbSet<Permits> Permits { get; set; }
         public DbSet<PartMaster> PartsMaster { get; set; }
         public DbSet<Plants> Plants { get; set; }
         public DbSet<Supplier> Suppliers { get; set; }
@@ -87,6 +88,7 @@ namespace DigitalPIR.Server
                 .WithMany()
                 .OnDelete(DeleteBehavior.Restrict);
             });
+
         }
 
     }
