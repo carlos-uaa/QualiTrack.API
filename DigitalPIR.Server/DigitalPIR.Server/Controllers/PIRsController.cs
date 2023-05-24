@@ -167,6 +167,8 @@ namespace DigitalPIR.Server.Controllers
             _pir.Category = await _context.DefectsCategories.FirstOrDefaultAsync(d => d.DefectID == request.pir.CategoryID);
             _pir.Supplier = await _context.Suppliers.FirstOrDefaultAsync(d=>d.SupplierID == request.pir.SupplierID);
             _pir.LastMoveDate = _pir.Date;
+            _pir.LimitDate = _pir.LastMoveDate.AddDays(3);
+            _pir.OutOfLimitNotified = false;
             _pir.FollowUpStatus = 0;
 
             if (request.pir.ScrapAt != 1)
@@ -260,7 +262,35 @@ namespace DigitalPIR.Server.Controllers
             pir.Area = request.pir.Area;
             pir.ScrapAt = request.pir.ScrapAt;
             pir.Judgement = request.pir.Judgement;
-            pir.LastMoveDate = DateTime.Now;    
+            pir.LastMoveDate = DateTime.Now;
+
+            if(request.pir.Status != 3)
+            {
+                string year;
+                string consecutive = "";
+                string LastCN = "";
+                string LastCNyear = "";
+                int LastCNInt = 0;
+
+                year = request.pir.Date.ToString("yy");
+
+                if (_context.PIR.Count() != 0)
+                {
+                    LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 5 && p.ControlNumber.Substring(1, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
+
+                    string[] LastConsecutive = LastCN.Split("-");
+                    //LastConsecutive = LastCN.Substring(6, 9);
+                    LastCNInt = Int32.Parse(LastConsecutive[1]);
+                    LastCNInt++;
+                    consecutive = LastCNInt.ToString().PadLeft(4, '0');
+                }
+                else
+                {
+                    consecutive = "0001";
+                }
+
+                pir.ControlNumber = request.pir.ControlNumber + "-" + consecutive;
+            }
 
             //var tp = pir.Parts;
             //var tr = pir.Resources;
@@ -281,7 +311,6 @@ namespace DigitalPIR.Server.Controllers
             pir.Staff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.StaffUserID);
             pir.Model = await _context.VehicleModels.FirstOrDefaultAsync(m => m.ModelID == request.pir.ModelID);
             pir.Category = await _context.DefectsCategories.FirstOrDefaultAsync(d => d.DefectID == request.pir.CategoryID);
-            pir.HistoryGroup.Add(pir.MadeBy);
             if (request.pir.ScrapAt != 1)
             {
                 //in the future if the option is changed from scrap at supplier to scrap at compas 
@@ -414,6 +443,8 @@ namespace DigitalPIR.Server.Controllers
             }
             pir.HistoryGroup.Add(await _context.Users.Where(u => u.UserID == request.UserID).FirstOrDefaultAsync());
             pir.LastMoveDate = DateTime.Now;
+            pir.LimitDate = pir.LastMoveDate.AddDays(3);
+            pir.OutOfLimitNotified = false;
 
             _context.Entry(pir).State = EntityState.Modified;
             await _context.SaveChangesAsync();
