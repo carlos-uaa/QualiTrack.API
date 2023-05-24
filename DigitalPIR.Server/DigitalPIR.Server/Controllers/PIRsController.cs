@@ -42,18 +42,19 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult<List<PIR>>> Get()
         {
             return await _context.PIR.Include(e => e.Company)
-                                        .Include(e=>e.MadeBy)
-                                        .Include(e=>e.Staff)
-                                        .Include(e=>e.CompanyStaff)
-                                        .Include(e=>e.Parts)
-                                        .Include(e=>e.Model)
-                                        .Include(e=>e.Category)
-                                        .Include(e=>e.Supplier)
-                                        .Include(e=>e.Resources)
-                                        .Include(e=>e.Attachments)
-                                        .Include(e=>e.HistoryGroup)
-                                        .Include(e=>e.Parts)
-                                        .ThenInclude(e=>e.PartInfo)
+                                        .Include(e => e.MadeBy)
+                                        .Include(e => e.Staff)
+                                        .Include(e => e.CompanyStaff)
+                                        .Include(e => e.Parts)
+                                        .Include(e => e.Model)
+                                        .Include(e => e.Category)
+                                        .Include(e => e.Supplier)
+                                        .Include(e => e.Resources)
+                                        .Include(e => e.Attachments)
+                                        .Include(e => e.HistoryGroup)
+                                        .Include(e => e.Parts)
+                                        .ThenInclude(e => e.PartInfo)
+                                        .Where(e => e.IsActive == true)
                                         .ToListAsync();
         }
 
@@ -483,11 +484,12 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
-        protected async Task<ActionResult> LogicDelete(int id)
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> LogicDelete(int id)
         {
             var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == id);
 
-            pir.isActive = false;
+            pir.IsActive = false;
             await _context.SaveChangesAsync();
             return Ok();
         }
@@ -502,7 +504,7 @@ namespace DigitalPIR.Server.Controllers
             return NoContent();
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("Remove/{id}")]
         [EnableCors]
         public async Task<ActionResult> Delete(int id)
         {
@@ -519,6 +521,7 @@ namespace DigitalPIR.Server.Controllers
                         System.IO.File.Delete(file);
                     }
                 }
+                Directory.Delete(basePath);
             }
 
             await _context.PIR_ActionHistories.Where(a => a.Pir.PIRID == id).ExecuteDeleteAsync();

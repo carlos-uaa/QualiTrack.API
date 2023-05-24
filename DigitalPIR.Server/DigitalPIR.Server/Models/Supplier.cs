@@ -19,5 +19,7 @@ namespace DigitalPIR.Server.Models
         public string SupplierName { get; set; } = string.Empty;
 
         public ContactGroup? Contacts { get; set; }
+
+        public bool IsActive { get; set; }
     }
 }

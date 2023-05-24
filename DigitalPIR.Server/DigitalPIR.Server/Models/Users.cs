@@ -34,6 +34,8 @@ namespace DigitalPIR.Server.Models
         public int UserTypeID { get; set; }
 
         public UserType UserType { get; set; }
+
+        public bool IsActive { get; set; }
         
     }
 }

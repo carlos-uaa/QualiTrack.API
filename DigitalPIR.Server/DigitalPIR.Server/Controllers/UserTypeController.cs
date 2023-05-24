@@ -18,7 +18,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<UserType>>> Get()
         {
-            return await context.UserTypes.ToListAsync();
+            return await context.UserTypes.Where(p=>p.IsActive == true).ToListAsync();
         }
 
         [HttpGet("{id}", Name = "GetUserType")]
@@ -43,12 +43,22 @@ namespace DigitalPIR.Server.Controllers
             return (UserType)new CreatedAtRouteResult("GetUserType", new { id = type.UserTypeID }, type).Value;
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("Remove/{id}")]
         [EnableCors]
         public async Task<ActionResult> Delete(int id)
         {
             var type = new UserType { UserTypeID = id };
             context.Remove(type);
+            await context.SaveChangesAsync();
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> LogicDelete(int id)
+        {
+            var item = await context.UserTypes.FirstOrDefaultAsync(p => p.UserTypeID == id);
+
+            item.IsActive = false;
             await context.SaveChangesAsync();
             return Ok();
         }

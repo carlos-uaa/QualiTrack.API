@@ -43,5 +43,7 @@ namespace DigitalPIR.Server.Models
         [MaxLength(50)]
         [StringLength(50)]
         public string? Shop { get; set; }
+
+        public bool IsActive { get; set; }
     }
 }

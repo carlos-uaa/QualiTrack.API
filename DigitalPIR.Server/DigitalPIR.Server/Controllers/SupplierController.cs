@@ -23,7 +23,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<Supplier>>> Get()
         {
-            return await context.Suppliers.Include(e=>e.Contacts).ThenInclude(l=>l.Contacts).ToListAsync();
+            return await context.Suppliers.Include(e=>e.Contacts).ThenInclude(l=>l.Contacts).Where(p=>p.IsActive == true).ToListAsync();
         }
 
         [HttpGet("{id}", Name = "GetSupplier")]
@@ -86,12 +86,22 @@ namespace DigitalPIR.Server.Controllers
             return (Supplier)new CreatedAtRouteResult("GetSupplier", new { id = _supplier.SupplierID }, _supplier).Value;
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("Remove/{id}")]
         [EnableCors]
         public async Task<ActionResult> Delete(int id)
         {
             var supplier = new Supplier { SupplierID = id };
             context.Remove(supplier);
+            await context.SaveChangesAsync();
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> LogicDelete(int id)
+        {
+            var item = await context.Suppliers.FirstOrDefaultAsync(p => p.SupplierID == id);
+
+            item.IsActive = false;
             await context.SaveChangesAsync();
             return Ok();
         }

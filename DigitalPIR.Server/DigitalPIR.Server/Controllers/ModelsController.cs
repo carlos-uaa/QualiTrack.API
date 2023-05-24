@@ -32,7 +32,7 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult<List<VehicleModel>>> Get()
         {
 
-            return await context.VehicleModels.Include(e => e.Company).ToListAsync();
+            return await context.VehicleModels.Include(e => e.Company).Where(p => p.IsActive == true).ToListAsync();
         }
 
         [HttpGet("{modelId}", Name = "getModel")]
@@ -59,7 +59,7 @@ namespace DigitalPIR.Server.Controllers
             return (VehicleModel)new CreatedAtRouteResult("getModel", new { modelId = vehicleModel.ModelID }, vehicleModel).Value;
         }
 
-        [HttpDelete("{modelId}")]
+        [HttpDelete("Remove/{modelId}")]
         [EnableCors]
         public async Task<ActionResult> Delete(int modelId)
         {
@@ -67,6 +67,16 @@ namespace DigitalPIR.Server.Controllers
             context.Remove(vehicleModel);
             await context.SaveChangesAsync();
             return NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> LogicDelete(int id)
+        {
+            var item = await context.VehicleModels.FirstOrDefaultAsync(p => p.ModelID == id);
+
+            item.IsActive = false;
+            await context.SaveChangesAsync();
+            return Ok();
         }
     }
 }

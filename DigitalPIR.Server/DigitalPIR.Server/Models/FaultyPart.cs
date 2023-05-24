@@ -28,5 +28,7 @@ namespace DigitalPIR.Server.Models
         public string Group { get; set; }
 
         public string Comments { get; set; } = string.Empty;
+
+        public bool IsActive { get; set; }
     }
 }

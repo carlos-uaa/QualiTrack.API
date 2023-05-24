@@ -9,12 +9,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 //Add Cors
 builder.Services.AddCors(policy => {
-
-    //policy.AddPolicy("Cors", builder =>
-    //  builder.WithOrigins("http://*:10204")
-    //    .SetIsOriginAllowedToAllowWildcardSubdomains()
-    //    .AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader()
-    //  );
     policy.AddDefaultPolicy(builder =>
     {
         builder.WithOrigins("*")
@@ -23,6 +17,15 @@ builder.Services.AddCors(policy => {
                 .SetIsOriginAllowedToAllowWildcardSubdomains();
     });
 });
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Configuration.AddJsonFile("appsettings.Development.json", optional: false, reloadOnChange: true);
+}
+else
+{
+    builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
+}
 
 builder.Services.AddControllers().AddJsonOptions(x =>
                 x.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);

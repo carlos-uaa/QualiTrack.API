@@ -17,7 +17,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<Plants>>> Get()
         {
-            return await context.Plants.ToListAsync();
+            return await context.Plants.Where(p => p.IsActive == true).ToListAsync();
         }
 
         [HttpGet("{id}", Name = "getPlant")]
@@ -42,7 +42,7 @@ namespace DigitalPIR.Server.Controllers
             return new CreatedAtRouteResult("getPlant", new { id = plant.PlantID }, plant); ;
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("Remove/{id}")]
         [EnableCors]
         public async Task<ActionResult> Delete(int id)
         {
@@ -50,6 +50,16 @@ namespace DigitalPIR.Server.Controllers
             context.Remove(plant);
             await context.SaveChangesAsync();
             return NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> LogicDelete(int id)
+        {
+            var item = await context.Plants.FirstOrDefaultAsync(p => p.PlantID == id);
+
+            item.IsActive = false;
+            await context.SaveChangesAsync();
+            return Ok();
         }
     }
 }
