@@ -58,6 +58,26 @@ namespace DigitalPIR.Server.Controllers
                                         .ToListAsync();
         }
 
+        [HttpGet("Inactives")]
+        public async Task<ActionResult<List<PIR>>> GetInactives()
+        {
+            return await _context.PIR.Include(e => e.Company)
+                                        .Include(e => e.MadeBy)
+                                        .Include(e => e.Staff)
+                                        .Include(e => e.CompanyStaff)
+                                        .Include(e => e.Parts)
+                                        .Include(e => e.Model)
+                                        .Include(e => e.Category)
+                                        .Include(e => e.Supplier)
+                                        .Include(e => e.Resources)
+                                        .Include(e => e.Attachments)
+                                        .Include(e => e.HistoryGroup)
+                                        .Include(e => e.Parts)
+                                        .ThenInclude(e => e.PartInfo)
+                                        .Where(e => e.IsActive == false)
+                                        .ToListAsync();
+        }
+
         // GET: PIRs/Details/5
         [HttpGet("{id}", Name = "getPIR")]
         public async Task<ActionResult<PIR>> Details(int? id)
