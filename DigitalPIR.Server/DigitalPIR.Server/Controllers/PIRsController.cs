@@ -574,6 +574,33 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
+        [HttpGet("8D/{id}", Name = "getPIR8Ds")]
+        public async Task<ActionResult<PIR>> Details8D(int? id)
+        {
+            if (id == null || _context.PIR == null)
+            {
+                return NotFound();
+            }
+
+            var pIR = await _context.PIR
+                .Include(p => p.Plan).ThenInclude(p => p.D0)
+                .Include(p => p.Plan).ThenInclude(p => p.D1)
+                .Include(p => p.Plan).ThenInclude(p => p.D2)
+                .Include(p => p.Plan).ThenInclude(p => p.D3)
+                .Include(p => p.Plan).ThenInclude(p => p.D4)
+                .Include(p => p.Plan).ThenInclude(p => p.D5)
+                .Include(p => p.Plan).ThenInclude(p => p.D6)
+                .Include(p => p.Plan).ThenInclude(p => p.D7)
+                .Include(p => p.Plan).ThenInclude(p => p.D8)
+                .FirstOrDefaultAsync(m => m.PIRID == id);
+            if (pIR == null)
+            {
+                return NotFound();
+            }
+
+            return pIR;
+        }
+
     }
 
     public class PostPirDataDto
