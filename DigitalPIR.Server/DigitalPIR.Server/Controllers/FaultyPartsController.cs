@@ -21,10 +21,10 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<FaultyPart>>> Get()
         {
-            return await context.FaultyParts.Include(p => p.Part).Include(p => p.PIR).Include(u => u.Staff).Where(p => p.IsActive == true).ToListAsync();
+            return await context.FaultyParts.Include(p => p.Part).Include(u => u.Model).Where(p => p.IsActive == true).ToListAsync();
         }
 
-        [HttpGet("{id}", Name = "getFaultyOart")]
+        [HttpGet("{id}", Name = "getFaultyPart")]
         public async Task<ActionResult<FaultyPart>> Get(int id)
         {
             return await context.FaultyParts.FirstOrDefaultAsync(x => x.FaultyPartId == id);
@@ -35,13 +35,12 @@ namespace DigitalPIR.Server.Controllers
         {
             var faultyPart = new FaultyPart();
 
-            faultyPart.PIR = await context.PIR.Where(p => p.PIRID == request.PIRID).FirstOrDefaultAsync();
             faultyPart.Part = await context.PartsMaster.Where(p => p.PartID == request.PartID).FirstOrDefaultAsync();
-            faultyPart.Staff = await context.Users.Where(p => p.UserID == request.StaffID).FirstOrDefaultAsync();
+            faultyPart.Model = await context.VehicleModels.Where(p => p.ModelID == request.ModelID).FirstOrDefaultAsync();
             faultyPart.Quantity = request.Quantity;
-            faultyPart.AnalysisResponsable = request.AnalysisResponsable;
-            faultyPart.Group = request.Group;
-            faultyPart.Comments = request.Comments;
+            faultyPart.Area = request.Area;
+            faultyPart.IsActive = request.IsActive;
+            //faultyPart.Evidence = request.Evidence;
 
 
             context.Add(faultyPart);
@@ -54,17 +53,16 @@ namespace DigitalPIR.Server.Controllers
         {
             var faultyPart = await context.FaultyParts.Where(f => f.FaultyPartId == request.FaultyPartId).FirstOrDefaultAsync();
 
-            faultyPart.PIR = await context.PIR.Where(p => p.PIRID == request.PIRID).FirstOrDefaultAsync();
             faultyPart.Part = await context.PartsMaster.Where(p => p.PartID == request.PartID).FirstOrDefaultAsync();
-            faultyPart.Staff = await context.Users.Where(p => p.UserID == request.StaffID).FirstOrDefaultAsync();
+            faultyPart.Model = await context.VehicleModels.Where(p => p.ModelID == request.ModelID).FirstOrDefaultAsync();
             faultyPart.Quantity = request.Quantity;
-            faultyPart.AnalysisResponsable = request.AnalysisResponsable;
-            faultyPart.Group = request.Group;
-            faultyPart.Comments = request.Comments;
+            faultyPart.Area = request.Area;
+            faultyPart.IsActive = request.IsActive;
+            //faultyPart.Evidence = request.Evidence;
 
             context.Entry(faultyPart).State = EntityState.Modified;
             await context.SaveChangesAsync();
-            return new CreatedAtRouteResult("getDefect", new { id = faultyPart.FaultyPartId }, faultyPart); 
+            return new CreatedAtRouteResult("getFaultyPart", new { id = faultyPart.FaultyPartId }, faultyPart); 
         }
 
         [HttpDelete("Remove/{id}")]

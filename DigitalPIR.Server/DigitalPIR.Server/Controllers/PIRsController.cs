@@ -119,7 +119,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("QR/{id}")]
         public async Task<ActionResult<string>> GenerateQRCode(int id)
         {
-            var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == id);
+            var pir = await _context.PIR.Include(e => e.Staff).FirstOrDefaultAsync(p => p.PIRID == id);
             string date = pir.Date != null ? pir.Date.ToString("dd/MM/yyyy") : string.Empty;
             string area = pir.Area != null ? pir.Area : string.Empty;
             string staff = pir.Staff != null && pir.Staff.UserPrincipalName != null ? pir.Staff.UserPrincipalName : string.Empty;
