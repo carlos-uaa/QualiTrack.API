@@ -6,11 +6,23 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace DigitalPIR.Server.Migrations
 {
     /// <inheritdoc />
-    public partial class PermitsUpdate : Migration
+    public partial class Renew : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateTable(
+                name: "_8DFiles",
+                columns: table => new
+                {
+                    EDFID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK__8DFiles", x => x.EDFID);
+                });
+
             migrationBuilder.CreateTable(
                 name: "Areas",
                 columns: table => new
@@ -53,7 +65,8 @@ namespace DigitalPIR.Server.Migrations
                     DefectID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Code = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -100,11 +113,79 @@ namespace DigitalPIR.Server.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     SupplierNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CountryCode = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    SupplierName = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    SupplierName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Suppliers", x => x.SupplierID);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "_8Ds",
+                columns: table => new
+                {
+                    ID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    status = table.Column<int>(type: "int", nullable: false),
+                    EDFID0 = table.Column<int>(type: "int", nullable: true),
+                    EDFID1 = table.Column<int>(type: "int", nullable: true),
+                    EDFID2 = table.Column<int>(type: "int", nullable: true),
+                    EDFID3 = table.Column<int>(type: "int", nullable: true),
+                    EDFID4 = table.Column<int>(type: "int", nullable: true),
+                    EDFID5 = table.Column<int>(type: "int", nullable: true),
+                    EDFID6 = table.Column<int>(type: "int", nullable: true),
+                    EDFID7 = table.Column<int>(type: "int", nullable: true),
+                    EDFID8 = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK__8Ds", x => x.ID);
+                    table.ForeignKey(
+                        name: "FK__8Ds__8DFiles_EDFID0",
+                        column: x => x.EDFID0,
+                        principalTable: "_8DFiles",
+                        principalColumn: "EDFID");
+                    table.ForeignKey(
+                        name: "FK__8Ds__8DFiles_EDFID1",
+                        column: x => x.EDFID1,
+                        principalTable: "_8DFiles",
+                        principalColumn: "EDFID");
+                    table.ForeignKey(
+                        name: "FK__8Ds__8DFiles_EDFID2",
+                        column: x => x.EDFID2,
+                        principalTable: "_8DFiles",
+                        principalColumn: "EDFID");
+                    table.ForeignKey(
+                        name: "FK__8Ds__8DFiles_EDFID3",
+                        column: x => x.EDFID3,
+                        principalTable: "_8DFiles",
+                        principalColumn: "EDFID");
+                    table.ForeignKey(
+                        name: "FK__8Ds__8DFiles_EDFID4",
+                        column: x => x.EDFID4,
+                        principalTable: "_8DFiles",
+                        principalColumn: "EDFID");
+                    table.ForeignKey(
+                        name: "FK__8Ds__8DFiles_EDFID5",
+                        column: x => x.EDFID5,
+                        principalTable: "_8DFiles",
+                        principalColumn: "EDFID");
+                    table.ForeignKey(
+                        name: "FK__8Ds__8DFiles_EDFID6",
+                        column: x => x.EDFID6,
+                        principalTable: "_8DFiles",
+                        principalColumn: "EDFID");
+                    table.ForeignKey(
+                        name: "FK__8Ds__8DFiles_EDFID7",
+                        column: x => x.EDFID7,
+                        principalTable: "_8DFiles",
+                        principalColumn: "EDFID");
+                    table.ForeignKey(
+                        name: "FK__8Ds__8DFiles_EDFID8",
+                        column: x => x.EDFID8,
+                        principalTable: "_8DFiles",
+                        principalColumn: "EDFID");
                 });
 
             migrationBuilder.CreateTable(
@@ -283,14 +364,11 @@ namespace DigitalPIR.Server.Migrations
                 {
                     FaultyPartId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    PIRID = table.Column<int>(type: "int", nullable: false),
                     PartID = table.Column<int>(type: "int", nullable: false),
                     Quantity = table.Column<int>(type: "int", nullable: false),
-                    AnalysisResponsable = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    StaffUserID = table.Column<int>(type: "int", nullable: false),
-                    EntryDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Group = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Comments = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    AreaDetected = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    NotifyPQA = table.Column<bool>(type: "bit", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -307,11 +385,17 @@ namespace DigitalPIR.Server.Migrations
                     StorageFileName = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ContentType = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     UploadDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    PirId = table.Column<int>(type: "int", nullable: true)
+                    FaultyPartId = table.Column<int>(type: "int", nullable: true),
+                    PIRID = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_FileUpload", x => x.FileUploadId);
+                    table.ForeignKey(
+                        name: "FK_FileUpload_FaultyParts_FaultyPartId",
+                        column: x => x.FaultyPartId,
+                        principalTable: "FaultyParts",
+                        principalColumn: "FaultyPartId");
                 });
 
             migrationBuilder.CreateTable(
@@ -369,7 +453,8 @@ namespace DigitalPIR.Server.Migrations
                     PartDescription = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     SupplierInfoSupplierID = table.Column<int>(type: "int", nullable: true),
                     PlantID = table.Column<int>(type: "int", nullable: true),
-                    Shop = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true)
+                    Shop = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -431,7 +516,8 @@ namespace DigitalPIR.Server.Migrations
                     Area = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ScrapAt = table.Column<int>(type: "int", nullable: true),
                     Judgement = table.Column<int>(type: "int", nullable: true),
-                    isActive = table.Column<bool>(type: "bit", nullable: false)
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    PlanID = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -457,6 +543,11 @@ namespace DigitalPIR.Server.Migrations
                         column: x => x.ModelID,
                         principalTable: "VehicleModels",
                         principalColumn: "ModelID");
+                    table.ForeignKey(
+                        name: "FK_PIR__8Ds_PlanID",
+                        column: x => x.PlanID,
+                        principalTable: "_8Ds",
+                        principalColumn: "ID");
                 });
 
             migrationBuilder.CreateTable(
@@ -525,6 +616,7 @@ namespace DigitalPIR.Server.Migrations
                     Email = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     UserTypeID = table.Column<int>(type: "int", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
                     PIRID = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
@@ -573,6 +665,51 @@ namespace DigitalPIR.Server.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                name: "IX__8Ds_EDFID0",
+                table: "_8Ds",
+                column: "EDFID0");
+
+            migrationBuilder.CreateIndex(
+                name: "IX__8Ds_EDFID1",
+                table: "_8Ds",
+                column: "EDFID1");
+
+            migrationBuilder.CreateIndex(
+                name: "IX__8Ds_EDFID2",
+                table: "_8Ds",
+                column: "EDFID2");
+
+            migrationBuilder.CreateIndex(
+                name: "IX__8Ds_EDFID3",
+                table: "_8Ds",
+                column: "EDFID3");
+
+            migrationBuilder.CreateIndex(
+                name: "IX__8Ds_EDFID4",
+                table: "_8Ds",
+                column: "EDFID4");
+
+            migrationBuilder.CreateIndex(
+                name: "IX__8Ds_EDFID5",
+                table: "_8Ds",
+                column: "EDFID5");
+
+            migrationBuilder.CreateIndex(
+                name: "IX__8Ds_EDFID6",
+                table: "_8Ds",
+                column: "EDFID6");
+
+            migrationBuilder.CreateIndex(
+                name: "IX__8Ds_EDFID7",
+                table: "_8Ds",
+                column: "EDFID7");
+
+            migrationBuilder.CreateIndex(
+                name: "IX__8Ds_EDFID8",
+                table: "_8Ds",
+                column: "EDFID8");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Companies_FlagsDataFlagsSetID",
                 table: "Companies",
                 column: "FlagsDataFlagsSetID");
@@ -594,19 +731,14 @@ namespace DigitalPIR.Server.Migrations
                 column: "PartID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_FaultyParts_PIRID",
-                table: "FaultyParts",
-                column: "PIRID");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_FaultyParts_StaffUserID",
-                table: "FaultyParts",
-                column: "StaffUserID");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_FileUpload_PirId",
+                name: "IX_FileUpload_FaultyPartId",
                 table: "FileUpload",
-                column: "PirId");
+                column: "FaultyPartId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_FileUpload_PIRID",
+                table: "FileUpload",
+                column: "PIRID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Notifications_StaffUserID",
@@ -673,6 +805,11 @@ namespace DigitalPIR.Server.Migrations
                 name: "IX_PIR_ModelID",
                 table: "PIR",
                 column: "ModelID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PIR_PlanID",
+                table: "PIR",
+                column: "PlanID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PIR_StaffUserID",
@@ -793,14 +930,6 @@ namespace DigitalPIR.Server.Migrations
                 onDelete: ReferentialAction.Cascade);
 
             migrationBuilder.AddForeignKey(
-                name: "FK_FaultyParts_PIR_PIRID",
-                table: "FaultyParts",
-                column: "PIRID",
-                principalTable: "PIR",
-                principalColumn: "PIRID",
-                onDelete: ReferentialAction.Cascade);
-
-            migrationBuilder.AddForeignKey(
                 name: "FK_FaultyParts_PartsMaster_PartID",
                 table: "FaultyParts",
                 column: "PartID",
@@ -809,17 +938,9 @@ namespace DigitalPIR.Server.Migrations
                 onDelete: ReferentialAction.Cascade);
 
             migrationBuilder.AddForeignKey(
-                name: "FK_FaultyParts_Users_StaffUserID",
-                table: "FaultyParts",
-                column: "StaffUserID",
-                principalTable: "Users",
-                principalColumn: "UserID",
-                onDelete: ReferentialAction.Cascade);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_FileUpload_PIR_PirId",
+                name: "FK_FileUpload_PIR_PIRID",
                 table: "FileUpload",
-                column: "PirId",
+                column: "PIRID",
                 principalTable: "PIR",
                 principalColumn: "PIRID");
 
@@ -879,6 +1000,42 @@ namespace DigitalPIR.Server.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropForeignKey(
+                name: "FK__8Ds__8DFiles_EDFID0",
+                table: "_8Ds");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK__8Ds__8DFiles_EDFID1",
+                table: "_8Ds");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK__8Ds__8DFiles_EDFID2",
+                table: "_8Ds");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK__8Ds__8DFiles_EDFID3",
+                table: "_8Ds");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK__8Ds__8DFiles_EDFID4",
+                table: "_8Ds");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK__8Ds__8DFiles_EDFID5",
+                table: "_8Ds");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK__8Ds__8DFiles_EDFID6",
+                table: "_8Ds");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK__8Ds__8DFiles_EDFID7",
+                table: "_8Ds");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK__8Ds__8DFiles_EDFID8",
+                table: "_8Ds");
+
+            migrationBuilder.DropForeignKey(
                 name: "FK_Companies_CompanyDataFlags_FlagsDataFlagsSetID",
                 table: "Companies");
 
@@ -905,9 +1062,6 @@ namespace DigitalPIR.Server.Migrations
                 name: "ContactsRelations");
 
             migrationBuilder.DropTable(
-                name: "FaultyParts");
-
-            migrationBuilder.DropTable(
                 name: "FileUpload");
 
             migrationBuilder.DropTable(
@@ -929,10 +1083,16 @@ namespace DigitalPIR.Server.Migrations
                 name: "ContactGroups");
 
             migrationBuilder.DropTable(
+                name: "FaultyParts");
+
+            migrationBuilder.DropTable(
                 name: "PartsMaster");
 
             migrationBuilder.DropTable(
                 name: "Plants");
+
+            migrationBuilder.DropTable(
+                name: "_8DFiles");
 
             migrationBuilder.DropTable(
                 name: "CompanyDataFlags");
@@ -954,6 +1114,9 @@ namespace DigitalPIR.Server.Migrations
 
             migrationBuilder.DropTable(
                 name: "VehicleModels");
+
+            migrationBuilder.DropTable(
+                name: "_8Ds");
 
             migrationBuilder.DropTable(
                 name: "Permits");

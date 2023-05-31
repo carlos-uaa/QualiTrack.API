@@ -184,26 +184,15 @@ namespace DigitalPIR.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FaultyPartId"));
 
-                    b.Property<string>("AnalysisResponsable")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Comments")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("EntryDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Group")
+                    b.Property<string>("AreaDetected")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
-                    b.Property<int>("PIRID")
-                        .HasColumnType("int");
+                    b.Property<bool>("NotifyPQA")
+                        .HasColumnType("bit");
 
                     b.Property<int>("PartID")
                         .HasColumnType("int");
@@ -211,16 +200,9 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
-                    b.Property<int>("StaffUserID")
-                        .HasColumnType("int");
-
                     b.HasKey("FaultyPartId");
 
-                    b.HasIndex("PIRID");
-
                     b.HasIndex("PartID");
-
-                    b.HasIndex("StaffUserID");
 
                     b.ToTable("FaultyParts");
                 });
@@ -275,6 +257,9 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<string>("ContentType")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("FaultyPartId")
+                        .HasColumnType("int");
+
                     b.Property<string>("FileName")
                         .HasColumnType("nvarchar(max)");
 
@@ -288,6 +273,8 @@ namespace DigitalPIR.Server.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("FileUploadId");
+
+                    b.HasIndex("FaultyPartId");
 
                     b.HasIndex("PIRID");
 
@@ -974,29 +961,13 @@ namespace DigitalPIR.Server.Migrations
 
             modelBuilder.Entity("DigitalPIR.Server.Models.FaultyPart", b =>
                 {
-                    b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", "PIR")
-                        .WithMany()
-                        .HasForeignKey("PIRID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("DigitalPIR.Server.Models.PartMaster", "Part")
                         .WithMany()
                         .HasForeignKey("PartID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("DigitalPIR.Server.Models.Users", "Staff")
-                        .WithMany()
-                        .HasForeignKey("StaffUserID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("PIR");
-
                     b.Navigation("Part");
-
-                    b.Navigation("Staff");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Notification", b =>
@@ -1010,6 +981,10 @@ namespace DigitalPIR.Server.Migrations
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.FileUpload", b =>
                 {
+                    b.HasOne("DigitalPIR.Server.Models.FaultyPart", null)
+                        .WithMany("Evidence")
+                        .HasForeignKey("FaultyPartId");
+
                     b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", null)
                         .WithMany("Attachments")
                         .HasForeignKey("PIRID");
@@ -1375,6 +1350,11 @@ namespace DigitalPIR.Server.Migrations
                         .IsRequired();
 
                     b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("DigitalPIR.Server.Models.FaultyPart", b =>
+                {
+                    b.Navigation("Evidence");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR", b =>

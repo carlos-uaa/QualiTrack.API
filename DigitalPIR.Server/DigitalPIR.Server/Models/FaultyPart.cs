@@ -17,14 +17,11 @@ namespace DigitalPIR.Server.Models
         public int Quantity { get; set; }
 
         [Required]
-        public string Area { get; set; }
+        public string AreaDetected { get; set; }
 
         public ICollection<FileUpload>? Evidence { get; set; } = new List<FileUpload>();
 
         public bool NotifyPQA { get; set; } = false;
-        
-        [Required]
-        public VehicleModel Model { get; set; }
 
         public bool IsActive { get; set; } = true;
     }

@@ -32,8 +32,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Migrations\" />
     <Folder Include="uploads\attachents\" />
+    <Folder Include="uploads\fPartsEvidence\" />
   </ItemGroup>
 
 </Project>

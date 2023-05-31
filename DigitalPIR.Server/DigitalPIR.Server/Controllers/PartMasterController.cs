@@ -54,6 +54,8 @@ namespace DigitalPIR.Server.Controllers
             }
             _part.SupplierInfo = context.Suppliers.FirstOrDefault(s => s.SupplierID == part.SupplierInfoID);
 
+            _part.IsActive = true;
+
             context.Add(_part);
             await context.SaveChangesAsync();
             return new CreatedAtRouteResult("getPart", new { partID = _part.PartID }, _part);
