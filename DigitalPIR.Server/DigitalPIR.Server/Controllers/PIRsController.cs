@@ -1,22 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using DigitalPIR.Server;
 using DigitalPIR.Server.Models.PIR_Models;
 using DigitalPIR.Server.DTOs;
 using AutoMapper;
-using DocumentFormat.OpenXml.InkML;
-using Microsoft.Extensions.Hosting;
-using DocumentFormat.OpenXml.Drawing;
-using Microsoft.AspNetCore.StaticFiles;
-using DocumentFormat.OpenXml.Drawing.Charts;
-using Newtonsoft.Json;
-using System.Text.Json;
-using DocumentFormat.OpenXml.Office2010.Excel;
 using Microsoft.IdentityModel.Tokens;
 using DigitalPIR.Server.Models;
 using Microsoft.AspNetCore.Cors;
@@ -24,6 +11,8 @@ using QRCoder;
 using System.Drawing.Imaging;
 using System.Drawing;
 using Azure.Core;
+using DocumentFormat.OpenXml.Wordprocessing;
+using DocumentFormat.OpenXml.Office2010.Excel;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -60,6 +49,101 @@ namespace DigitalPIR.Server.Controllers
                                         .ThenInclude(e => e.PartInfo)
                                         .Where(e => e.IsActive == true)
                                         .ToListAsync();
+        }
+
+        [HttpGet("ToUser/{id}", Name = "GetByUser")]
+        public async Task<ActionResult<List<PIR>>> GetByUser(int id)
+        {
+            var usr = await _context.Users.Include(p => p.UserType).ThenInclude(p => p.PirPermits).FirstOrDefaultAsync(p=>p.UserID == id);
+            
+            List<PIR> list = new List<PIR>();
+            if (usr.UserType.PirPermits.Create)
+            {
+                var temp = await _context.PIR.Include(e => e.Company)
+                                        .Include(e => e.MadeBy)
+                                        .Include(e => e.Staff)
+                                        .Include(e => e.CompanyStaff)
+                                        .Include(e => e.Parts)
+                                        .Include(e => e.Model)
+                                        .Include(e => e.Category)
+                                        .Include(e => e.Supplier)
+                                        .Include(e => e.Resources)
+                                        .Include(e => e.Attachments)
+                                        .Include(e => e.HistoryGroup)
+                                        .Include(e => e.Parts)
+                                        .ThenInclude(e => e.PartInfo)
+                                        .Where(e => e.IsActive == true)
+                                        .Where(e => e.MadeBy.UserID == id)
+                                        .ToListAsync();
+                list = list.Concat(temp).ToList();
+            }
+            List<PIR> templist = new List<PIR>();
+            switch (usr.UserType.Position)
+            {
+                case 1:
+                    templist = await _context.PIR.Include(e => e.Company)
+                                        .Include(e => e.MadeBy)
+                                        .Include(e => e.Staff)
+                                        .Include(e => e.CompanyStaff)
+                                        .Include(e => e.Parts)
+                                        .Include(e => e.Model)
+                                        .Include(e => e.Category)
+                                        .Include(e => e.Supplier)
+                                        .Include(e => e.Resources)
+                                        .Include(e => e.Attachments)
+                                        .Include(e => e.HistoryGroup)
+                                        .Include(e => e.Parts)
+                                        .ThenInclude(e => e.PartInfo)
+                                        .Where(e => e.IsActive == true)
+                                        .Where(e => e.Staff.UserID == id)
+                                        .ToListAsync();
+                    break;
+                case 3:
+                    templist = await _context.PIR.Include(e => e.Company)
+                                        .Include(e => e.MadeBy)
+                                        .Include(e => e.Staff)
+                                        .Include(e => e.CompanyStaff)
+                                        .Include(e => e.Parts)
+                                        .Include(e => e.Model)
+                                        .Include(e => e.Category)
+                                        .Include(e => e.Supplier)
+                                        .Include(e => e.Resources)
+                                        .Include(e => e.Attachments)
+                                        .Include(e => e.HistoryGroup)
+                                        .Include(e => e.Parts)
+                                        .ThenInclude(e => e.PartInfo)
+                                        .Where(e => e.IsActive == true)
+                                        .Where(e => e.CompanyStaff.UserID == id)
+                                        .ToListAsync();
+                    break;
+                case 4:
+                    templist = await _context.PIR.Include(e => e.Company)
+                                        .Include(e => e.MadeBy)
+                                        .Include(e => e.Staff)
+                                        .Include(e => e.CompanyStaff)
+                                        .Include(e => e.Parts)
+                                        .Include(e => e.Model)
+                                        .Include(e => e.Category)
+                                        .Include(e => e.Supplier)
+                                        .Include(e => e.Resources)
+                                        .Include(e => e.Attachments)
+                                        .Include(e => e.HistoryGroup)
+                                        .Include(e => e.Parts)
+                                        .ThenInclude(e => e.PartInfo)
+                                        .Where(e => e.IsActive == true)
+                                        .Where(e => e.Supplier.SupplierID == usr.UserType.RelationID)
+                                        .ToListAsync();
+                    break;
+            }
+            if (list.Count != 0)
+            {
+               list = list.Concat(templist.Except(list).ToList()).ToList();
+            }
+            else
+            {
+                list = list.Concat(templist).ToList();
+            }
+            return list;
         }
 
         [HttpGet("Inactives")]
@@ -155,7 +239,7 @@ namespace DigitalPIR.Server.Controllers
             }
 
             var action = await _context.PIR_ActionHistories.FirstOrDefaultAsync(a => a.HistoryID == id);
-                
+
             if (action == null)
             {
                 return NotFound();
@@ -197,7 +281,7 @@ namespace DigitalPIR.Server.Controllers
         //[RequestFormLimits(ValueCountLimit = 2000)]
         //[Consumes("application/x-www-form-urlencoded")]
         //[ValidateAntiForgeryToken]
-        public async Task<int> Create([FromForm]PostPirDataDto request)
+        public async Task<int> Create([FromForm] PostPirDataDto request)
         {
             List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.PartsString);
 
@@ -207,13 +291,13 @@ namespace DigitalPIR.Server.Controllers
             string dbPath = System.IO.Path.Combine(host, directory);
             string basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
 
-            _pir.Company = await _context.Companies.Include(c=>c.Flags).FirstOrDefaultAsync(c=>c.CompanyID == request.pir.CompanyID);
+            _pir.Company = await _context.Companies.Include(c => c.Flags).FirstOrDefaultAsync(c => c.CompanyID == request.pir.CompanyID);
             _pir.CompanyStaff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.StaffUserID);
             _pir.MadeBy = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.MadeByUserID);
             _pir.Staff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.StaffUserID);
             _pir.Model = await _context.VehicleModels.FirstOrDefaultAsync(m => m.ModelID == request.pir.ModelID);
             _pir.Category = await _context.DefectsCategories.FirstOrDefaultAsync(d => d.DefectID == request.pir.CategoryID);
-            _pir.Supplier = await _context.Suppliers.FirstOrDefaultAsync(d=>d.SupplierID == request.pir.SupplierID);
+            _pir.Supplier = await _context.Suppliers.FirstOrDefaultAsync(d => d.SupplierID == request.pir.SupplierID);
             _pir.LastMoveDate = _pir.Date;
             _pir.LimitDate = _pir.LastMoveDate.AddDays(3);
             _pir.OutOfLimitNotified = false;
@@ -223,9 +307,9 @@ namespace DigitalPIR.Server.Controllers
             {
                 _pir.ShippingInformation = null;
             }
-                
 
-            foreach(var item in revieweds)
+
+            foreach (var item in revieweds)
             {
                 var part = new ReviewedParts();
                 part = mapper.Map<ReviewedParts>(item);
@@ -243,7 +327,7 @@ namespace DigitalPIR.Server.Controllers
                 // handle them here
             }
 
-            if(request.Files != null)
+            if (request.Files != null)
             {
                 foreach (var file in request.Files)
                 {
@@ -288,15 +372,15 @@ namespace DigitalPIR.Server.Controllers
         [HttpPut]
         //[RequestFormLimits(ValueCountLimit = 2000, Order = 1)]
         //[Consumes("application/x-www-form-urlencoded")]
-        public async Task<ActionResult> Put([FromForm]PostPirDataDto request)
+        public async Task<ActionResult> Put([FromForm] PostPirDataDto request)
         {
             List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.PartsString);
             List<int> OldFilesIds = null;
             if (!request.pir.OldFileIDs.IsNullOrEmpty())
                 OldFilesIds = System.Text.Json.JsonSerializer.Deserialize<List<int>>(request.pir.OldFileIDs);
 
-            PIR pir = await _context.PIR.Include(p=>p.Resources)
-                                        .Include(p=>p.Parts).ThenInclude(p=>p.PartInfo)
+            PIR pir = await _context.PIR.Include(p => p.Resources)
+                                        .Include(p => p.Parts).ThenInclude(p => p.PartInfo)
                                         .FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
 
             pir.Status = request.pir.Status;
@@ -312,7 +396,7 @@ namespace DigitalPIR.Server.Controllers
             pir.Judgement = request.pir.Judgement;
             pir.LastMoveDate = DateTime.Now;
 
-            if(request.pir.Status != 3)
+            if (request.pir.Status != 3)
             {
                 string year;
                 string consecutive = "";
@@ -417,7 +501,7 @@ namespace DigitalPIR.Server.Controllers
                     }
                 }
             }
-            
+
             if (request.Files != null)
             {
                 try
@@ -483,9 +567,9 @@ namespace DigitalPIR.Server.Controllers
         [HttpPatch("FollowUpStatus")]
         public async Task<ActionResult> ChangeFollowUpStatus(PatchPirState request)
         {
-            var pir = await _context.PIR.Include(p=>p.HistoryGroup).FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+            var pir = await _context.PIR.Include(p => p.HistoryGroup).FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
             pir.FollowUpStatus = request.state;
-            if(pir.HistoryGroup == null)
+            if (pir.HistoryGroup == null)
             {
                 pir.HistoryGroup = new List<Users>();
             }
@@ -549,7 +633,7 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult<int>> RemoveEvidence(int pirId, [FromBody] int fileUploadId)
         {
 
-            PIR pir = await _context.PIR.Where(p=>p.PIRID == pirId).FirstOrDefaultAsync();
+            PIR pir = await _context.PIR.Where(p => p.PIRID == pirId).FirstOrDefaultAsync();
             FileUpload file = await _context.FileUpload.Where(f => f.FileUploadId == fileUploadId).FirstOrDefaultAsync();
 
             if (pir == null)
@@ -622,6 +706,67 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
+        [HttpGet("8D/{id}", Name = "getPIR8Ds")]
+        public async Task<ActionResult> Details8D(int? id)
+        {
+            if (id == null || _context.PIR == null)
+            {
+                return NotFound();
+            }
+
+            var pIR = await _context.PIR
+                .Include(p=>p.Plan.InitialFile)
+                .Include(p=>p.Plan.FinalFile)
+                .Select(s => new
+                    {
+                        PIRID = s.PIRID,
+                        Plan = s.Plan
+                    })
+                .FirstOrDefaultAsync(m => m.PIRID == id);
+            if (pIR == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(pIR);
+        }
+
+        [HttpDelete("Remove8DFiles")]
+        public async Task<ActionResult> Remove8DFiles ([FromForm]removeDto remove)
+        {
+            var pir = await _context.PIR
+                .Include(p=>p.Plan.InitialFile)
+                .Include(p=>p.Plan.FinalFile)
+                .FirstOrDefaultAsync(m=>m.PIRID == remove.PIRID);
+
+            /*Fully removes 8d File from db and fisical file in server*/
+            //var path = Path.Combine(_environment.ContentRootPath, $"uploads\\8Dattachments\\{remove.PIRID}");
+            //var file = await _context.FileUpload.FirstOrDefaultAsync(p => p.FileUploadId == remove.Files);
+            //_context.Remove(file);
+
+            //if (Directory.Exists(path))
+            //{
+            //    var FFpath = Path.Combine(path, file.StorageFileName);
+            //    if (System.IO.File.Exists(FFpath))
+            //    {
+            //        System.IO.File.Delete(FFpath);
+            //    }
+            //    if(Directory.GetFiles(path).Length == 0)
+            //        Directory.Delete(path);
+            //}
+
+            switch (remove.status)
+            {
+                case 0: pir.Plan.InitialFile = null; break;
+                case 1: pir.Plan.FinalFile = null; break;
+            }
+
+            _context.Update(pir.Plan);
+
+            await _context.SaveChangesAsync();
+
+            return Ok();
+        }
     }
 
     public class PostPirDataDto
@@ -629,6 +774,13 @@ namespace DigitalPIR.Server.Controllers
         public List<IFormFile>? Files { get; set; }
         public int? PIRID { get; set; }
         public PirDto pir { get; set; }
+    }
+
+    public class removeDto
+    {
+        public int Files { get; set; }
+        public int? PIRID { get; set; }
+        public int status { get; set; }
     }
 
     public class PatchPirState

@@ -20,6 +20,6 @@ namespace DigitalPIR.Server.Models
 
         public ContactGroup? Contacts { get; set; }
 
-        public bool IsActive { get; set; }
+        public bool IsActive { get; set; } = true;
     }
 }

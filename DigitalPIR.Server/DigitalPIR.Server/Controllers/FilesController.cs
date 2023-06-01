@@ -4,12 +4,14 @@ using DigitalPIR.Server.DTOs;
 using DigitalPIR.Server.Models;
 using DigitalPIR.Server.Models.PIR_Models;
 using DocumentFormat.OpenXml.ExtendedProperties;
+using DocumentFormat.OpenXml.InkML;
 using DocumentFormat.OpenXml.Office2010.Drawing;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Text.RegularExpressions;
+using static DigitalPIR.Server.Controllers.PIRsController;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -149,6 +151,130 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
+        [HttpPost("Upload8D")]
+        public async Task<ActionResult<_8D>> Upload8Ds([FromForm] Post8D _8d)
+        {
+            var pir = await context.PIR
+                .Select(s => new PIR
+                    {
+                        PIRID = s.PIRID,
+                        Plan = s.Plan
+                    })
+                 .FirstOrDefaultAsync(m => m.PIRID == _8d.pirId);
+            if (pir == null)
+            {
+                return NotFound();
+            }
+
+            if (pir.Plan == null)
+            {
+                pir.Plan = new _8D();
+            }
+
+            var uploadResult = new FileUpload();
+            string trustedFileNameForStorage = string.Empty;
+            var unstrustedFileName = _8d.Files.FileName;
+
+            trustedFileNameForStorage = Path.GetRandomFileName();
+            var path = Path.Combine(_env.ContentRootPath, $"uploads\\8Dattachments\\{_8d.pirId}");
+            if (!Directory.Exists(path))
+            {
+                Directory.CreateDirectory(path);
+            }
+            var finalpath = Path.Combine(path, trustedFileNameForStorage);
+
+            await using FileStream fs = new(finalpath, FileMode.Create);
+            await _8d.Files.CopyToAsync(fs);
+
+            uploadResult.FileName = unstrustedFileName;
+            uploadResult.StorageFileName = trustedFileNameForStorage;
+            uploadResult.ContentType = _8d.Files.ContentType;
+            uploadResult.UploadDate = DateTime.Now;
+
+            /*Delete the file and replace the old one   (Unused in current vertion)*/
+            //if (pir.Plan.File == null)
+            //{
+            //    pir.Plan.File = uploadResult;
+            //}
+            //else
+            //{
+            //    var FFpath = Path.Combine(path, pir.Plan.File.StorageFileName);
+
+            //    pir.Plan.File.FileName = uploadResult.FileName;
+            //    pir.Plan.File.StorageFileName = uploadResult.StorageFileName;
+            //    pir.Plan.File.ContentType = uploadResult.ContentType;
+            //    pir.Plan.File.UploadDate = uploadResult.UploadDate;
+
+                
+
+            //    if (Directory.Exists(path))
+            //    {
+                    
+            //        if (System.IO.File.Exists(FFpath))
+            //        {
+            //            System.IO.File.Delete(FFpath);
+            //        }
+            //        if (Directory.GetFiles(path).Length == 0)
+            //            Directory.Delete(path);
+            //    }
+            //}
+
+            if (_8d.ChangeState)
+            {
+                switch (pir.Plan.status)
+                {
+                    case 0:
+                        pir.Plan.InitialFile = uploadResult;
+                        pir.Plan.status = 1;
+                        break;
+                    case 1:
+                        pir.Plan.FinalFile = uploadResult;
+                        pir.Plan.status = 2;
+                        break;
+                }
+            }
+            else
+            {
+                string FFpath = string.Empty;
+                switch (pir.Plan.status-1)
+                {
+                    case 0:
+                        FFpath = Path.Combine(path, pir.Plan.InitialFile.StorageFileName);
+
+                        pir.Plan.InitialFile.FileName = uploadResult.FileName;
+                        pir.Plan.InitialFile.StorageFileName = uploadResult.StorageFileName;
+                        pir.Plan.InitialFile.ContentType = uploadResult.ContentType;
+                        pir.Plan.InitialFile.UploadDate = uploadResult.UploadDate;
+                        break;
+                    case 1:
+                        FFpath = Path.Combine(path, pir.Plan.FinalFile.StorageFileName);
+
+                        pir.Plan.FinalFile.FileName = uploadResult.FileName;
+                        pir.Plan.FinalFile.StorageFileName = uploadResult.StorageFileName;
+                        pir.Plan.FinalFile.ContentType = uploadResult.ContentType;
+                        pir.Plan.FinalFile.UploadDate = uploadResult.UploadDate;
+                        break;
+                }
+                if (Directory.Exists(path))
+                {
+
+                    if (System.IO.File.Exists(FFpath))
+                    {
+                        System.IO.File.Delete(FFpath);
+                    }
+                    if (Directory.GetFiles(path).Length == 0)
+                        Directory.Delete(path);
+                }
+            }
+
+            context.PIR.Entry(pir).Reference(x=>x.Plan).IsModified = true;
+            context.Update(pir.Plan);
+
+            await context.SaveChangesAsync();
+            return pir.Plan;
+        }
+
+
         [HttpPost("areas")]
         public async Task<ActionResult> UploadedArea(IFormFile file)
         {
@@ -172,13 +298,21 @@ namespace DigitalPIR.Server.Controllers
 
         [EnableCors]
         [HttpGet("Evidence/{fileid}")]
-        public async Task<IActionResult> DownloadEvidence(int fileid)
+        public async Task<IActionResult> DownloadEvidence(int fileid, int? type, int? id)
         {
             FileUpload FileInfo = await context.FileUpload.Where(f => f.FileUploadId == fileid).FirstOrDefaultAsync();
 
             if (FileInfo is not null)
             {
-                var path = Path.Combine(_env.ContentRootPath, "uploads\\attachents", FileInfo.StorageFileName);
+                var dir = "attachents";
+                if(type != null)
+                {
+                    if(id != null)
+                    {
+                        dir = $"8Dattachments\\{id}";
+                    }
+                }
+                var path = Path.Combine(_env.ContentRootPath, $"uploads\\{dir}", FileInfo.StorageFileName);
 
                 var memory = new MemoryStream();
                 using (var stream = new FileStream(path, FileMode.Open))
@@ -480,6 +614,13 @@ namespace DigitalPIR.Server.Controllers
     {
         public List<IFormFile> Files { get; set; }
         public int CompanyId { get; set; }
+    }
+
+    public class Post8D
+    {
+        public IFormFile Files { get; set; }
+        public int? pirId { get; set; }
+        public bool ChangeState { get; set; } = true;
     }
 
     public class excellFormat

@@ -44,7 +44,8 @@ namespace DigitalPIR.Server.Controllers
                 {
                     Description = supplier.Contacts.Description,
                     Contacts = new List<Users>()
-                }
+                },
+                IsActive = true
             };
 
 
