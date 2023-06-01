@@ -7,6 +7,10 @@ using AutoMapper;
 using Microsoft.IdentityModel.Tokens;
 using DigitalPIR.Server.Models;
 using Microsoft.AspNetCore.Cors;
+using QRCoder;
+using System.Drawing.Imaging;
+using System.Drawing;
+using Azure.Core;
 using DocumentFormat.OpenXml.Wordprocessing;
 using DocumentFormat.OpenXml.Office2010.Excel;
 
@@ -194,6 +198,30 @@ namespace DigitalPIR.Server.Controllers
             }
 
             return pIR;
+        }
+
+        [HttpGet("QR/{id}")]
+        public async Task<ActionResult<string>> GenerateQRCode(int id)
+        {
+            var pir = await _context.PIR.Include(e => e.Staff).FirstOrDefaultAsync(p => p.PIRID == id);
+            string date = pir.Date != null ? pir.Date.ToString("dd/MM/yyyy") : string.Empty;
+            string area = pir.Area != null ? pir.Area : string.Empty;
+            string staff = pir.Staff != null && pir.Staff.UserPrincipalName != null ? pir.Staff.UserPrincipalName : string.Empty;
+
+            string data = $"Date: {date} \nLocation: {area} \nStaff: {staff}";
+
+            QRCodeGenerator qrGenerator = new QRCodeGenerator();
+            QRCodeData qrCodeData = qrGenerator.CreateQrCode(data, QRCodeGenerator.ECCLevel.Q);
+            QRCode qrCode = new QRCode(qrCodeData);
+            Bitmap qrCodeImage = qrCode.GetGraphic(20); // Ajusta el tamaño
+
+            using (MemoryStream stream = new MemoryStream())
+            {
+                qrCodeImage.Save(stream, ImageFormat.Png);
+
+                string  result = $"data:image/png;base64,{Convert.ToBase64String(stream.ToArray())}";
+                return result;
+            }
         }
 
         [HttpGet("ActionHistory")]

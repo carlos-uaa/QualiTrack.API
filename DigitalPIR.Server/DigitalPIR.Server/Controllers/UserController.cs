@@ -69,7 +69,7 @@ namespace DigitalPIR.Server.Controllers
                 IsActive = user.IsActive
             };
 
-            //_user.UserTypeID = type.UserTypeID;
+            _user.IsActive = type.IsActive;
             //_user.UserType = type;
 
             context.Users.Add(_user);

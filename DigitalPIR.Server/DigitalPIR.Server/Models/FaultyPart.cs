@@ -10,25 +10,19 @@ namespace DigitalPIR.Server.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int FaultyPartId { get; set; }
 
-        public PIR PIR { get; set; }
-
+        [Required]
         public PartMaster Part { get; set; }
 
         [Required]
         public int Quantity { get; set; }
 
         [Required]
-        public string AnalysisResponsable { get; set; }
+        public string AreaDetected { get; set; }
 
-        public Users Staff { get; set; }
+        public ICollection<FileUpload>? Evidence { get; set; } = new List<FileUpload>();
 
-        public DateTime EntryDate { get; set; } = DateTime.Now;
+        public bool NotifyPQA { get; set; } = false;
 
-        [Required]
-        public string Group { get; set; }
-
-        public string Comments { get; set; } = string.Empty;
-
-        public bool IsActive { get; set; }
+        public bool IsActive { get; set; } = true;
     }
 }

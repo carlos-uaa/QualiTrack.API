@@ -55,6 +55,8 @@ namespace DigitalPIR.Server.Controllers
                     await context.Users.FirstOrDefaultAsync(e=> e.UserID == supplier.Contacts.Contacts.ToList()[i]));
             }
 
+            _supplier.IsActive = true;
+
             context.Add(_supplier);
             await context.SaveChangesAsync();
             return (Supplier)new CreatedAtRouteResult("GetSupplier", new { id = _supplier.SupplierID }, _supplier).Value;
