@@ -39,6 +39,7 @@ namespace DigitalPIR.Server.Controllers
                 .Include(p=>p.NGMatPermits)
                 .Include(p=>p.PartPermits)
                 .Include(p=>p.PirPermits)
+                .Include(p=>p._8DPermits)
                 .Include(p=>p.PlantsPermits)
                 .Include(p=>p.SupplierPermits)
                 .Include(p=>p.UsersPermits)
@@ -57,7 +58,8 @@ namespace DigitalPIR.Server.Controllers
         [HttpPut]
         public async Task<UserType?> Put(UserType type)
         {
-            context.Entry(type).State = EntityState.Modified;
+            //context.Entry(type).State = EntityState.Modified;
+            context.UserTypes.Update(type);
             await context.SaveChangesAsync();
             return (UserType)new CreatedAtRouteResult("GetUserType", new { id = type.UserTypeID }, type).Value;
         }

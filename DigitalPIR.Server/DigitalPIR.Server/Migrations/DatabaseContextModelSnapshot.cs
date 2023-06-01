@@ -762,6 +762,9 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int?>("UsersPermitsPermitID")
                         .HasColumnType("int");
 
+                    b.Property<int?>("_8DPermitsPermitID")
+                        .HasColumnType("int");
+
                     b.HasKey("UserTypeID");
 
                     b.HasIndex("AreasPermitsPermitID");
@@ -787,6 +790,8 @@ namespace DigitalPIR.Server.Migrations
                     b.HasIndex("UserTypesPermitsPermitID");
 
                     b.HasIndex("UsersPermitsPermitID");
+
+                    b.HasIndex("_8DPermitsPermitID");
 
                     b.ToTable("UserTypes");
                 });
@@ -1211,6 +1216,10 @@ namespace DigitalPIR.Server.Migrations
                         .WithMany()
                         .HasForeignKey("UsersPermitsPermitID");
 
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "_8DPermits")
+                        .WithMany()
+                        .HasForeignKey("_8DPermitsPermitID");
+
                     b.Navigation("AreasPermits");
 
                     b.Navigation("CompaniesPermits");
@@ -1234,6 +1243,8 @@ namespace DigitalPIR.Server.Migrations
                     b.Navigation("UserTypesPermits");
 
                     b.Navigation("UsersPermits");
+
+                    b.Navigation("_8DPermits");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Users", b =>
