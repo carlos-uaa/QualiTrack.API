@@ -1,4 +1,5 @@
-﻿using DigitalPIR.Server.Models;
+﻿using DigitalPIR.Server.DTOs;
+using DigitalPIR.Server.Models;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -16,15 +17,33 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<UserType>>> Get()
+        public async Task<ActionResult<List<UserTypeDto>>> Get()
         {
-            return await context.UserTypes.Where(p=>p.IsActive == true).ToListAsync();
+            return await context.UserTypes.Where(p => p.IsActive == true)
+            .Select(s => new UserTypeDto{
+                UserTypeID = s.UserTypeID,
+                Description = s.Description,
+                IsActive = s.IsActive
+            }).ToListAsync();
         }
 
         [HttpGet("{id}", Name = "GetUserType")]
         public async Task<ActionResult<UserType>> GetUserType(int id)
         {
-            return await context.UserTypes.FirstOrDefaultAsync(x => x.UserTypeID == id);
+            return await context.UserTypes
+                .Include(p=>p.AreasPermits)
+                .Include(p=>p.CompaniesPermits)
+                .Include(p=>p.ContactsPermits)
+                .Include(p=>p.DefectsPermits)
+                .Include(p=>p.ModelsPermits)
+                .Include(p=>p.NGMatPermits)
+                .Include(p=>p.PartPermits)
+                .Include(p=>p.PirPermits)
+                .Include(p=>p.PlantsPermits)
+                .Include(p=>p.SupplierPermits)
+                .Include(p=>p.UsersPermits)
+                .Include(p=>p.UserTypesPermits)
+                .FirstOrDefaultAsync(x => x.UserTypeID == id);
         }
 
         [HttpPost]

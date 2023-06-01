@@ -23,5 +23,7 @@
         public int? PlantID { get; set; }
 
         public string? Shop { get; set; }
+
+        public bool IsActive { get; set; } = true;
     }
 }

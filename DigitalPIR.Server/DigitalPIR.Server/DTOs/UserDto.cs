@@ -16,5 +16,6 @@
         public string PhoneNumber { get; set; }
 
         public int UserTypeID { get; set; }
+        public bool IsActive { get; set; } = true;
     }
 }

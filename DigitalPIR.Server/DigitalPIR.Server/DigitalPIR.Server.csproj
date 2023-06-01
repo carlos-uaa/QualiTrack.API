@@ -23,11 +23,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="wwwroot\Resources\1\70437763_510872799743180_4847440501336440832_n.mp4" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Folder Include="Migrations\" />
+    <Folder Include="uploads\8Dattachments\" />
     <Folder Include="uploads\attachents\" />
   </ItemGroup>
 

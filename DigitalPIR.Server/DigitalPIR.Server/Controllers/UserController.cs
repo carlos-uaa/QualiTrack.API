@@ -65,7 +65,8 @@ namespace DigitalPIR.Server.Controllers
                 Email = user.Email,
                 PhoneNumber = user.PhoneNumber,
                 UserPrincipalName = user.UserPrincipalName,
-                UserType = type
+                UserType = type,
+                IsActive = user.IsActive
             };
 
             //_user.UserTypeID = type.UserTypeID;
