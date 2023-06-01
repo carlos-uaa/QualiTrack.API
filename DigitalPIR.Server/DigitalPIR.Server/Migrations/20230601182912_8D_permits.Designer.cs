@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DigitalPIR.Server.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20230530163152_Renew")]
-    partial class Renew
+    [Migration("20230601182912_8D_permits")]
+    partial class _8Dpermits
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -544,31 +544,10 @@ namespace DigitalPIR.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
-                    b.Property<int?>("EDFID0")
+                    b.Property<int?>("FinalFileFileUploadId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("EDFID1")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("EDFID2")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("EDFID3")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("EDFID4")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("EDFID5")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("EDFID6")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("EDFID7")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("EDFID8")
+                    b.Property<int?>("InitialFileFileUploadId")
                         .HasColumnType("int");
 
                     b.Property<int>("status")
@@ -576,38 +555,11 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasKey("ID");
 
-                    b.HasIndex("EDFID0");
+                    b.HasIndex("FinalFileFileUploadId");
 
-                    b.HasIndex("EDFID1");
-
-                    b.HasIndex("EDFID2");
-
-                    b.HasIndex("EDFID3");
-
-                    b.HasIndex("EDFID4");
-
-                    b.HasIndex("EDFID5");
-
-                    b.HasIndex("EDFID6");
-
-                    b.HasIndex("EDFID7");
-
-                    b.HasIndex("EDFID8");
+                    b.HasIndex("InitialFileFileUploadId");
 
                     b.ToTable("_8Ds");
-                });
-
-            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models._8DFiles", b =>
-                {
-                    b.Property<int>("EDFID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EDFID"));
-
-                    b.HasKey("EDFID");
-
-                    b.ToTable("_8DFiles");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PartMaster", b =>
@@ -813,6 +765,9 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int?>("UsersPermitsPermitID")
                         .HasColumnType("int");
 
+                    b.Property<int?>("_8DPermitsPermitID")
+                        .HasColumnType("int");
+
                     b.HasKey("UserTypeID");
 
                     b.HasIndex("AreasPermitsPermitID");
@@ -838,6 +793,8 @@ namespace DigitalPIR.Server.Migrations
                     b.HasIndex("UserTypesPermitsPermitID");
 
                     b.HasIndex("UsersPermitsPermitID");
+
+                    b.HasIndex("_8DPermitsPermitID");
 
                     b.ToTable("UserTypes");
                 });
@@ -1157,59 +1114,17 @@ namespace DigitalPIR.Server.Migrations
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models._8D", b =>
                 {
-                    b.HasOne("DigitalPIR.Server.Models.PIR_Models._8DFiles", "D0")
+                    b.HasOne("DigitalPIR.Server.Models.PIR_Models.FileUpload", "FinalFile")
                         .WithMany()
-                        .HasForeignKey("EDFID0");
+                        .HasForeignKey("FinalFileFileUploadId");
 
-                    b.HasOne("DigitalPIR.Server.Models.PIR_Models._8DFiles", "D1")
+                    b.HasOne("DigitalPIR.Server.Models.PIR_Models.FileUpload", "InitialFile")
                         .WithMany()
-                        .HasForeignKey("EDFID1");
+                        .HasForeignKey("InitialFileFileUploadId");
 
-                    b.HasOne("DigitalPIR.Server.Models.PIR_Models._8DFiles", "D2")
-                        .WithMany()
-                        .HasForeignKey("EDFID2");
+                    b.Navigation("FinalFile");
 
-                    b.HasOne("DigitalPIR.Server.Models.PIR_Models._8DFiles", "D3")
-                        .WithMany()
-                        .HasForeignKey("EDFID3");
-
-                    b.HasOne("DigitalPIR.Server.Models.PIR_Models._8DFiles", "D4")
-                        .WithMany()
-                        .HasForeignKey("EDFID4");
-
-                    b.HasOne("DigitalPIR.Server.Models.PIR_Models._8DFiles", "D5")
-                        .WithMany()
-                        .HasForeignKey("EDFID5");
-
-                    b.HasOne("DigitalPIR.Server.Models.PIR_Models._8DFiles", "D6")
-                        .WithMany()
-                        .HasForeignKey("EDFID6");
-
-                    b.HasOne("DigitalPIR.Server.Models.PIR_Models._8DFiles", "D7")
-                        .WithMany()
-                        .HasForeignKey("EDFID7");
-
-                    b.HasOne("DigitalPIR.Server.Models.PIR_Models._8DFiles", "D8")
-                        .WithMany()
-                        .HasForeignKey("EDFID8");
-
-                    b.Navigation("D0");
-
-                    b.Navigation("D1");
-
-                    b.Navigation("D2");
-
-                    b.Navigation("D3");
-
-                    b.Navigation("D4");
-
-                    b.Navigation("D5");
-
-                    b.Navigation("D6");
-
-                    b.Navigation("D7");
-
-                    b.Navigation("D8");
+                    b.Navigation("InitialFile");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PartMaster", b =>
@@ -1304,6 +1219,10 @@ namespace DigitalPIR.Server.Migrations
                         .WithMany()
                         .HasForeignKey("UsersPermitsPermitID");
 
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "_8DPermits")
+                        .WithMany()
+                        .HasForeignKey("_8DPermitsPermitID");
+
                     b.Navigation("AreasPermits");
 
                     b.Navigation("CompaniesPermits");
@@ -1327,6 +1246,8 @@ namespace DigitalPIR.Server.Migrations
                     b.Navigation("UserTypesPermits");
 
                     b.Navigation("UsersPermits");
+
+                    b.Navigation("_8DPermits");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Users", b =>

@@ -13,6 +13,7 @@ namespace DigitalPIR.Server.Models
         public string Description { get; set; }
 
         public Permits? PirPermits { get; set; }
+        public Permits? _8DPermits { get; set; }
         public Permits? PartPermits { get; set; }
         public Permits? AreasPermits { get; set; }
         public Permits? CompaniesPermits { get; set; }
