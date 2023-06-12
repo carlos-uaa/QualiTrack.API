@@ -44,6 +44,7 @@ namespace DigitalPIR.Server.Controllers
                                         .Include(e => e.Supplier)
                                         .Include(e => e.Resources)
                                         .Include(e => e.Attachments)
+                                        .Include(e => e.Documentation)
                                         .Include(e => e.HistoryGroup)
                                         .Include(e => e.Parts)
                                         .ThenInclude(e => e.PartInfo)
@@ -70,6 +71,7 @@ namespace DigitalPIR.Server.Controllers
                                         .Include(e => e.Resources)
                                         .Include(e => e.Attachments)
                                         .Include(e => e.HistoryGroup)
+                                        .Include(e => e.Documentation)
                                         .Include(e => e.Parts)
                                         .ThenInclude(e => e.PartInfo)
                                         .Where(e => e.IsActive == true)
@@ -91,6 +93,7 @@ namespace DigitalPIR.Server.Controllers
                                         .Include(e => e.Supplier)
                                         .Include(e => e.Resources)
                                         .Include(e => e.Attachments)
+                                        .Include(e => e.Documentation)
                                         .Include(e => e.HistoryGroup)
                                         .Include(e => e.Parts)
                                         .ThenInclude(e => e.PartInfo)
@@ -109,6 +112,7 @@ namespace DigitalPIR.Server.Controllers
                                         .Include(e => e.Supplier)
                                         .Include(e => e.Resources)
                                         .Include(e => e.Attachments)
+                                        .Include(e => e.Documentation)
                                         .Include(e => e.HistoryGroup)
                                         .Include(e => e.Parts)
                                         .ThenInclude(e => e.PartInfo)
@@ -187,6 +191,7 @@ namespace DigitalPIR.Server.Controllers
                 .Include(e => e.ShippingInformation)
                 .Include(e => e.Supplier)
                 .Include(e => e.Attachments)
+                .Include(e => e.Documentation)
                 .Include(e => e.HistoryGroup)
                 .Include(e => e.Supplier.Contacts)
                 .Include(e => e.Parts)
@@ -382,8 +387,7 @@ namespace DigitalPIR.Server.Controllers
             PIR pir = await _context.PIR.Include(p => p.Resources)
                                         .Include(p => p.Parts).ThenInclude(p => p.PartInfo)
                                         .FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
-
-            pir.Status = request.pir.Status;
+          
             pir.PreviousPIR = request.pir.PreviousPIR;
             pir.TotalTally = mapper.Map<PartsTally>(request.pir.TotalTally);
             pir.InspectionTime = request.pir.InspectionTime;
@@ -396,7 +400,7 @@ namespace DigitalPIR.Server.Controllers
             pir.Judgement = request.pir.Judgement;
             pir.LastMoveDate = DateTime.Now;
 
-            if (request.pir.Status != 3)
+            if (request.pir.Status != 3 && request.pir.ControlNumber.Length < 9 )
             {
                 string year;
                 string consecutive = "";
@@ -421,7 +425,12 @@ namespace DigitalPIR.Server.Controllers
                     consecutive = "0001";
                 }
 
+                pir.Status = request.pir.Status;
                 pir.ControlNumber = request.pir.ControlNumber + "-" + consecutive;
+            }
+            else
+            {
+                pir.Status = request.pir.Status;
             }
 
             //var tp = pir.Parts;
@@ -613,6 +622,19 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
+        [EnableCors]
+        [HttpPatch("PartsReturn")]
+        public async Task<ActionResult> PartsReturn(PatchPartsReturn request)
+        {
+            var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+            pir.ScrapAt = request.state;
+
+            _context.Entry(pir).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+
+            return Ok();
+        }
+
         //// GET: PIRs/Edit/5
         //public async Task<IActionResult> Edit(int? id)
         //{
@@ -642,6 +664,24 @@ namespace DigitalPIR.Server.Controllers
             }
 
             pir.Attachments.Remove(file);
+            await _context.SaveChangesAsync();
+
+            return Ok();
+        }
+
+        [HttpPost("{pirId}/documentation/remove")]
+        public async Task<ActionResult<int>> RemoveDocumentation(int pirId, [FromBody] int fileUploadId)
+        {
+
+            PIR pir = await _context.PIR.Where(p => p.PIRID == pirId).FirstOrDefaultAsync();
+            FileUpload file = await _context.FileUpload.Where(f => f.FileUploadId == fileUploadId).FirstOrDefaultAsync();
+
+            if (pir == null)
+            {
+                return NotFound("No PIR Exists");
+            }
+
+            pir.Documentation.Remove(file);
             await _context.SaveChangesAsync();
 
             return Ok();
@@ -799,5 +839,11 @@ namespace DigitalPIR.Server.Controllers
     {
         public int PIRID { get; set; }
         public bool state { get; set; }
+    }
+
+    public class PatchPartsReturn
+    {
+        public int PIRID { get; set; }
+        public int state { get; set; }
     }
 }

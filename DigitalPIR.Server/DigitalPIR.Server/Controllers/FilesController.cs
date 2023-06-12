@@ -118,6 +118,52 @@ namespace DigitalPIR.Server.Controllers
 
         }
 
+        [HttpPost("UploadDocumentation")]
+        public async Task<ActionResult<FileUpload>> UploadDocumentation(int pirId, IFormFile file)
+        {
+            var uploadResult = new FileUpload();
+            string trustedFileNameForStorage = string.Empty;
+            var unstrustedFileName = file.FileName;
+
+            trustedFileNameForStorage = Path.GetRandomFileName();
+            var path = Path.Combine(_env.ContentRootPath, "uploads\\documentation", trustedFileNameForStorage);
+
+            await using FileStream fs = new(path, FileMode.Create);
+            await file.CopyToAsync(fs);
+
+            uploadResult.FileName = unstrustedFileName;
+            uploadResult.StorageFileName = trustedFileNameForStorage;
+            uploadResult.ContentType = file.ContentType;
+            uploadResult.UploadDate = DateTime.Now;
+
+            context.Add(uploadResult);
+            await context.SaveChangesAsync();
+            FileUpload entity = await context.FileUpload.Where(f => f.FileUploadId == uploadResult.FileUploadId).FirstOrDefaultAsync();
+
+            if (entity == null)
+            {
+                return NotFound("Not found file");
+            }
+
+            PIR pir = await context.PIR.Where(p => p.PIRID == pirId).FirstOrDefaultAsync();
+            if (pir != null)
+            {
+                if (pir.Documentation != null)
+                {
+                    pir.Documentation.Add(uploadResult);
+                }
+                else
+                {
+                    pir.Documentation = new List<FileUpload>();
+                    pir.Documentation.Add(uploadResult);
+                }
+            }
+            await context.SaveChangesAsync();
+
+            return Ok(uploadResult);
+
+        }
+
 
         [HttpPost("supplier")]
         public async Task<ActionResult> UploadedSupplier(IFormFile file)
@@ -312,6 +358,30 @@ namespace DigitalPIR.Server.Controllers
                         dir = $"8Dattachments\\{id}";
                     }
                 }
+                var path = Path.Combine(_env.ContentRootPath, $"uploads\\{dir}", FileInfo.StorageFileName);
+
+                var memory = new MemoryStream();
+                using (var stream = new FileStream(path, FileMode.Open))
+                {
+                    await stream.CopyToAsync(memory);
+                }
+                memory.Position = 0;
+                return File(memory, FileInfo.ContentType, Path.GetFileName(path));
+
+
+            }
+            return NotFound("Error File download");
+        }
+
+        [EnableCors]
+        [HttpGet("Documentation/{fileid}")]
+        public async Task<IActionResult> DownloadDocumentation(int fileid, int? type, int? id)
+        {
+            FileUpload FileInfo = await context.FileUpload.Where(f => f.FileUploadId == fileid).FirstOrDefaultAsync();
+
+            if (FileInfo is not null)
+            {
+                var dir = "documentation";              
                 var path = Path.Combine(_env.ContentRootPath, $"uploads\\{dir}", FileInfo.StorageFileName);
 
                 var memory = new MemoryStream();

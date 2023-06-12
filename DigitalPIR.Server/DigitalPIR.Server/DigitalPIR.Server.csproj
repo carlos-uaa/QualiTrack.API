@@ -7,6 +7,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="uploads\attachents\NewFolder\**" />
+    <Content Remove="uploads\attachents\NewFolder\**" />
+    <EmbeddedResource Remove="uploads\attachents\NewFolder\**" />
+    <None Remove="uploads\attachents\NewFolder\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.0" />
     <PackageReference Include="ClosedXML" Version="0.100.3" />
     <PackageReference Include="MailKit" Version="4.0.0" />
@@ -31,6 +38,7 @@
     <Folder Include="uploads\8Dattachments\" />
     <Folder Include="uploads\attachents\" />
     <Folder Include="uploads\fPartsEvidence\" />
+    <Folder Include="uploads\documentation\" />
   </ItemGroup>
 
 </Project>

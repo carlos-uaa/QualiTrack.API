@@ -33,6 +33,7 @@ namespace DigitalPIR.Server
         public DbSet<Areas> Areas { get; set; }
         public DbSet<FileUpload> FileUpload { get; set; }
         public DbSet<_8D> _8Ds { get; set; }
+        public DbSet<Locations> Locations { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
