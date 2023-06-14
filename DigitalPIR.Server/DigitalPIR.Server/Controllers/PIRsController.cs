@@ -598,8 +598,8 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult> ChangeLimitDate(PatchLimitDate request)
         {
             var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
-            DateTime newDate = pir.LastMoveDate.AddDays(3);
-            pir.LimitDate = newDate;
+            DateTime newDate = DateTime.Today;
+            pir.LimitDate = newDate.AddDays(request.addDays);
             pir.OutOfLimitNotified = false;
 
             _context.Entry(pir).State = EntityState.Modified;
