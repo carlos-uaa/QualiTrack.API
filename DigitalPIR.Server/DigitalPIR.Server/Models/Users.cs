@@ -31,9 +31,9 @@ namespace DigitalPIR.Server.Models
         public string Email { get; set; }
         public string PhoneNumber { get; set; }
 
-        public int UserTypeID { get; set; }
+        public int? UserTypeID { get; set; }
 
-        public UserType UserType { get; set; }
+        public UserType? UserType { get; set; }
 
         public bool IsActive { get; set; }
         

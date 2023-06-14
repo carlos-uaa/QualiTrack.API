@@ -6,6 +6,7 @@ using DigitalPIR.Server.Models.PIR_Models;
 using DocumentFormat.OpenXml.ExtendedProperties;
 using DocumentFormat.OpenXml.InkML;
 using DocumentFormat.OpenXml.Office2010.Drawing;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
@@ -27,6 +28,16 @@ namespace DigitalPIR.Server.Controllers
         private excellFormat format_cols = new excellFormat();
         private Models.Company company;
 
+        private List<DbbContentDto> users;
+        private List<DbbContentDto> models;
+        private List<DbbContentDto> plants;
+        private List<DbbContentDto> suppliers;
+
+        private List<Models.Users> AllUsers;
+        private List<VehicleModel> AllModels;
+        private List<Plants> AllPlants;
+        private List<Supplier> AllSuppliers;
+
         public FilesController(DatabaseContext context, IMapper mapper, IWebHostEnvironment env)
         {
             this.context = context;
@@ -41,33 +52,55 @@ namespace DigitalPIR.Server.Controllers
             string[] uploadedFiles = new string[request.Files.Count];
             List<PartsDto> dtTable;
 
+            this.AllUsers = await context.Users.AsNoTracking().ToListAsync();
+            this.AllModels = await context.VehicleModels.AsNoTracking().ToListAsync();
+            this.AllPlants = await context.Plants.AsNoTracking().ToListAsync();
+            this.AllSuppliers = await context.Suppliers.AsNoTracking().ToListAsync();
+
+            this.users = AllUsers.Select(p=> new DbbContentDto { ID = p.UserID, Text = p.UserPrincipalName}).ToList();
+            this.models = AllModels.Select(p=> new DbbContentDto { ID = p.ModelID, Text = p.Code }).ToList();
+            this.plants = AllPlants.Select(p => new DbbContentDto { ID = p.PlantID, Text = p.Code }).ToList();
+            this.suppliers = AllSuppliers.Select(p => new DbbContentDto { ID = p.SupplierID, Text = p.SupplierNumber }).ToList();
+
             foreach (var file in request.Files) 
             {
                 dtTable = await GetDataTableFromExcel(file);
 
                 foreach(var row in dtTable)
                 {
-                    PartMaster _part = new PartMaster();
+
+                    PartMaster _part = await context.PartsMaster.FirstOrDefaultAsync(p=>p.PartNumber == row.PartNumber);
+
+                    _part ??= new PartMaster();
+
                     _part = mapper.Map<PartMaster>(row);
 
                     _part.Company = company;
-                    _part.CompasStaff = context.Users.FirstOrDefault(u => u.UserID == row.StaffUserID);
+                    _part.CompasStaff = AllUsers.FirstOrDefault(u => u.UserID == row.StaffUserID);
                     if (row.MotherCompanyStaffUserID != null && company.Flags.UsesMotherCompanyStaff)
                     {
-                        _part.MotherCompanyStaff = context.Users.FirstOrDefault(u => u.UserID == row.MotherCompanyStaffUserID);
+                        _part.MotherCompanyStaff = AllUsers.FirstOrDefault(u => u.UserID == row.MotherCompanyStaffUserID);
                     }
-                    _part.Model = context.VehicleModels.FirstOrDefault(m => m.ModelID == row.ModelID);
+                    _part.Model = AllModels.FirstOrDefault(m => m.ModelID == row.ModelID);
                     if (row.PlantID != null)
                     {
-                        _part.Plant = context.Plants.FirstOrDefault(p => p.PlantID == row.PlantID);
+                        _part.Plant = AllPlants.FirstOrDefault(p => p.PlantID == row.PlantID);
                     }
-                    _part.SupplierInfo = context.Suppliers.FirstOrDefault(s => s.SupplierID == row.SupplierInfoID);
+                    _part.SupplierInfo = AllSuppliers.FirstOrDefault(s => s.SupplierID == row.SupplierInfoID);
 
-                    context.Add(_part);
+                    if (_part.PartID != 0)
+                        context.Update(_part);
+                    else
+                        context.Add(_part);
                     
                 }
                 await context.SaveChangesAsync();
             }
+
+            this.users = null;
+            this.models = null;
+            this.plants = null;
+            this.suppliers = null;
 
             return Ok(uploadedFiles); 
         }
@@ -181,7 +214,7 @@ namespace DigitalPIR.Server.Controllers
                     supplier.Contacts = new ContactGroup();
                     supplier.Contacts.Description = row.Contacts.Description;
 
-                    supplier.Contacts.Contacts = new List<Users>();
+                    supplier.Contacts.Contacts = new List<Models.Users>();
                     foreach(var user in row.Contacts.Contacts)
                     {
                         var usr = await context.Users.FirstOrDefaultAsync(p => p.UserID == user);
@@ -442,7 +475,7 @@ namespace DigitalPIR.Server.Controllers
                                     case "Item Description":
                                         format_cols.ItemDescription_Col = i;
                                         break;
-                                    case "Supplier Number":
+                                    case "Supplier ID":
                                         format_cols.SupplierNumber_Col = i;
                                         break;
                                     case "Supplier Country Code":
@@ -483,74 +516,151 @@ namespace DigitalPIR.Server.Controllers
 
                                 Columns.PartNumber = row.Cell(format_cols.PartNumber_Col).Value.ToString();
                                 //Columns.MotherCompanyStaffUserID = context.Users.Where(e => e.UserPrincipalName == row.Cell(format_cols.MotherCompanyStaff_Col).ToString()).Select(p => p.UserID).FirstOrDefault();
-                                Columns.StaffUserID = context.Users.Where(e => e.UserPrincipalName == row.Cell(format_cols.Staff_Col).Value.ToString()).Select(p => p.UserID).FirstOrDefault();
+                                //Columns.StaffUserID = context.Users.Where(e => e.UserPrincipalName == row.Cell(format_cols.Staff_Col).Value.ToString()).Select(p => p.UserID).FirstOrDefault();
+
+                                if (!row.Cell(format_cols.Staff_Col).IsEmpty())
+                                { 
+                                    var StaffText = row.Cell(format_cols.Staff_Col).Value.ToString();
+                                    DbbContentDto user = users.FirstOrDefault(e => e.Text == StaffText);
+                                    if (user == null)
+                                    {
+                                        var sta = new Models.Users
+                                        {
+                                            UserPrincipalName = StaffText,
+                                            DisplayName = StaffText.Split(" ")[0],
+                                            Email = string.Empty,
+                                            PhoneNumber = string.Empty,
+                                            JobTitle = string.Empty,
+                                            IsActive = true
+                                        };
+                                        context.Add(sta);
+                                        await context.SaveChangesAsync();
+                                        AllUsers.Add(sta);
+                                        Columns.StaffUserID = sta.UserID;
+                                        users.Add(new DbbContentDto { ID = sta.UserID, Text = sta.UserPrincipalName });
+                                    }
+                                    else
+                                    {
+                                        Columns.StaffUserID = user.ID;
+                                    }
+                                }
+
                                 Columns.PartDescription = row.Cell(format_cols.ItemDescription_Col).Value.ToString();
 
-                                if(company.Flags.UsesMotherCompanyStaff)
-                                    Columns.MotherCompanyStaffUserID = context.Users.FirstOrDefault(p => p.UserPrincipalName == row.Cell(format_cols.MotherCompanyStaff_Col).Value.ToString()).UserID;
+                                if (company.Flags.UsesMotherCompanyStaff)
+                                {
+                                    if (!row.Cell(format_cols.MotherCompanyStaff_Col).IsEmpty())
+                                    {
+                                        var MCStaffText = row.Cell(format_cols.MotherCompanyStaff_Col).Value.ToString();
+                                        DbbContentDto user = users.FirstOrDefault(e => e.Text == MCStaffText);
+                                        if (user == null)
+                                        {
+                                            var muta = new Models.Users
+                                            {
+                                                UserPrincipalName = MCStaffText,
+                                                DisplayName = MCStaffText.Split(" ")[0],
+                                                Email = string.Empty,
+                                                PhoneNumber = string.Empty,
+                                                JobTitle = string.Empty,
+                                                IsActive = true
+                                            };
+                                            context.Add(muta);
+                                            await context.SaveChangesAsync();
+                                            AllUsers.Add(muta);
+                                            Columns.MotherCompanyStaffUserID = muta.UserID;
+                                            users.Add(new DbbContentDto { ID = muta.UserID, Text = muta.UserPrincipalName });
+                                        }
+                                        else
+                                        {
+                                            Columns.MotherCompanyStaffUserID = user.ID;
+                                        }
+                                    }
+                                }
+
                                 if (company.Flags.UsesAditionalPartNumber)
                                     Columns.AditionalPartNumber = row.Cell(format_cols.MotherCopmanyPartNumber_Col).Value.ToString();
                                 if (company.Flags.UsesShop)
                                     Columns.Shop = row.Cell(format_cols.Shop_Col).Value.ToString();
 
-                                VehicleModel model = await context.VehicleModels.FirstOrDefaultAsync(e => e.Code == row.Cell(format_cols.Model_Col).Value.ToString());
-                                if(model == null)
+                                if (!row.Cell(format_cols.Model_Col).IsEmpty())
                                 {
-                                    model = new VehicleModel {
-                                        Code = row.Cell(format_cols.Model_Col).Value.ToString(),
-                                        Company = company,
-                                        Description = "New Model Description Pending",
-                                        IsActive = true
-                                    };
-
-                                    context.Add(model);
-                                    await context.SaveChangesAsync();
-                                    Columns.ModelID = model.ModelID;
-                                }
-                                else
-                                {
-                                    Columns.ModelID = model.ModelID;
-                                }
-
-                                Plants plant = await context.Plants.FirstOrDefaultAsync(p=>p.Code == row.Cell(format_cols.Plant_Col).Value.ToString());
-                                if (plant == null)
-                                {
-                                    plant = new Plants
+                                    var modelText = row.Cell(format_cols.Model_Col).Value.ToString();
+                                    DbbContentDto model = models.FirstOrDefault(e => e.Text == modelText);
+                                    if (model == null)
                                     {
-                                        Code = row.Cell(format_cols.Model_Col).Value.ToString(),
-                                        Description = "New Plant Description Pending",
-                                        IsActive = true
-                                    };
+                                        var mta = new VehicleModel
+                                        {
+                                            Code = modelText,
+                                            Company = company,
+                                            Description = "New Model Description Pending",
+                                            IsActive = true
+                                        };
 
-                                    context.Add(plant);
-                                    await context.SaveChangesAsync();
-                                    Columns.PlantID = plant.PlantID;
-                                }
-                                else
-                                {
-                                    Columns.PlantID = plant.PlantID;
-                                }
+                                        context.Add(mta);
+                                        await context.SaveChangesAsync();
+                                        AllModels.Add(mta);
+                                        Columns.ModelID = mta.ModelID;
+                                        models.Add(new DbbContentDto { ID = mta.ModelID, Text = mta.Code });
 
-                                Supplier supplier = await context.Suppliers.FirstOrDefaultAsync(p => p.SupplierNumber == row.Cell(format_cols.SupplierNumber_Col).Value.ToString());
-                                if (supplier == null)
-                                {
-                                    supplier = new Supplier
+                                    }
+                                    else
                                     {
-                                        SupplierNumber = row.Cell(format_cols.SupplierNumber_Col).Value.ToString(),
-                                        CountryCode = row.Cell(format_cols.SupplierCountryCode_Col).Value.ToString(),
-                                        SupplierName = row.Cell(format_cols.SupplierName_Col).Value.ToString()
-                                    };
+                                        Columns.ModelID = model.ID;
+                                    }
+                                }
 
-                                    context.Add(supplier);
-                                    await context.SaveChangesAsync();
-                                    Columns.SupplierInfoID = supplier.SupplierID;
-                                }
-                                else
+                                if (!row.Cell(format_cols.Plant_Col).IsEmpty())
                                 {
-                                    Columns.SupplierInfoID = supplier.SupplierID;
+                                    var PlantText = row.Cell(format_cols.Plant_Col).Value.ToString();
+                                    DbbContentDto plant = plants.FirstOrDefault(p=>p.Text == PlantText);
+                                    if (plant == null)
+                                    {
+                                        var pta = new Plants
+                                        {
+                                            Code = PlantText,
+                                            Description = "New Plant Description Pending",
+                                            IsActive = true
+                                        };
+
+                                        context.Add(pta);
+                                        await context.SaveChangesAsync();
+                                        AllPlants.Add(pta);
+                                        Columns.PlantID = pta.PlantID;
+                                        plants.Add(new DbbContentDto { ID = pta.PlantID, Text = pta.Code });
+                                    }
+                                    else
+                                    {
+                                        Columns.PlantID = plant.ID;
+                                    }
                                 }
+
+                                if (!row.Cell(format_cols.SupplierNumber_Col).IsEmpty())
+                                {
+                                    var SupText = row.Cell(format_cols.SupplierNumber_Col).Value.ToString();
+                                    DbbContentDto supplier = suppliers.FirstOrDefault(p => p.Text == SupText);
+                                    if (supplier == null)
+                                    {
+                                        var sta = new Supplier
+                                        {
+                                            SupplierNumber = SupText,
+                                            CountryCode = row.Cell(format_cols.SupplierCountryCode_Col).Value.ToString(),
+                                            SupplierName = row.Cell(format_cols.SupplierName_Col).Value.ToString()
+                                        };
+
+                                        context.Add(sta);
+                                        await context.SaveChangesAsync();
+                                        AllSuppliers.Add(sta);
+                                        Columns.SupplierInfoID = sta.SupplierID;
+                                        suppliers.Add(new DbbContentDto { ID = sta.SupplierID, Text = sta.SupplierNumber });
+                                    }
+                                    else
+                                    {
+                                        Columns.SupplierInfoID = supplier.ID;
+                                    }
+                                }
+
+
                                 dtTable.Add(Columns);
-                                
                             }
                         }
                     }
@@ -678,6 +788,12 @@ namespace DigitalPIR.Server.Controllers
                 }
             }
         }
+    }
+
+    public class DbbContentDto
+    {
+        public int ID { get; set; }
+        public string Text { get; set; }
     }
 
     public class PostDataDto

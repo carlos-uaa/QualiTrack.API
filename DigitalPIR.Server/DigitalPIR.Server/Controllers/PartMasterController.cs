@@ -21,18 +21,103 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<PartMaster>>> Get()
+        public async Task<ActionResult<List<PartsResponseDto>>> Get(int page, double entries, string? filter, int? splrID)
         {
-            return await context.PartsMaster.Include(c => c.Company).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
-                .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
-                .Where(p=>p.IsActive == true)
-                .ToListAsync();
+            //entries ??= 10f;
+            //page ??= 1;
+
+            //var pageCount = Math.Ceiling( context.PartsMaster.Count(p=>p.IsActive == true) / entries);
+            var Total = context.PartsMaster.Count(p => p.IsActive == true);
+
+            List<PartMaster> parts;
+
+            if (filter != null)
+            {
+                parts = await context.PartsMaster.Include(c => c.Company).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
+                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
+                    .Where(p => p.IsActive == true)
+                    .Where(p=> splrID == null || p.SupplierInfo.SupplierID == splrID)
+                    .Where(p => p.PartNumber.IndexOf(filter) > -1
+                    || p.PartDescription.IndexOf(filter) > -1
+                    || p.Plant.Code.IndexOf(filter) > -1
+                    || p.SupplierInfo.SupplierName.IndexOf(filter) > -1 
+                    || p.Model.Description.IndexOf(filter) > -1
+                    || p.Company.CompanyName.IndexOf(filter) > -1 
+                    || p.CompasStaff.DisplayName.IndexOf(filter) > -1 
+                    || p.MotherCompanyStaff.DisplayName.IndexOf(filter) > -1 
+                    || p.SupplierInfo.CountryCode.IndexOf(filter) > -1 
+                    || p.SupplierInfo.SupplierNumber.IndexOf(filter) > -1)
+                    .Skip((page - 1) * (int)entries)
+                    .Take((int)entries)
+                    .AsNoTracking()
+                    .ToListAsync();
+            }
+            else
+            {
+                parts = await context.PartsMaster.Include(c => c.Company).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
+                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
+                    .Where(p => p.IsActive == true)
+                    .Where(p => splrID == null || p.SupplierInfo.SupplierID == splrID)
+                    .Skip((page - 1) * (int)entries)
+                    .Take((int)entries)
+                    .AsNoTracking()
+                    .ToListAsync();
+            }
+
+            List<ShortPartDto> plist = new List<ShortPartDto>();
+
+            foreach(var part in parts)
+            {
+                ShortPartDto spd = new ShortPartDto 
+                {
+                    PartID = part.PartID,
+                    Company = new CompanyPartDto { CompanyName = part.Company.CompanyName },
+                    PartNumber = part.PartNumber,
+                    PartDescription = part.PartDescription,
+                };
+
+                if (part.Model != null)
+                    spd.Model = new ModelPartDto { Code = part.Model.Code };
+
+                if (part.CompasStaff != null)
+                {
+                    spd.CompasStaff = new UserPartDto { UserID = part.CompasStaff.UserID, DisplayName = part.CompasStaff.DisplayName };
+
+                    if (part.CompasStaff.UserType != null)
+                        spd.CompasStaff.UserType = new UtypePartDto { Description = part.CompasStaff.UserType.Description };
+                }
+
+                if (part.MotherCompanyStaff != null)
+                {
+                    spd.MotherCompanyStaff = new UserPartDto { UserID = part.MotherCompanyStaff.UserID, DisplayName = part.MotherCompanyStaff.DisplayName};
+
+                    if (part.MotherCompanyStaff.UserType != null)
+                        spd.MotherCompanyStaff.UserType = new UtypePartDto { Description = part.MotherCompanyStaff.UserType.Description };
+                }
+
+                if (part.SupplierInfo != null)
+                    spd.SupplierInfo = new SupplierPartDto { SupplierNumber = part.SupplierInfo.SupplierNumber, CountryCode = part.SupplierInfo.CountryCode, SupplierName = part.SupplierInfo.SupplierName };
+
+                if (part.Plant != null)
+                    spd.Plant = new PlantPartDto { Code = part.Plant.Code };
+
+                plist.Add(spd);
+            }
+
+            return Ok(new PartsResponseDto
+            {
+                Parts = plist,
+                TotalCount = Total
+            });
+
         }
 
         [HttpGet("{partID}", Name = "getPart")]
         public async Task<ActionResult<PartMaster>> Get(int partID)
         {
-            return await context.PartsMaster.FirstOrDefaultAsync(x => x.PartID == partID);
+            return await context.PartsMaster.Include(c => c.Company).ThenInclude(c=>c.Flags).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
+                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
+                .FirstOrDefaultAsync(x => x.PartID == partID);
         }
 
         [HttpPost]
@@ -108,5 +193,11 @@ namespace DigitalPIR.Server.Controllers
             await context.SaveChangesAsync();
             return Ok();
         }
+    }
+
+    public class PartsResponseDto
+    {
+        public List<ShortPartDto> Parts { get; set; }
+        public int TotalCount { get; set; }
     }
 }
