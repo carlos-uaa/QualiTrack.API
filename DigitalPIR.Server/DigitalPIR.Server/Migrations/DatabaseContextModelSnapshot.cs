@@ -836,7 +836,7 @@ namespace DigitalPIR.Server.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int>("UserTypeID")
+                    b.Property<int?>("UserTypeID")
                         .HasColumnType("int");
 
                     b.HasKey("UserID");
@@ -1256,8 +1256,7 @@ namespace DigitalPIR.Server.Migrations
                     b.HasOne("DigitalPIR.Server.Models.UserType", "UserType")
                         .WithMany()
                         .HasForeignKey("UserTypeID")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("UserType");
                 });

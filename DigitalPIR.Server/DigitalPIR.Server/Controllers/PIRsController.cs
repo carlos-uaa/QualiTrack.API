@@ -32,9 +32,10 @@ namespace DigitalPIR.Server.Controllers
 
         // GET: PIRs
         [HttpGet]
-        public async Task<ActionResult<List<PIR>>> Get()
+        public async Task<ActionResult<List<PIR>>> Get(string? filter)
         {
-            return await _context.PIR.Include(e => e.Company)
+            if(string.IsNullOrEmpty(filter))
+                return await _context.PIR.Include(e => e.Company)
                                         .Include(e => e.MadeBy)
                                         .Include(e => e.Staff)
                                         .Include(e => e.CompanyStaff)
@@ -48,6 +49,23 @@ namespace DigitalPIR.Server.Controllers
                                         .Include(e => e.Parts)
                                         .ThenInclude(e => e.PartInfo)
                                         .Where(e => e.IsActive == true)
+                                        .ToListAsync();
+            else
+                return await _context.PIR.Include(e => e.Company)
+                                        .Include(e => e.MadeBy)
+                                        .Include(e => e.Staff)
+                                        .Include(e => e.CompanyStaff)
+                                        .Include(e => e.Parts)
+                                        .Include(e => e.Model)
+                                        .Include(e => e.Category)
+                                        .Include(e => e.Supplier)
+                                        .Include(e => e.Resources)
+                                        .Include(e => e.Attachments)
+                                        .Include(e => e.HistoryGroup)
+                                        .Include(e => e.Parts)
+                                        .ThenInclude(e => e.PartInfo)
+                                        .Where(e => e.IsActive == true)
+                                        .Where(e => e.ControlNumber == filter)
                                         .ToListAsync();
         }
 
@@ -178,7 +196,7 @@ namespace DigitalPIR.Server.Controllers
             var pIR = await _context.PIR
                 .Include(e => e.Category)
                 .Include(e => e.Company)
-                //.Include(e => e.Company.Flags)
+                .Include(e => e.Company.Flags)
                 .Include(e => e.CompanyStaff)
                 .Include(e => e.Staff)
                 .Include(e => e.MadeBy)
@@ -186,6 +204,7 @@ namespace DigitalPIR.Server.Controllers
                 .Include(e => e.Resources)
                 .Include(e => e.ShippingInformation)
                 .Include(e => e.Supplier)
+                .Include(e => e.Resources)
                 .Include(e => e.Attachments)
                 .Include(e => e.HistoryGroup)
                 .Include(e => e.Supplier.Contacts)
