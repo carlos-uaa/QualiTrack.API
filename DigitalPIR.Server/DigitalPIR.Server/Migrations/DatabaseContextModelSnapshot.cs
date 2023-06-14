@@ -207,6 +207,31 @@ namespace DigitalPIR.Server.Migrations
                     b.ToTable("FaultyParts");
                 });
 
+            modelBuilder.Entity("DigitalPIR.Server.Models.Locations", b =>
+                {
+                    b.Property<int>("LocationID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LocationID"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.HasKey("LocationID");
+
+                    b.ToTable("Locations");
+                });
+
             modelBuilder.Entity("DigitalPIR.Server.Models.Notification", b =>
                 {
                     b.Property<int>("NotificationID")
@@ -266,6 +291,9 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int?>("PIRID")
                         .HasColumnType("int");
 
+                    b.Property<int?>("PIRID1")
+                        .HasColumnType("int");
+
                     b.Property<string>("StorageFileName")
                         .HasColumnType("nvarchar(max)");
 
@@ -277,6 +305,8 @@ namespace DigitalPIR.Server.Migrations
                     b.HasIndex("FaultyPartId");
 
                     b.HasIndex("PIRID");
+
+                    b.HasIndex("PIRID1");
 
                     b.ToTable("FileUpload");
                 });
@@ -945,6 +975,10 @@ namespace DigitalPIR.Server.Migrations
                     b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", null)
                         .WithMany("Attachments")
                         .HasForeignKey("PIRID");
+
+                    b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", null)
+                        .WithMany("Documentation")
+                        .HasForeignKey("PIRID1");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.OverseasSupplierInformation", b =>
@@ -1280,6 +1314,8 @@ namespace DigitalPIR.Server.Migrations
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR", b =>
                 {
                     b.Navigation("Attachments");
+
+                    b.Navigation("Documentation");
 
                     b.Navigation("HistoryGroup");
 

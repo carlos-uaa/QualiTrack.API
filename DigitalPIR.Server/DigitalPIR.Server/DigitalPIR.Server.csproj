@@ -7,8 +7,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="uploads\attachents\NewFolder\**" />
+    <Content Remove="uploads\attachents\NewFolder\**" />
+    <EmbeddedResource Remove="uploads\attachents\NewFolder\**" />
+    <None Remove="uploads\attachents\NewFolder\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.0" />
     <PackageReference Include="ClosedXML" Version="0.100.3" />
+    <PackageReference Include="MailKit" Version="4.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="7.0.2">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -19,6 +27,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="6.0.13" />
+    <PackageReference Include="MimeKit" Version="4.0.0" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.2.3" />
   </ItemGroup>
 	<ItemGroup>
@@ -29,6 +38,7 @@
     <Folder Include="uploads\8Dattachments\" />
     <Folder Include="uploads\attachents\" />
     <Folder Include="uploads\fPartsEvidence\" />
+    <Folder Include="uploads\documentation\" />
   </ItemGroup>
 
 </Project>

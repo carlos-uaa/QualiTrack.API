@@ -6,6 +6,9 @@ using Microsoft.EntityFrameworkCore;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Cors;
 using DocumentFormat.OpenXml.InkML;
+using MimeKit;
+using MailKit.Net.Smtp;
+using MailKit.Security;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -15,11 +18,13 @@ namespace DigitalPIR.Server.Controllers
     {
         private readonly DatabaseContext context;
         private readonly IMapper mapper;
+        private readonly EmailConfiguration _emailConfiguration;
 
-        public NotificationsController(DatabaseContext context, IMapper mapper)
+        public NotificationsController(DatabaseContext context, IMapper mapper, EmailConfiguration emailConfiguration)
         {
             this.context = context;
             this.mapper = mapper;
+            this._emailConfiguration = emailConfiguration;
         }
 
         [HttpGet]
@@ -40,6 +45,8 @@ namespace DigitalPIR.Server.Controllers
         {
             Models.Users staff = new Models.Users();
 
+            string NotiMessage = "";
+
             staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == notification.StaffId);
 
             if (staff == null)
@@ -55,6 +62,45 @@ namespace DigitalPIR.Server.Controllers
                 EntryDate = notification.EntryDate
             };
 
+
+            //var emailMessage = new MimeMessage();
+            //var client = new SmtpClient();
+
+            //switch (_noti.NotificationType)
+            //{
+            //    case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system"; break;
+
+            //    case "PIR": NotiMessage = $"A new PIR was created and related to you, you can check more in the DigitalPIR system"; break;
+
+            //    case "RevisionError": NotiMessage = $"While a revision an error was found in a PIR which is related to you: {_noti.Message}, you can check more in the DigitalPIR system"; break;
+
+            //    case "RejectedPIR": NotiMessage = $"A PIR related to you was rejected: {_noti.Message}, you can check more in the DigitalPIR system"; break;
+
+            //    case "LimitDate": NotiMessage = $"A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system"; break;
+
+            //    case "ForRevision": NotiMessage = $"You were selected to make the revision of a PIR, you can check this in the DigitalPIR system"; break;
+
+            //    case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system"; break;
+
+            //    default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}"; break;
+            //}
+
+            //try
+            //{
+            //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+            //    emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+            //    emailMessage.Subject = _noti.NotificationType;
+            //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = NotiMessage };
+            //    client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
+            //    client.Send(emailMessage);
+            //    client.Disconnect(true);
+            //    client.Dispose();
+            //}
+            //catch (Exception ex)
+            //{
+            //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+            //}
+
             context.Add(_noti);
             await context.SaveChangesAsync();
             return new CreatedAtRouteResult("getNotification", new { notificationId = _noti.NotificationID }, _noti);
@@ -64,6 +110,8 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult> CreateWithMessage (NotificacionWMessageDto notification)
         {
             Models.Users staff = new Models.Users();
+
+            string NotiMessage = "";
 
             staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == notification.StaffId);
 
@@ -80,6 +128,46 @@ namespace DigitalPIR.Server.Controllers
                 IsAccepted = notification.IsAccepted,
                 EntryDate = notification.EntryDate
             };
+
+            //var emailMessage = new MimeMessage();
+            //var client = new SmtpClient();
+
+            //switch (_noti.NotificationType)
+            //{
+            //    case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system"; break;
+
+            //    case "PIR": NotiMessage = $"A new PIR was created and related to you, you can check more in the DigitalPIR system"; break;
+
+            //    case "RevisionError": NotiMessage = $"While a revision an error was found in a PIR which is related to you: {_noti.Message}, you can check more in the DigitalPIR system"; break;
+
+            //    case "RejectedPIR": NotiMessage = $"A PIR related to you was rejected: {_noti.Message}, you can check more in the DigitalPIR system"; break;
+
+            //    case "LimitDate": NotiMessage = $"A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system"; break;
+
+            //    case "ForRevision": NotiMessage = $"You were selected to make the revision of a PIR, you can check this in the DigitalPIR system"; break;
+
+            //    case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system"; break;
+
+            //    default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}"; break;
+            //}
+
+            //try
+            //{
+            //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+            //    emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+            //    emailMessage.Subject = _noti.NotificationType;
+            //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = NotiMessage };
+            //    client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
+            //    //client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port);
+            //    //client.Authenticate(_emailConfiguration.UserName, _emailConfiguration.Password);
+            //    client.Send(emailMessage);
+            //    client.Disconnect(true);
+            //    client.Dispose();
+            //}
+            //catch (Exception ex)
+            //{
+            //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+            //}
 
             context.Add(_noti);
             await context.SaveChangesAsync();
