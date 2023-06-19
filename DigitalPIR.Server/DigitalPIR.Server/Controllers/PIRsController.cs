@@ -32,9 +32,8 @@ namespace DigitalPIR.Server.Controllers
 
         // GET: PIRs
         [HttpGet]
-        public async Task<ActionResult<List<PIR>>> Get(string? filter)
+        public async Task<ActionResult<List<PIR>>> Get()
         {
-            if(string.IsNullOrEmpty(filter))
                 return await _context.PIR.Include(e => e.Company)
                                         .Include(e => e.MadeBy)
                                         .Include(e => e.Staff)
@@ -51,22 +50,24 @@ namespace DigitalPIR.Server.Controllers
                                         .ThenInclude(e => e.PartInfo)
                                         .Where(e => e.IsActive == true)
                                         .ToListAsync();
-            else
-                return await _context.PIR.Include(e => e.Company)
-                                        .Include(e => e.MadeBy)
-                                        .Include(e => e.Staff)
-                                        .Include(e => e.CompanyStaff)
-                                        .Include(e => e.Parts)
-                                        .Include(e => e.Model)
-                                        .Include(e => e.Category)
-                                        .Include(e => e.Supplier)
-                                        .Include(e => e.Resources)
-                                        .Include(e => e.Attachments)
-                                        .Include(e => e.HistoryGroup)
-                                        .Include(e => e.Parts)
-                                        .ThenInclude(e => e.PartInfo)
+        }
+
+        [HttpGet("CTRLNMBRs/{cpID}")]
+        public async Task<ActionResult<List<string?>>> Get(int cpID, string? filter)
+        {
+            
+            if (string.IsNullOrEmpty(filter))
+                return await _context.PIR.Include(p=>p.Company)
                                         .Where(e => e.IsActive == true)
-                                        .Where(e => e.ControlNumber == filter)
+                                        .Where(p => p.Company.CompanyID == cpID)
+                                        .Select(p=>p.ControlNumber)
+                                        .ToListAsync();
+            else
+                return await _context.PIR.Include(p=>p.Company)
+                                        .Where(e => e.IsActive == true)
+                                        .Where(p => p.Company.CompanyID == cpID)
+                                        .Where(e => e.ControlNumber.IndexOf(filter) > -1)
+                                        .Select(p=>p.ControlNumber)
                                         .ToListAsync();
         }
 

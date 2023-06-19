@@ -96,7 +96,7 @@ namespace DigitalPIR.Server.Controllers
                 }
 
                 if (part.SupplierInfo != null)
-                    spd.SupplierInfo = new SupplierPartDto { SupplierNumber = part.SupplierInfo.SupplierNumber, CountryCode = part.SupplierInfo.CountryCode, SupplierName = part.SupplierInfo.SupplierName };
+                    spd.SupplierInfo = new SupplierPartDto { SupplierID = part.SupplierInfo.SupplierID, SupplierNumber = part.SupplierInfo.SupplierNumber, CountryCode = part.SupplierInfo.CountryCode, SupplierName = part.SupplierInfo.SupplierName };
 
                 if (part.Plant != null)
                     spd.Plant = new PlantPartDto { Code = part.Plant.Code };

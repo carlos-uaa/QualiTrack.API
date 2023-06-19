@@ -29,7 +29,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("{id}", Name = "GetSupplier")]
         public async Task<ActionResult<Supplier>> Get(int id)
         {
-            return await context.Suppliers.FirstOrDefaultAsync(x => x.SupplierID == id);
+            return await context.Suppliers.Include(e => e.Contacts).ThenInclude(l => l.Contacts).FirstOrDefaultAsync(x => x.SupplierID == id);
         }
 
         [HttpPost]
