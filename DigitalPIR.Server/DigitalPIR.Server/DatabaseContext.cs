@@ -34,6 +34,7 @@ namespace DigitalPIR.Server
         public DbSet<FileUpload> FileUpload { get; set; }
         public DbSet<_8D> _8Ds { get; set; }
         public DbSet<Locations> Locations { get; set; }
+        public DbSet<AlertTimeLimit> AlertTimeLimits { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -42,6 +43,214 @@ namespace DigitalPIR.Server
             /* Modifying Entities Cascade Action So that if one is deleted it does not affect 
              * The rest of the data unless it's wanted as a feature
              */
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit{
+                AlerTimeID = 1,
+                Concept = "PIR Creation/Correction",
+                OnTime = 12,
+                Overdue = 12
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 2,
+                Concept = "PIR Review",
+                OnTime = 24,
+                Overdue = 48
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 3,
+                Concept = "Local Supplier PIR Response",
+                OnTime = 24,
+                Overdue = 24
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 4,
+                Concept = "Overseas Supplier PIR Response",
+                OnTime = 24,
+                Overdue = 48
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 5,
+                Concept = "PIR 1st Reminder Response",
+                OnTime = 24,
+                Overdue = 24
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 6,
+                Concept = "PIR 2nd Reminder Response",
+                OnTime = 24,
+                Overdue = 24
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 7,
+                Concept = "PS Documentation",
+                OnTime = 24,
+                Overdue = 24
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 8,
+                Concept = "CDCP Documentation",
+                OnTime = 24,
+                Overdue = 48
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 9,
+                Concept = "CDCP Documentation",
+                OnTime = 24,
+                Overdue = 48
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 10,
+                Concept = "Prepare Parts For Shipping",
+                OnTime = 12,
+                Overdue = 24
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 11,
+                Concept = "Prepare Shipping Documentation",
+                OnTime = 12,
+                Overdue = 24
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 12,
+                Concept = "Schedule Transport",
+                OnTime = 12,
+                Overdue = 24
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 13,
+                Concept = "PIR Aceptance of rejection from supplier",
+                OnTime = 12,
+                Overdue = 24
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 14,
+                Concept = "PIR Dispute",
+                OnTime = 168,
+                Overdue = 168
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 15,
+                Concept = "8D Complete",
+                OnTime = 960,
+                Overdue = 960
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 16,
+                Concept = "Return By Truck",
+                OnTime = 168,
+                Overdue = 168
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 17,
+                Concept = "Pick Up By Supplier",
+                OnTime = 144,
+                Overdue = 144
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 18,
+                Concept = "Return By Shipping Account",
+                OnTime = 240,
+                Overdue = 240
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 19,
+                Concept = "Return By Container",
+                OnTime = 1440,
+                Overdue = 1440
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 20,
+                Concept = "Scrap At COMPAS",
+                OnTime = 144,
+                Overdue = 144
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 21,
+                Concept = "Return By Dollies",
+                OnTime = 168,
+                Overdue = 168
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 22,
+                Concept = "By Airfreight",
+                OnTime = 504,
+                Overdue = 504
+            });
+
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlerTimeID = 23,
+                Concept = "PIR Acceptance",
+                OnTime = 960,
+                Overdue = 960
+            });
+
+
 
             modelBuilder.Entity<PartMaster>(
                 e =>

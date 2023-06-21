@@ -271,6 +271,192 @@ namespace DigitalPIR.Server.Migrations
                     b.ToTable("Notifications");
                 });
 
+            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.AlertTimeLimit", b =>
+                {
+                    b.Property<int>("AlerTimeID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AlerTimeID"));
+
+                    b.Property<string>("Concept")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("OnTime")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Overdue")
+                        .HasColumnType("int");
+
+                    b.HasKey("AlerTimeID");
+
+                    b.ToTable("AlertTimeLimits");
+
+                    b.HasData(
+                        new
+                        {
+                            AlerTimeID = 1,
+                            Concept = "PIR Creation/Correction",
+                            OnTime = 12,
+                            Overdue = 12
+                        },
+                        new
+                        {
+                            AlerTimeID = 2,
+                            Concept = "PIR Review",
+                            OnTime = 24,
+                            Overdue = 48
+                        },
+                        new
+                        {
+                            AlerTimeID = 3,
+                            Concept = "Local Supplier PIR Response",
+                            OnTime = 24,
+                            Overdue = 24
+                        },
+                        new
+                        {
+                            AlerTimeID = 4,
+                            Concept = "Overseas Supplier PIR Response",
+                            OnTime = 24,
+                            Overdue = 48
+                        },
+                        new
+                        {
+                            AlerTimeID = 5,
+                            Concept = "PIR 1st Reminder Response",
+                            OnTime = 24,
+                            Overdue = 24
+                        },
+                        new
+                        {
+                            AlerTimeID = 6,
+                            Concept = "PIR 2nd Reminder Response",
+                            OnTime = 24,
+                            Overdue = 24
+                        },
+                        new
+                        {
+                            AlerTimeID = 7,
+                            Concept = "PS Documentation",
+                            OnTime = 24,
+                            Overdue = 24
+                        },
+                        new
+                        {
+                            AlerTimeID = 8,
+                            Concept = "CDCP Documentation",
+                            OnTime = 24,
+                            Overdue = 48
+                        },
+                        new
+                        {
+                            AlerTimeID = 9,
+                            Concept = "CDCP Documentation",
+                            OnTime = 24,
+                            Overdue = 48
+                        },
+                        new
+                        {
+                            AlerTimeID = 10,
+                            Concept = "Prepare Parts For Shipping",
+                            OnTime = 12,
+                            Overdue = 24
+                        },
+                        new
+                        {
+                            AlerTimeID = 11,
+                            Concept = "Prepare Shipping Documentation",
+                            OnTime = 12,
+                            Overdue = 24
+                        },
+                        new
+                        {
+                            AlerTimeID = 12,
+                            Concept = "Schedule Transport",
+                            OnTime = 12,
+                            Overdue = 24
+                        },
+                        new
+                        {
+                            AlerTimeID = 13,
+                            Concept = "PIR Aceptance of rejection from supplier",
+                            OnTime = 12,
+                            Overdue = 24
+                        },
+                        new
+                        {
+                            AlerTimeID = 14,
+                            Concept = "PIR Dispute",
+                            OnTime = 168,
+                            Overdue = 168
+                        },
+                        new
+                        {
+                            AlerTimeID = 15,
+                            Concept = "8D Complete",
+                            OnTime = 960,
+                            Overdue = 960
+                        },
+                        new
+                        {
+                            AlerTimeID = 16,
+                            Concept = "Return By Truck",
+                            OnTime = 168,
+                            Overdue = 168
+                        },
+                        new
+                        {
+                            AlerTimeID = 17,
+                            Concept = "Pick Up By Supplier",
+                            OnTime = 144,
+                            Overdue = 144
+                        },
+                        new
+                        {
+                            AlerTimeID = 18,
+                            Concept = "Return By Shipping Account",
+                            OnTime = 240,
+                            Overdue = 240
+                        },
+                        new
+                        {
+                            AlerTimeID = 19,
+                            Concept = "Return By Container",
+                            OnTime = 1440,
+                            Overdue = 1440
+                        },
+                        new
+                        {
+                            AlerTimeID = 20,
+                            Concept = "Scrap At COMPAS",
+                            OnTime = 144,
+                            Overdue = 144
+                        },
+                        new
+                        {
+                            AlerTimeID = 21,
+                            Concept = "Return By Dollies",
+                            OnTime = 168,
+                            Overdue = 168
+                        },
+                        new
+                        {
+                            AlerTimeID = 22,
+                            Concept = "By Airfreight",
+                            OnTime = 504,
+                            Overdue = 504
+                        },
+                        new
+                        {
+                            AlerTimeID = 23,
+                            Concept = "PIR Acceptance",
+                            OnTime = 960,
+                            Overdue = 960
+                        });
+                });
+
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.FileUpload", b =>
                 {
                     b.Property<int>("FileUploadId")
