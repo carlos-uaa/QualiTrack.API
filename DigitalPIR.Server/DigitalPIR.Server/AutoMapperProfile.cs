@@ -12,6 +12,9 @@ namespace DigitalPIR.Server
             CreateMap<Users, UserDto>();
             CreateMap<UserDto, Users>();
 
+            CreateMap<AlertTimeLimit, AlertTimeLimitDto>();
+            CreateMap<AlertTimeLimitDto, AlertTimeLimit>();
+
             CreateMap<Areas, AreasDto>();
             CreateMap<AreasDto, Areas>();
 

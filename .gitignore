@@ -396,9 +396,5 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
-/DigitalPIR.Server/DigitalPIR.Server/wwwroot/Resources
-/DigitalPIR.Server/DigitalPIR.Server/uploads/attachents
-/DigitalPIR.Server/DigitalPIR.Server/uploads/8Dattachments/1
-/DigitalPIR.Server/DigitalPIR.Server/uploads/documentation
+/DigitalPIR.Server/DigitalPIR.Server/wwwroot
 /DigitalPIR.Server/DigitalPIR.Server/uploads
-/DigitalPIR.Server/DigitalPIR.Server/wwwroot/NgTicketsMedia

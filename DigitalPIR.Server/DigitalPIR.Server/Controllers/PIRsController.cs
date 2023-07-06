@@ -13,6 +13,8 @@ using System.Drawing;
 using Azure.Core;
 using DocumentFormat.OpenXml.Wordprocessing;
 using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Spreadsheet;
+using Users = DigitalPIR.Server.Models.Users;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -44,7 +46,8 @@ namespace DigitalPIR.Server.Controllers
                                         .Include(e => e.Supplier)
                                         .Include(e => e.Resources)
                                         .Include(e => e.Attachments)
-                                        .Include(e => e.Documentation)
+                                        .Include(e => e.PS)
+                                        .Include(e => e.CDCP)
                                         .Include(e => e.HistoryGroup)
                                         .Include(e => e.Parts)
                                         .ThenInclude(e => e.PartInfo)
@@ -90,7 +93,8 @@ namespace DigitalPIR.Server.Controllers
                                         .Include(e => e.Resources)
                                         .Include(e => e.Attachments)
                                         .Include(e => e.HistoryGroup)
-                                        .Include(e => e.Documentation)
+                                        .Include(e => e.PS)
+                                        .Include(e => e.CDCP)
                                         .Include(e => e.Parts)
                                         .ThenInclude(e => e.PartInfo)
                                         .Where(e => e.IsActive == true)
@@ -112,7 +116,8 @@ namespace DigitalPIR.Server.Controllers
                                         .Include(e => e.Supplier)
                                         .Include(e => e.Resources)
                                         .Include(e => e.Attachments)
-                                        .Include(e => e.Documentation)
+                                        .Include(e => e.PS)
+                                        .Include(e => e.CDCP)
                                         .Include(e => e.HistoryGroup)
                                         .Include(e => e.Parts)
                                         .ThenInclude(e => e.PartInfo)
@@ -131,7 +136,8 @@ namespace DigitalPIR.Server.Controllers
                                         .Include(e => e.Supplier)
                                         .Include(e => e.Resources)
                                         .Include(e => e.Attachments)
-                                        .Include(e => e.Documentation)
+                                        .Include(e => e.PS)
+                                        .Include(e => e.CDCP)
                                         .Include(e => e.HistoryGroup)
                                         .Include(e => e.Parts)
                                         .ThenInclude(e => e.PartInfo)
@@ -211,7 +217,8 @@ namespace DigitalPIR.Server.Controllers
                 .Include(e => e.Supplier)
                 .Include(e => e.Resources)
                 .Include(e => e.Attachments)
-                .Include(e => e.Documentation)
+                .Include(e => e.PS)
+                .Include(e => e.CDCP)
                 .Include(e => e.HistoryGroup)
                 .Include(e => e.Supplier.Contacts)
                 .Include(e => e.Parts)
@@ -247,6 +254,59 @@ namespace DigitalPIR.Server.Controllers
                 string  result = $"data:image/png;base64,{Convert.ToBase64String(stream.ToArray())}";
                 return result;
             }
+        }
+
+        [HttpGet("TimingStatus")]
+        public async Task<ActionResult<int>> GetTimingStatus(int pirId)
+        {
+            PIR pir = await _context.PIR.Include(e => e.FollowUpStatus).FirstOrDefaultAsync(p => p.PIRID ==  pirId);
+            AlertTimeLimit times = new AlertTimeLimit();
+            int timingStatus = 0;
+
+            switch (pir.FollowUpStatus)
+            {
+                case 0: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1); break;
+                case 1: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 2); break;
+                case 2: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 7); break;
+                case 3: 
+                    if (pir.Supplier.CountryCode.IndexOf("Mex") > -1)
+                        times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 3);
+                    else
+                        times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 4); 
+                    break;
+                case 4:
+                    switch (pir.ScrapAt)
+                    {
+                        case 3: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 16); break;
+                        case 4: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 17); break;
+                        case 5: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 18); break;
+                        case 6: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 19); break;
+                        case 7: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 20); break;
+                        case 8: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 21); break;
+                        case 9: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 22); break;
+                    }
+                    break;
+                case 5:
+                    times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 23); break;
+                case 7: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 2); break;
+                case 8: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1); break;
+                case 10: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 8); break;
+            }
+
+            if ((DateTime.Now - pir.LastMoveDate).TotalHours <= times.OnTime) 
+            {
+                timingStatus = 1;
+            }
+            else if((DateTime.Now - pir.LastMoveDate).TotalHours > times.OnTime && (DateTime.Now - pir.LastMoveDate).TotalHours <= times.Overdue)
+            {
+                timingStatus = 2;
+            }
+            else
+            {
+                timingStatus = 3;
+            }
+
+            return timingStatus;
         }
 
         [HttpGet("ActionHistory")]
@@ -309,6 +369,8 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult<int>> Create([FromForm] PostPirDataDto request)
         {
             List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.PartsString);
+            AlertTimeLimit times = new AlertTimeLimit();
+            times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1);
 
             PIR _pir = mapper.Map<PIR>(request.pir);
             string host = Request.Host.ToString();
@@ -324,7 +386,7 @@ namespace DigitalPIR.Server.Controllers
             _pir.Category = await _context.DefectsCategories.FirstOrDefaultAsync(d => d.DefectID == request.pir.CategoryID);
             _pir.Supplier = await _context.Suppliers.FirstOrDefaultAsync(d => d.SupplierID == request.pir.SupplierID);
             _pir.LastMoveDate = _pir.Date;
-            _pir.LimitDate = _pir.LastMoveDate.AddDays(3);
+            _pir.LimitDate = _pir.LastMoveDate.AddHours(3);
             _pir.OutOfLimitNotified = false;
             _pir.FollowUpStatus = 0;
 
@@ -598,7 +660,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpPatch("FollowUpStatus")]
         public async Task<ActionResult> ChangeFollowUpStatus(PatchPirState request)
         {
-            var pir = await _context.PIR.Include(p => p.HistoryGroup).FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+            var pir = await _context.PIR.Include(p => p.HistoryGroup).Include(p => p.Supplier).FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
             pir.FollowUpStatus = request.state;
             if (pir.HistoryGroup == null)
             {
@@ -606,7 +668,46 @@ namespace DigitalPIR.Server.Controllers
             }
             pir.HistoryGroup.Add(await _context.Users.Where(u => u.UserID == request.UserID).FirstOrDefaultAsync());
             pir.LastMoveDate = DateTime.Now;
-            pir.LimitDate = pir.LastMoveDate.AddDays(3);
+
+            AlertTimeLimit times = new AlertTimeLimit();
+
+            switch (pir.FollowUpStatus)
+            {
+                case 0: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1); break;
+                case 1: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 2); break;
+                case 2: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 7); break;
+                case 3:
+                    if (pir.Supplier.CountryCode.IndexOf("Mex") > -1)
+                        times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 3);
+                    else
+                        times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 4);
+                    break;
+                case 4:
+                    switch (pir.ScrapAt)
+                    {
+                        case 3: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 16); break;
+                        case 4: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 17); break;
+                        case 5: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 18); break;
+                        case 6: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 19); break;
+                        case 7: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 20); break;
+                        case 8: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 21); break;
+                        case 9: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 22); break;
+                    }
+                    break;
+                case 5: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 23); break;
+                case 7: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 2); break;
+                case 8: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1); break;
+                case 10: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 8); break;
+            }
+            if(times != null)
+            {
+                pir.LimitDate = pir.LastMoveDate.AddHours((double)times.OnTime);
+                pir.OutOfLimitNotified = false;
+            }
+            else
+            {
+                pir.OutOfLimitNotified = true;
+            }
             pir.OutOfLimitNotified = false;
 
             _context.Entry(pir).State = EntityState.Modified;
@@ -639,6 +740,31 @@ namespace DigitalPIR.Server.Controllers
             pir.OutOfLimitNotified = request.state;
 
             _context.Entry(pir).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+
+            return Ok();
+        }
+
+        [HttpPatch("3rdLevelEscalation")]
+        [EnableCors]
+        public async Task<ActionResult> Set3rdLevelEscalation(PatchIfNotified request)
+        {
+            var _pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+
+            _pir._3rdLevelEscalation = request.state;
+
+            _context.Entry(_pir).State = EntityState.Modified;
+
+            _context.Add(new PIR_ActionHistory
+            {
+                Pir = _pir,
+                EditedBy = _pir.MadeBy,
+                Type = 12,
+                ActionType = 0,
+                Message = "The PIR was set in 3rd Level Escalation",
+                Date = _pir.Date
+            });
+
             await _context.SaveChangesAsync();
 
             return Ok();
@@ -691,8 +817,8 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
-        [HttpPost("{pirId}/documentation/remove")]
-        public async Task<ActionResult<int>> RemoveDocumentation(int pirId, [FromBody] int fileUploadId)
+        [HttpPost("{pirId}/documentation/ps/remove")]
+        public async Task<ActionResult<int>> RemovePSDocumentation(int pirId, [FromBody] int fileUploadId)
         {
 
             PIR pir = await _context.PIR.Where(p => p.PIRID == pirId).FirstOrDefaultAsync();
@@ -703,7 +829,25 @@ namespace DigitalPIR.Server.Controllers
                 return NotFound("No PIR Exists");
             }
 
-            pir.Documentation.Remove(file);
+            pir.PS.Remove(file);
+            await _context.SaveChangesAsync();
+
+            return Ok();
+        }
+
+        [HttpPost("{pirId}/documentation/cdcp/remove")]
+        public async Task<ActionResult<int>> RemoveCDCPDocumentation(int pirId, [FromBody] int fileUploadId)
+        {
+
+            PIR pir = await _context.PIR.Where(p => p.PIRID == pirId).FirstOrDefaultAsync();
+            FileUpload file = await _context.FileUpload.Where(f => f.FileUploadId == fileUploadId).FirstOrDefaultAsync();
+
+            if (pir == null)
+            {
+                return NotFound("No PIR Exists");
+            }
+
+            pir.CDCP.Remove(file);
             await _context.SaveChangesAsync();
 
             return Ok();
@@ -858,6 +1002,12 @@ namespace DigitalPIR.Server.Controllers
         public int addDays { get; set; }
     }
     public class PatchIfNotified
+    {
+        public int PIRID { get; set; }
+        public bool state { get; set; }
+    }
+
+    public class Patch3rdLevelEscalation
     {
         public int PIRID { get; set; }
         public bool state { get; set; }
