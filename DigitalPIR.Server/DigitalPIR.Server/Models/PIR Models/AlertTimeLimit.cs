@@ -7,7 +7,7 @@ namespace DigitalPIR.Server.Models.PIR_Models
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int AlerTimeID { get; set; }
+        public int AlertTimeID { get; set; }
         public string Concept { get; set; }
 
         public int? OnTime { get; set; }
@@ -15,5 +15,6 @@ namespace DigitalPIR.Server.Models.PIR_Models
         //public int? Delay { get; set; }
 
         public int? Overdue { get; set; }
+        public bool IsActive { get; set; } = true;
     }
 }

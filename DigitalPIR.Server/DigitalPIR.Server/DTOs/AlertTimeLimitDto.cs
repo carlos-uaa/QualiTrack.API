@@ -2,12 +2,12 @@
 {
     public class AlertTimeLimitDto
     {
-        public int AlertTimeID;
+        public int AlertTimeID { get; set; }
 
-        public int OnTime;
+        public int OnTime { get; set; }
 
         //public int Delay;
 
-        public int Overdue;
+        public int Overdue { get; set; }
     }
 }

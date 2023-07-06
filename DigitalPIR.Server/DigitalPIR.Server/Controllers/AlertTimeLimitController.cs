@@ -21,13 +21,19 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<AlertTimeLimit>>> Get()
         {
-            return await context.AlertTimeLimits.ToListAsync();
+            return await context.AlertTimeLimits.Where(a => a.IsActive == true).ToListAsync();
+        }
+
+        [HttpGet("bin")]
+        public async Task<ActionResult<List<AlertTimeLimit>>> GetDeleted()
+        {
+            return await context.AlertTimeLimits.Where(p => p.IsActive == false).ToListAsync();
         }
 
         [HttpGet("{id}", Name = "getAlert")]
         public async Task<ActionResult<AlertTimeLimit>> Get(int id)
         {
-            return await context.AlertTimeLimits.FirstOrDefaultAsync(x => x.AlerTimeID == id);
+            return await context.AlertTimeLimits.FirstOrDefaultAsync(x => x.AlertTimeID == id);
         }
 
         //[HttpPost]
@@ -41,7 +47,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpPut]
         public async Task<ActionResult> Put(AlertTimeLimitDto oldAlert)
         {
-            AlertTimeLimit? alert = await context.AlertTimeLimits.FirstOrDefaultAsync(x => x.AlerTimeID == oldAlert.AlertTimeID);
+            AlertTimeLimit? alert = await context.AlertTimeLimits.FirstOrDefaultAsync(x => x.AlertTimeID == oldAlert.AlertTimeID);
 
             if(alert != null) 
             { 
@@ -55,15 +61,25 @@ namespace DigitalPIR.Server.Controllers
 
             context.Entry(alert).State = EntityState.Modified;
             await context.SaveChangesAsync();
-            return new CreatedAtRouteResult("getAlert", new { id = alert.AlerTimeID }, alert); ;
+            return new CreatedAtRouteResult("getAlert", new { id = alert.AlertTimeID }, alert); 
         }
 
         [HttpDelete("Remove/{id}")]
         [EnableCors]
         public async Task<ActionResult> Delete(int id)
         {
-            var alert = new AlertTimeLimit { AlerTimeID = id };
+            var alert = new AlertTimeLimit { AlertTimeID = id };
             context.Remove(alert);
+            await context.SaveChangesAsync();
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> LogicDelete(int id)
+        {
+            var item = await context.AlertTimeLimits.FirstOrDefaultAsync(p => p.AlertTimeID == id);
+
+            item.IsActive = false;
             await context.SaveChangesAsync();
             return Ok();
         }
