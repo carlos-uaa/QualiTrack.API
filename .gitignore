@@ -398,3 +398,4 @@ FodyWeavers.xsd
 *.sln.iml
 /DigitalPIR.Server/DigitalPIR.Server/wwwroot
 /DigitalPIR.Server/DigitalPIR.Server/uploads
+/DigitalPIR.Server/DigitalPIR.Server/Migrations
