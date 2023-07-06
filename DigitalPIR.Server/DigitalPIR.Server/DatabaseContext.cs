@@ -34,6 +34,8 @@ namespace DigitalPIR.Server
         public DbSet<FileUpload> FileUpload { get; set; }
         public DbSet<_8D> _8Ds { get; set; }
         public DbSet<Locations> Locations { get; set; }
+        public DbSet<PartStatus> PartStatuses { get; set; }
+        public DbSet<NGTicket> NGTickets { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -89,6 +91,17 @@ namespace DigitalPIR.Server
                 e.HasOne(p => p.Company)
                 .WithMany()
                 .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<PartStatus>(e =>
+            {
+                e.HasOne(p => p.Pir)
+                .WithMany()
+                .OnDelete(DeleteBehavior.Cascade);
+
+                e.HasOne(p => p.Responsible)
+                .WithMany()
+                .OnDelete(DeleteBehavior.SetNull);
             });
         }
 

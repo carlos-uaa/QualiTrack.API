@@ -29,6 +29,26 @@ namespace DigitalPIR.Server.Controllers
             //return await context.Users.ToListAsync();
         }
 
+        [HttpGet("GetTandE")] //Gets the engineers or the technitians
+        public async Task<ActionResult<List<Users>>> GetSpecifics(string? search)
+        {
+            if (search == null)
+                return NotFound();
+
+            return await context.Users.Include(c => c.UserType)
+                .Where(p=>p.DisplayName.IndexOf(search) > -1)
+                .Where(p=>p.UserType.Position == 1 || p.UserType.Position == 2).Where(p => p.IsActive == true)
+                .Select(s=>new Users
+                {
+                    UserID = s.UserID,
+                    DisplayName = s.DisplayName,
+                    Email = s.Email
+                })
+                .ToListAsync();
+
+            //return await context.Users.ToListAsync();
+        }
+
         [HttpGet("{id}", Name = "GetUser")]
         public async Task<ActionResult<Users>> GetUser(Guid id)
         {
@@ -38,7 +58,7 @@ namespace DigitalPIR.Server.Controllers
                 .Include(p=>p.UserType).ThenInclude(p => p.ContactsPermits)
                 .Include(p=>p.UserType).ThenInclude(p => p.DefectsPermits)
                 .Include(p=>p.UserType).ThenInclude(p => p.ModelsPermits)
-                .Include(p=>p.UserType).ThenInclude(p => p.NGMatPermits)
+                .Include(p=>p.UserType).ThenInclude(p => p.NgTicketsPermits)
                 .Include(p=>p.UserType).ThenInclude(p => p.PartPermits)
                 .Include(p=>p.UserType).ThenInclude(p => p.PirPermits)
                 .Include(p=>p.UserType).ThenInclude(p => p.PlantsPermits)

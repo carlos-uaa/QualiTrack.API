@@ -1,0 +1,722 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using DigitalPIR.Server;
+using DigitalPIR.Server.Models;
+using DigitalPIR.Server.DTOs;
+using DocumentFormat.OpenXml.InkML;
+using DigitalPIR.Server.Models.PIR_Models;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Cors;
+using DocumentFormat.OpenXml.Vml.Office;
+
+namespace DigitalPIR.Server.Controllers
+{
+    [ApiController]
+    [Route("[controller]")]
+    public class NGTicketsController : Controller
+    {
+        private readonly DatabaseContext _context;
+        private readonly IWebHostEnvironment _env;
+
+        public NGTicketsController(DatabaseContext context, IWebHostEnvironment env)
+        {
+            _context = context;
+            _env = env;
+        }
+
+        // GET: NGTickets
+        [HttpGet]
+        public async Task<ActionResult<NGtktPaginationDto>> Index(int position, int uid, int page, double entries, string? filter, DateTime? start, DateTime? end)
+        {
+            List<NgTktDto> tickets;
+            int Total;
+
+            switch (position)
+            {
+                case 1:
+                case 2:
+                    Total = _context.NGTickets.Count(p => p.IsActive == true && p.To.UserID == uid);
+                    tickets = await _context.NGTickets
+                        .Where(p => p.IsActive == true)
+                        .Where(p => p.To.UserID == uid)
+                        .Where(p => p.Status != 0 && p.Status != 2)
+                        .Where(p => start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
+                        .Where(p => end == null || (p.JudgeDate <= end || p.MovePartsDate <= end))
+                        .Where(p => filter == null
+                        || p.Part.IndexOf(filter) > -1
+                        || p.Model.IndexOf(filter) > -1
+                        || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
+                        || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1))
+                        .Skip((page - 1) * (int)entries)
+                        .Take((int)entries)
+                        .Select(s => new NgTktDto
+                        {
+                            TicketID = s.TicketID,
+                            To = s.To != null ? new UsrPrtStsResp { UserID = s.To.UserID, DisplayName = s.To.DisplayName } : null,
+                            Status = s.Status,
+                            Part = s.Part,
+                            Judgement = s.Judgement,
+                            MadeBy = s.MadeBy != null ? new UsrPrtStsResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName } : null,
+                            Model = s.Model,
+                            JudgeDate = s.JudgeDate,
+                            MovePartsDate = s.MovePartsDate
+                        }).ToListAsync();
+
+                    break;
+                default:
+                    Total = _context.NGTickets.Count(p => p.IsActive == true && p.To.UserID == uid);
+                    tickets = await _context.NGTickets.Where(p => p.IsActive == true).Where(p => p.MadeBy.UserID == uid)
+                        .Where(p => start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
+                        .Where(p => end == null || (p.JudgeDate <= end || p.MovePartsDate <= end))
+                        .Where(p => filter == null
+                        || p.Part.IndexOf(filter) > -1
+                        || p.Model.IndexOf(filter) > -1
+                        || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
+                        || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1))
+                        .Skip((page - 1) * (int)entries)
+                        .Take((int)entries)
+                        .Select(s => new NgTktDto
+                        {
+                            TicketID = s.TicketID,
+                            To = s.To != null ? new UsrPrtStsResp { UserID = s.To.UserID, DisplayName = s.To.DisplayName } : null,
+                            Status = s.Status,
+                            Part = s.Part,
+                            Judgement = s.Judgement,
+                            MadeBy = s.MadeBy != null ? new UsrPrtStsResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName } : null,
+                            Model = s.Model,
+                            JudgeDate = s.JudgeDate,
+                            MovePartsDate = s.MovePartsDate
+                        }).ToListAsync();
+                    break;
+            }
+
+            return Ok(new NGtktPaginationDto
+            {
+                Tickets = tickets,
+                TotalCount = Total
+            });
+        }
+
+        // GET: NGTickets/Details/5
+        [HttpGet("All")]
+        public async Task<ActionResult<NGtktPaginationDto>> GetAll(int page, double entries, string? filter, DateTime? start, DateTime? end)
+        {
+            var Total = _context.NGTickets.Count(p => p.IsActive == true);
+
+            List<NgTktDto> tickets;
+
+            if (filter != null)
+            {
+                tickets = await _context.NGTickets.
+                    Where(p => p.IsActive == true)
+                    .Where(p=> start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
+                    .Where(p=> end == null || (p.JudgeDate <= end || p.MovePartsDate <= end))
+                    .Where(p => p.Part.IndexOf(filter) > -1
+                    || p.Model.IndexOf(filter) > -1
+                    || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
+                    || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1))
+                    .Skip((page - 1) * (int)entries)
+                    .Take((int)entries)
+                    .Select(s => new NgTktDto {
+                        TicketID = s.TicketID,
+                        To = s.To != null ? new UsrPrtStsResp { UserID = s.To.UserID, DisplayName = s.To.DisplayName } : null,
+                        Status = s.Status,
+                        Part = s.Part,
+                        Judgement = s.Judgement,
+                        MadeBy = s.MadeBy != null ? new UsrPrtStsResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName } : null,
+                        Model = s.Model,
+                        JudgeDate = s.JudgeDate,
+                        MovePartsDate = s.MovePartsDate
+                    })
+                    .AsNoTracking()
+                    .ToListAsync();
+            }
+            else
+            {
+                tickets = await _context.NGTickets
+                    .Where(p => p.IsActive == true)
+                    .Where(p => start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
+                    .Where(p => end == null || (p.JudgeDate <= end || p.MovePartsDate <= end))
+                    .Skip((page - 1) * (int)entries)
+                    .Take((int)entries)
+                    .Select(s => new NgTktDto
+                    {
+                        TicketID = s.TicketID,
+                        To = s.To != null ? new UsrPrtStsResp { UserID = s.To.UserID, DisplayName = s.To.DisplayName } : null,
+                        Status = s.Status,
+                        Part = s.Part,
+                        Judgement = s.Judgement,
+                        MadeBy = s.MadeBy != null ? new UsrPrtStsResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName } : null,
+                        Model = s.Model,
+                        JudgeDate = s.JudgeDate,
+                        MovePartsDate = s.MovePartsDate
+                    })
+                    .AsNoTracking()
+                    .ToListAsync();
+            }
+
+            return Ok(new NGtktPaginationDto
+            {
+                Tickets = tickets,
+                TotalCount = Total
+            });
+        }
+
+        [HttpGet("AllReady")]
+        public async Task<ActionResult<NGtktPaginationDto>> GetAllReady(int page, double entries, string? filter, DateTime? start, DateTime? end)
+        {
+            var Total = _context.NGTickets.Count(p => p.IsActive == true && p.Status == 2); //0 draft - 1 sent - 2 move
+
+            List<NgTktDto> tickets;
+
+            if (filter != null)
+            {
+                tickets = await _context.NGTickets.
+                    Where(p => p.IsActive == true)
+                    .Where(p=>p.Status == 2)
+                    .Where(p => start == null || p.MovePartsDate >= start)
+                    .Where(p => end == null || p.MovePartsDate <= end)
+                    .Where(p => p.Part.IndexOf(filter) > -1
+                    || p.Model.IndexOf(filter) > -1
+                    || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
+                    || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1))
+                    .Skip((page - 1) * (int)entries)
+                    .Take((int)entries)
+                    .Select(s => new NgTktDto
+                    {
+                        TicketID = s.TicketID,
+                        To = s.To != null ? new UsrPrtStsResp { UserID = s.To.UserID, DisplayName = s.To.DisplayName } : null,
+                        Status = s.Status,
+                        Part = s.Part,
+                        Judgement = s.Judgement,
+                        MadeBy = s.MadeBy != null ? new UsrPrtStsResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName } : null,
+                        Model = s.Model,
+                        JudgeDate = s.JudgeDate,
+                        MovePartsDate = s.MovePartsDate
+                    })
+                    .AsNoTracking()
+                    .ToListAsync();
+            }
+            else
+            {
+                tickets = await _context.NGTickets
+                    .Where(p => p.IsActive == true)
+                    .Where(p=>p.Status == 2)
+                    .Where(p => start == null || p.MovePartsDate >= start)
+                    .Where(p => end == null || p.MovePartsDate <= end)
+                    .Skip((page - 1) * (int)entries)
+                    .Take((int)entries)
+                    .Select(s => new NgTktDto
+                    {
+                        TicketID = s.TicketID,
+                        To = s.To != null ? new UsrPrtStsResp { UserID = s.To.UserID, DisplayName = s.To.DisplayName } : null,
+                        Status = s.Status,
+                        Part = s.Part,
+                        Judgement = s.Judgement,
+                        MadeBy = s.MadeBy != null ? new UsrPrtStsResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName } : null,
+                        Model = s.Model,
+                        JudgeDate = s.JudgeDate,
+                        MovePartsDate = s.MovePartsDate
+                    })
+                    .AsNoTracking()
+                    .ToListAsync();
+            }
+
+            return Ok(new NGtktPaginationDto
+            {
+                Tickets = tickets,
+                TotalCount = Total
+            });
+        }
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<NGTicket>> Details(int? id)
+        {
+            if (id == null || _context.NGTickets == null)
+            {
+                return NotFound();
+            }
+
+            var nGTicket = await _context.NGTickets.Include(p=>p.Evidence).Include(p=>p.File4M).Include(p=>p.Attachments)
+                .Include(p=>p.To).Include(p => p.MadeBy)
+                .FirstOrDefaultAsync(m => m.TicketID == id);
+
+            if (nGTicket == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(nGTicket);
+        }
+
+
+        // GET: NGTickets/Create
+        [HttpPost]
+        public async Task<ActionResult> Create([FromForm]NgTktPostDto tkt)
+        {
+            var entry = new NGTicket
+            {
+                Part = tkt.Part,
+                Status = tkt.Status,
+                Model = tkt.Model,
+                JudgeDate = tkt.JudgeDate,
+                MadeBy = tkt.MadeBy != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.MadeBy) : null,
+                To = tkt.To != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.To) : null,
+            };
+
+            if (tkt.Evidence != null)
+            {
+                string host = Request.Host.ToString();
+                string directory = System.IO.Path.Combine("NgTicketsMedia", tkt.Part + tkt.JudgeDate.Value.ToString("'_'yyyyMMdd'_'HHmm"));
+                string dbPath = System.IO.Path.Combine(host, directory);
+                string basePath = System.IO.Path.Combine(_env.ContentRootPath, "wwwroot", directory);
+
+                try
+                {
+                    if (!Directory.Exists(basePath))
+                        Directory.CreateDirectory(basePath);
+                }
+                catch (Exception ex)
+                {
+                    return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                    // handle them here
+                }
+
+                string dbFilePath = System.IO.Path.Combine(dbPath, tkt.Evidence.FileName);
+                string filePath = System.IO.Path.Combine(basePath, tkt.Evidence.FileName);
+
+                using (var fileStream = new FileStream(filePath, FileMode.Create))
+                {
+                    tkt.Evidence.CopyTo(fileStream);
+                }
+                string contentType = "";
+                if (tkt.Evidence.ContentType.StartsWith("image/"))
+                {
+                    contentType = "img";
+                }
+                else if (tkt.Evidence.ContentType.StartsWith("video/"))
+                {
+                    contentType = "vdo";
+                }
+                entry.Evidence = new ResourceUri { Uri = dbFilePath, type = contentType, Name = tkt.Evidence.FileName };
+            }
+
+            var path = Path.Combine(_env.ContentRootPath, "uploads", "NgTickets", tkt.Part + tkt.JudgeDate.Value.ToString("'_'yyyyMMdd'_'HHmm"));
+
+            if (tkt.File4M != null)
+            {
+                var uploadResult = new FileUpload();
+                string trustedFileNameForStorage = string.Empty;
+                var unstrustedFileName = tkt.File4M.FileName;
+
+                trustedFileNameForStorage = Path.GetRandomFileName();
+
+                if (!Directory.Exists(path))
+                {
+                    Directory.CreateDirectory(path);
+                }
+                var finalpath = Path.Combine(path, trustedFileNameForStorage);
+
+                await using FileStream fs = new(finalpath, FileMode.Create);
+                await tkt.File4M.CopyToAsync(fs);
+
+                uploadResult.FileName = unstrustedFileName;
+                uploadResult.StorageFileName = trustedFileNameForStorage;
+                uploadResult.ContentType = tkt.File4M.ContentType;
+                uploadResult.UploadDate = DateTime.Now;
+
+                entry.File4M = uploadResult;
+            }
+
+
+            entry.Attachments = new List<FileUpload>();
+
+            if (tkt.Attachments != null)
+            {
+                foreach (var file in tkt.Attachments)
+                {
+                    var attachResult = new FileUpload();
+                    var trusted = Path.GetRandomFileName();
+                    var untrust = file.FileName;
+
+                    var target = Path.Combine(path, trusted);
+
+                    await using FileStream stream = new(target, FileMode.Create);
+                    await file.CopyToAsync(stream);
+
+                    attachResult.FileName = untrust;
+                    attachResult.StorageFileName = trusted;
+                    attachResult.ContentType = file.ContentType;
+                    attachResult.UploadDate = DateTime.Now;
+
+                    entry.Attachments.Add(attachResult);
+                }
+            }
+
+            _context.NGTickets.Add(entry);
+
+            await _context.SaveChangesAsync();
+
+            return Ok();
+        }
+
+
+
+        [HttpPut]
+        public async Task<IActionResult> Edit([FromForm]NgTktPostDto tkt)
+        {
+            var entry = await _context.NGTickets.Include(p=>p.To).Include(p=>p.File4M).Include(p=>p.Evidence).Include(p=>p.Attachments)
+                .FirstOrDefaultAsync(p => p.TicketID == tkt.TicketID);
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    var oldPath = string.Empty;
+                    if (entry.Part != tkt.Part || tkt.Status == 0)//parts are different or is a draft
+                        oldPath = entry.Part + entry.JudgeDate.Value.ToString("'_'yyyyMMdd'_'HHmm");
+
+                    string newPath = entry.Part + entry.JudgeDate.Value.ToString("'_'yyyyMMdd'_'HHmm");
+                    if ((entry.Status == 0 && tkt.Status == 1) || entry.Part != tkt.Part)
+                        newPath = tkt.Part + tkt.JudgeDate.Value.ToString("'_'yyyyMMdd'_'HHmm");
+
+                    entry.Part = tkt.Part;
+                    entry.Status = tkt.Status;
+                    entry.Model = tkt.Model;
+                    entry.JudgeDate = tkt.JudgeDate;
+                    entry.MadeBy = tkt.MadeBy != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.MadeBy) : null;
+                    entry.To = tkt.To != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.To) : null;
+
+
+                    if (tkt.Evidence != null)
+                    {
+                        string oldDir = Path.Combine(_env.ContentRootPath, "wwwroot", "NgTicketsMedia", oldPath);
+                        string host = Request.Host.ToString();
+                        string directory = System.IO.Path.Combine("NgTicketsMedia", newPath);
+                        string dbPath = System.IO.Path.Combine(host, directory);
+                        string basePath = System.IO.Path.Combine(_env.ContentRootPath, "wwwroot", directory);
+
+                        try
+                        {
+                            if (string.IsNullOrEmpty(oldPath) || !Directory.Exists(oldDir)) 
+                            {
+                                if(!Directory.Exists(basePath))
+                                    Directory.CreateDirectory(basePath);
+                            }
+                            else
+                            {
+                                if(!(newPath.IndexOf(oldPath) > -1))
+                                    Directory.Move(oldDir, basePath);
+                            }
+                                
+                        }
+                        catch (Exception ex)
+                        {
+                            return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                            // handle them here
+                        }
+
+                        string dbFilePath = System.IO.Path.Combine(dbPath, tkt.Evidence.FileName);
+                        string filePath = System.IO.Path.Combine(basePath, tkt.Evidence.FileName);
+
+                        using (var fileStream = new FileStream(filePath, FileMode.Create))
+                        {
+                            tkt.Evidence.CopyTo(fileStream);
+                        }
+                        string contentType = "";
+                        if (tkt.Evidence.ContentType.StartsWith("image/"))
+                        {
+                            contentType = "img";
+                        }
+                        else if (tkt.Evidence.ContentType.StartsWith("video/"))
+                        {
+                            contentType = "vdo";
+                        }
+                        if (entry.Evidence != null || tkt.RemEvid)
+                        {
+                            _context.Remove(entry.Evidence);
+                            string FFpath = Path.Combine(basePath, entry.Evidence.Name);
+                            if (System.IO.File.Exists(FFpath))
+                            {
+                                System.IO.File.Delete(FFpath);
+                            }
+                        }
+                        entry.Evidence = new ResourceUri { Uri = dbFilePath, type = contentType, Name = tkt.Evidence.FileName };
+                    }
+
+                    var prevPath = Path.Combine(_env.ContentRootPath, "uploads", "NgTickets", oldPath);
+                    var path = Path.Combine(_env.ContentRootPath, "uploads", "NgTickets", newPath);
+
+                    if (tkt.File4M != null)
+                    {
+                        var uploadResult = new FileUpload();
+                        string trustedFileNameForStorage = string.Empty;
+                        var unstrustedFileName = tkt.File4M.FileName;
+
+                        trustedFileNameForStorage = Path.GetRandomFileName();
+
+                        try
+                        {
+                            if (!Directory.Exists(prevPath))
+                            {
+                                if (!Directory.Exists(path))
+                                    Directory.CreateDirectory(path);
+                            }
+                            else
+                            {
+                                if (!(newPath.IndexOf(oldPath) > -1))
+                                    Directory.Move(prevPath, path);
+                            }
+
+                        }
+                        catch (Exception ex)
+                        {
+                            return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                            // handle them here
+                        }
+
+                        if (entry.File4M != null || tkt.RemF4M)
+                        {
+                            string FFpath = Path.Combine(path, entry.File4M.StorageFileName);
+                            if (System.IO.File.Exists(FFpath))
+                            {
+                                System.IO.File.Delete(FFpath);
+                            }
+                            _context.Remove(entry.File4M);
+                        }
+
+                        var finalpath = Path.Combine(path, trustedFileNameForStorage);
+
+                        await using FileStream fs = new(finalpath, FileMode.Create);
+                        await tkt.File4M.CopyToAsync(fs);
+
+                        uploadResult.FileName = unstrustedFileName;
+                        uploadResult.StorageFileName = trustedFileNameForStorage;
+                        uploadResult.ContentType = tkt.File4M.ContentType;
+                        uploadResult.UploadDate = DateTime.Now;
+
+                        entry.File4M = uploadResult;
+                    }
+
+
+                    entry.Attachments ??= new List<FileUpload>();
+
+                    //if(tkt.RemAttch != null)
+                    //{
+                    //    foreach (var olds in tkt.RemAttch)
+                    //    {
+                    //        var toremove = entry.Attachments.FirstOrDefault(p => p.FileUploadId == olds);
+
+                    //        string FFpath = Path.Combine(path, entry.File4M.StorageFileName);
+                    //        if (System.IO.File.Exists(FFpath))
+                    //        {
+                    //            System.IO.File.Delete(FFpath);
+                    //        }
+
+                    //        entry.Attachments.Remove(toremove);
+                    //        _context.Remove(toremove);
+                    //    }
+                    //}
+
+                    if (tkt.Attachments != null)
+                    {
+                        foreach (var file in tkt.Attachments)
+                        {
+                            var attachResult = new FileUpload();
+                            var trusted = Path.GetRandomFileName();
+                            var untrust = file.FileName;
+
+                            var target = Path.Combine(path, trusted);
+
+                            await using FileStream stream = new(target, FileMode.Create);
+                            await file.CopyToAsync(stream);
+
+                            attachResult.FileName = untrust;
+                            attachResult.StorageFileName = trusted;
+                            attachResult.ContentType = file.ContentType;
+                            attachResult.UploadDate = DateTime.Now;
+
+                            entry.Attachments.Add(attachResult);
+                        }
+                    }
+
+                    _context.Update(entry);
+
+                    await _context.SaveChangesAsync();
+
+                    return Ok();
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!NGTicketExists(tkt.TicketID.GetValueOrDefault()))
+                    {
+                        return NotFound();
+                    }
+                    else
+                    {
+                        throw;
+                    }
+                }
+                //return RedirectToAction(nameof(Index));
+            }
+            return Ok(tkt);
+        }
+
+        [HttpPatch("Status")]
+        public async Task<ActionResult> UpdateStatus([FromForm]NgTktJudgementDto tkt)
+        {
+            var entry = await _context.NGTickets
+                .FirstOrDefaultAsync(p => p.TicketID == tkt.TicketId);
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    entry.Status = tkt.Stauts;
+
+                    switch (entry.Status)
+                    {
+                        case 1:
+                            entry.Judgement = tkt.Judgement.Value;
+                            entry.Reason = tkt.Message;
+                            break;
+                        case 2:
+                            entry.MovePartsDate = tkt.MovePartsDate;
+                            break;
+                    }
+
+                    _context.Update(entry);
+
+                    await _context.SaveChangesAsync();
+
+                    return Ok();
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!NGTicketExists(tkt.TicketId))
+                    {
+                        return NotFound();
+                    }
+                    else
+                    {
+                        throw;
+                    }
+                }
+                //return RedirectToAction(nameof(Index));
+            }
+            return Ok(tkt);
+        }
+
+        [HttpPatch]
+        public async Task<ActionResult> DeleteFile(int tid, int sfid)
+        {
+            var ttd = await _context.NGTickets.Include(p => p.Attachments).FirstOrDefaultAsync(p => p.TicketID == tid);
+
+            var SF = ttd.Attachments.FirstOrDefault(p => p.FileUploadId == sfid);
+
+            var path = Path.Combine(_env.ContentRootPath, $"uploads\\NgTickets\\{ttd.Part + ttd.JudgeDate.Value.ToString("'_'yyyyMMdd'_'HHmm")}");
+
+            var FFpath = Path.Combine(path, SF.StorageFileName);
+
+            if (Directory.Exists(path))
+            {
+
+                if (System.IO.File.Exists(FFpath))
+                {
+                    System.IO.File.Delete(FFpath);
+                }
+                if (Directory.GetFiles(path).Length == 0)
+                    Directory.Delete(path);
+            }
+
+            ttd.Attachments.Remove(SF);
+            _context.FileUpload.Remove(SF);
+
+            await _context.SaveChangesAsync();
+
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> LogicDelete(int id)
+        {
+            var ps = await _context.NGTickets.FirstOrDefaultAsync(p => p.TicketID == id);
+
+            ps.IsActive = false;
+            await _context.SaveChangesAsync();
+            return Ok();
+        }
+
+        [HttpDelete("Remove/{id}")]
+        [EnableCors]
+        public async Task<ActionResult> Delete(int id)
+        {
+            var ps = await _context.NGTickets.Include(p => p.To).Include(p => p.File4M).Include(p => p.Evidence).Include(p => p.Attachments)
+                .FirstOrDefaultAsync(p => p.TicketID == id);
+
+            var evidence = Path.Combine(_env.ContentRootPath, "wwwroot", "NgTicketsMedia", ps.Part+ ps.JudgeDate.Value.ToString("'_'yyyyMMdd'_'HHmm"));
+            if (Directory.Exists(evidence))
+            {
+                var files = Directory.GetFiles(evidence);
+                foreach (var file in files)
+                {
+                    if (System.IO.File.Exists(file))
+                    {
+                        System.IO.File.Delete(file);
+                    }
+                }
+                Directory.Delete(evidence);
+            }
+
+            var basePath = Path.Combine(_env.ContentRootPath, "uploads", "NgTickets", ps.Part + ps.JudgeDate.Value.ToString("'_'yyyyMMdd'_'HHmm"));
+            if (Directory.Exists(basePath))
+            {
+                var files = Directory.GetFiles(basePath);
+                foreach (var file in files)
+                {
+                    if (System.IO.File.Exists(file))
+                    {
+                        System.IO.File.Delete(file);
+                    }
+                }
+                Directory.Delete(basePath);
+            }
+
+            _context.Remove(ps.Evidence);
+            _context.Remove(ps.File4M);
+
+            foreach (var rscrs in ps.Attachments)
+            {
+                _context.Remove(rscrs);
+            }
+
+            _context.Remove(ps);
+            await _context.SaveChangesAsync();
+
+            return Ok();
+        }
+
+        private bool NGTicketExists(int id)
+        {
+          return (_context.NGTickets?.Any(e => e.TicketID == id)).GetValueOrDefault();
+        }
+    }
+
+    public class NGtktPaginationDto
+    {
+        public List<NgTktDto> Tickets { get; set; }
+        public int TotalCount { get; set; }
+    }
+
+    public class NgTktJudgementDto
+    {
+        public int TicketId { get; set; }
+        public string? Message { get; set; }
+        public int Stauts { get; set; }
+        public int? Judgement { get; set; }
+        public DateTime? MovePartsDate { get; set; }
+    }
+}

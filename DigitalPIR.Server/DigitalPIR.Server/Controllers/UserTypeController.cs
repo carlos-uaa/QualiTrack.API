@@ -36,7 +36,7 @@ namespace DigitalPIR.Server.Controllers
                 .Include(p=>p.ContactsPermits)
                 .Include(p=>p.DefectsPermits)
                 .Include(p=>p.ModelsPermits)
-                .Include(p=>p.NGMatPermits)
+                .Include(p=>p.NgTicketsPermits)
                 .Include(p=>p.PartPermits)
                 .Include(p=>p.PirPermits)
                 .Include(p=>p._8DPermits)

@@ -19,7 +19,7 @@ namespace DigitalPIR.Server.Models
         public Permits? CompaniesPermits { get; set; }
         public Permits? ContactsPermits { get; set; }
         public Permits? DefectsPermits { get; set; }
-        public Permits? NGMatPermits { get; set; }
+        public Permits? NgTicketsPermits { get; set; }
         public Permits? ModelsPermits { get; set; }
         public Permits? PlantsPermits { get; set; }
         public Permits? SupplierPermits { get; set; }

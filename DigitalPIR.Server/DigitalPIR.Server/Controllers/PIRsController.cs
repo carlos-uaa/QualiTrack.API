@@ -306,7 +306,7 @@ namespace DigitalPIR.Server.Controllers
         //[RequestFormLimits(ValueCountLimit = 2000)]
         //[Consumes("application/x-www-form-urlencoded")]
         //[ValidateAntiForgeryToken]
-        public async Task<int> Create([FromForm] PostPirDataDto request)
+        public async Task<ActionResult<int>> Create([FromForm] PostPirDataDto request)
         {
             List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.PartsString);
 
@@ -349,6 +349,7 @@ namespace DigitalPIR.Server.Controllers
             }
             catch (Exception ex)
             {
+                return StatusCode(StatusCodes.Status500InternalServerError,ex);
                 // handle them here
             }
 
@@ -371,7 +372,7 @@ namespace DigitalPIR.Server.Controllers
                     {
                         contentType = "vdo";
                     }
-                    _pir.Resources.Add(new ResourceUri { Uri = dbFilePath, type = contentType });
+                    _pir.Resources.Add(new ResourceUri { Uri = dbFilePath, type = contentType, Name = file.FileName });
                 }
             }
 
@@ -430,7 +431,7 @@ namespace DigitalPIR.Server.Controllers
 
                 year = request.pir.Date.ToString("yy");
 
-                if (_context.PIR.Count() != 0)
+                if (_context.PIR.Where(p=>p.Status != 3).Count() != 0)
                 {
                     LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 5 && p.ControlNumber.Substring(1, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
 
@@ -540,6 +541,7 @@ namespace DigitalPIR.Server.Controllers
                 }
                 catch (Exception ex)
                 {
+                    return StatusCode(StatusCodes.Status500InternalServerError, ex);
                     // handle them here
                 }
                 foreach (var file in request.Files)
@@ -559,7 +561,7 @@ namespace DigitalPIR.Server.Controllers
                     {
                         contentType = "vdo";
                     }
-                    pir.Resources.Add(new ResourceUri { Uri = dbFilePath, type = contentType });
+                    pir.Resources.Add(new ResourceUri { Uri = dbFilePath, type = contentType, Name = file.FileName });
                 }
             }
 

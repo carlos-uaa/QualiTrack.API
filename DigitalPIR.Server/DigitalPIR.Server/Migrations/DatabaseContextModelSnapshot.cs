@@ -232,6 +232,63 @@ namespace DigitalPIR.Server.Migrations
                     b.ToTable("Locations");
                 });
 
+            modelBuilder.Entity("DigitalPIR.Server.Models.NGTicket", b =>
+                {
+                    b.Property<int>("TicketID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TicketID"));
+
+                    b.Property<int?>("EvidenceId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("File4MFileUploadId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("JudgeDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Judgement")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MadeByUserID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Model")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("MovePartsDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Part")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ToUserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("TicketID");
+
+                    b.HasIndex("EvidenceId");
+
+                    b.HasIndex("File4MFileUploadId");
+
+                    b.HasIndex("MadeByUserID");
+
+                    b.HasIndex("ToUserID");
+
+                    b.ToTable("NGTickets");
+                });
+
             modelBuilder.Entity("DigitalPIR.Server.Models.Notification", b =>
                 {
                     b.Property<int>("NotificationID")
@@ -288,10 +345,16 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<string>("FileName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("NGTicketTicketID")
+                        .HasColumnType("int");
+
                     b.Property<int?>("PIRID")
                         .HasColumnType("int");
 
                     b.Property<int?>("PIRID1")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PartStatusStatusID")
                         .HasColumnType("int");
 
                     b.Property<string>("StorageFileName")
@@ -304,9 +367,13 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasIndex("FaultyPartId");
 
+                    b.HasIndex("NGTicketTicketID");
+
                     b.HasIndex("PIRID");
 
                     b.HasIndex("PIRID1");
+
+                    b.HasIndex("PartStatusStatusID");
 
                     b.ToTable("FileUpload");
                 });
@@ -505,6 +572,38 @@ namespace DigitalPIR.Server.Migrations
                     b.ToTable("PIR_ActionHistories");
                 });
 
+            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PartStatus", b =>
+                {
+                    b.Property<int>("StatusID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StatusID"));
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PIRID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ResponsibleUserID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StatusStep")
+                        .HasColumnType("int");
+
+                    b.HasKey("StatusID");
+
+                    b.HasIndex("PIRID");
+
+                    b.HasIndex("ResponsibleUserID");
+
+                    b.ToTable("PartStatuses");
+                });
+
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.ResourceUri", b =>
                 {
                     b.Property<int>("Id")
@@ -512,6 +611,10 @@ namespace DigitalPIR.Server.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("PIRID")
                         .HasColumnType("int");
@@ -765,7 +868,7 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int?>("ModelsPermitsPermitID")
                         .HasColumnType("int");
 
-                    b.Property<int?>("NGMatPermitsPermitID")
+                    b.Property<int?>("NgTicketsPermitsPermitID")
                         .HasColumnType("int");
 
                     b.Property<int?>("PartPermitsPermitID")
@@ -807,7 +910,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.HasIndex("ModelsPermitsPermitID");
 
-                    b.HasIndex("NGMatPermitsPermitID");
+                    b.HasIndex("NgTicketsPermitsPermitID");
 
                     b.HasIndex("PartPermitsPermitID");
 
@@ -957,6 +1060,33 @@ namespace DigitalPIR.Server.Migrations
                     b.Navigation("Part");
                 });
 
+            modelBuilder.Entity("DigitalPIR.Server.Models.NGTicket", b =>
+                {
+                    b.HasOne("DigitalPIR.Server.Models.PIR_Models.ResourceUri", "Evidence")
+                        .WithMany()
+                        .HasForeignKey("EvidenceId");
+
+                    b.HasOne("DigitalPIR.Server.Models.PIR_Models.FileUpload", "File4M")
+                        .WithMany()
+                        .HasForeignKey("File4MFileUploadId");
+
+                    b.HasOne("DigitalPIR.Server.Models.Users", "MadeBy")
+                        .WithMany()
+                        .HasForeignKey("MadeByUserID");
+
+                    b.HasOne("DigitalPIR.Server.Models.Users", "To")
+                        .WithMany()
+                        .HasForeignKey("ToUserID");
+
+                    b.Navigation("Evidence");
+
+                    b.Navigation("File4M");
+
+                    b.Navigation("MadeBy");
+
+                    b.Navigation("To");
+                });
+
             modelBuilder.Entity("DigitalPIR.Server.Models.Notification", b =>
                 {
                     b.HasOne("DigitalPIR.Server.Models.Users", "Staff")
@@ -972,6 +1102,10 @@ namespace DigitalPIR.Server.Migrations
                         .WithMany("Evidence")
                         .HasForeignKey("FaultyPartId");
 
+                    b.HasOne("DigitalPIR.Server.Models.NGTicket", null)
+                        .WithMany("Attachments")
+                        .HasForeignKey("NGTicketTicketID");
+
                     b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", null)
                         .WithMany("Attachments")
                         .HasForeignKey("PIRID");
@@ -979,6 +1113,10 @@ namespace DigitalPIR.Server.Migrations
                     b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", null)
                         .WithMany("Documentation")
                         .HasForeignKey("PIRID1");
+
+                    b.HasOne("DigitalPIR.Server.Models.PIR_Models.PartStatus", null)
+                        .WithMany("Files")
+                        .HasForeignKey("PartStatusStatusID");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.OverseasSupplierInformation", b =>
@@ -1087,6 +1225,24 @@ namespace DigitalPIR.Server.Migrations
                     b.Navigation("EditedBy");
 
                     b.Navigation("Pir");
+                });
+
+            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PartStatus", b =>
+                {
+                    b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", "Pir")
+                        .WithMany()
+                        .HasForeignKey("PIRID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DigitalPIR.Server.Models.Users", "Responsible")
+                        .WithMany()
+                        .HasForeignKey("ResponsibleUserID")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Pir");
+
+                    b.Navigation("Responsible");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.ResourceUri", b =>
@@ -1222,9 +1378,9 @@ namespace DigitalPIR.Server.Migrations
                         .WithMany()
                         .HasForeignKey("ModelsPermitsPermitID");
 
-                    b.HasOne("DigitalPIR.Server.Models.Permits", "NGMatPermits")
+                    b.HasOne("DigitalPIR.Server.Models.Permits", "NgTicketsPermits")
                         .WithMany()
-                        .HasForeignKey("NGMatPermitsPermitID");
+                        .HasForeignKey("NgTicketsPermitsPermitID");
 
                     b.HasOne("DigitalPIR.Server.Models.Permits", "PartPermits")
                         .WithMany()
@@ -1264,7 +1420,7 @@ namespace DigitalPIR.Server.Migrations
 
                     b.Navigation("ModelsPermits");
 
-                    b.Navigation("NGMatPermits");
+                    b.Navigation("NgTicketsPermits");
 
                     b.Navigation("PartPermits");
 
@@ -1311,6 +1467,11 @@ namespace DigitalPIR.Server.Migrations
                     b.Navigation("Evidence");
                 });
 
+            modelBuilder.Entity("DigitalPIR.Server.Models.NGTicket", b =>
+                {
+                    b.Navigation("Attachments");
+                });
+
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PIR", b =>
                 {
                     b.Navigation("Attachments");
@@ -1324,6 +1485,11 @@ namespace DigitalPIR.Server.Migrations
                     b.Navigation("Resources");
 
                     b.Navigation("ShippingInformation");
+                });
+
+            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.PartStatus", b =>
+                {
+                    b.Navigation("Files");
                 });
 
             modelBuilder.Entity("DigitalPIR.Server.Models.Supplier", b =>

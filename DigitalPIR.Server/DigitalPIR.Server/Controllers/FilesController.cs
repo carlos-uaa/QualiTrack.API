@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using System.Text.RegularExpressions;
 using static DigitalPIR.Server.Controllers.PIRsController;
 
@@ -237,6 +238,7 @@ namespace DigitalPIR.Server.Controllers
                 .Select(s => new PIR
                     {
                         PIRID = s.PIRID,
+                        ControlNumber = s.ControlNumber,
                         Plan = s.Plan
                     })
                  .FirstOrDefaultAsync(m => m.PIRID == _8d.pirId);
@@ -255,7 +257,7 @@ namespace DigitalPIR.Server.Controllers
             var unstrustedFileName = _8d.Files.FileName;
 
             trustedFileNameForStorage = Path.GetRandomFileName();
-            var path = Path.Combine(_env.ContentRootPath, $"uploads\\8Dattachments\\{_8d.pirId}");
+            var path = Path.Combine(_env.ContentRootPath, $"uploads\\8Dattachments\\{pir.ControlNumber}");
             if (!Directory.Exists(path))
             {
                 Directory.CreateDirectory(path);
@@ -377,7 +379,7 @@ namespace DigitalPIR.Server.Controllers
 
         [EnableCors]
         [HttpGet("Evidence/{fileid}")]
-        public async Task<IActionResult> DownloadEvidence(int fileid, int? type, int? id)
+        public async Task<IActionResult> DownloadEvidence(int fileid, int? type, string? relation)
         {
             FileUpload FileInfo = await context.FileUpload.Where(f => f.FileUploadId == fileid).FirstOrDefaultAsync();
 
@@ -386,9 +388,25 @@ namespace DigitalPIR.Server.Controllers
                 var dir = "attachents";
                 if(type != null)
                 {
-                    if(id != null)
+                    if(relation != null)
                     {
-                        dir = $"8Dattachments\\{id}";
+                        switch (type)
+                        {
+                            case 1:
+                                dir = $"8Dattachments\\{relation}";
+                                break;
+                            case 2:
+                                dir = $"PSFiles\\{relation}";
+                                break;
+                            case 3:
+                                dir = $"NgTickets\\{relation}";
+                                break;
+                        }
+
+                    }
+                    else
+                    {
+                        return NotFound();
                     }
                 }
                 var path = Path.Combine(_env.ContentRootPath, $"uploads\\{dir}", FileInfo.StorageFileName);
