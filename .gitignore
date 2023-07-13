@@ -401,3 +401,4 @@ FodyWeavers.xsd
 /DigitalPIR.Server/DigitalPIR.Server/Migrations
 uploads/
 Migrations/
+/DigitalPIR.Server/DigitalPIR.Server/Migrations/DatabaseContextModelSnapshot.cs

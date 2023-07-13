@@ -752,6 +752,7 @@ namespace DigitalPIR.Server.Controllers
             var _pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
 
             _pir._3rdLevelEscalation = request.state;
+            _pir._3rdLevelEscalationDate = DateTime.Now;
 
             _context.Entry(_pir).State = EntityState.Modified;
 
@@ -762,8 +763,8 @@ namespace DigitalPIR.Server.Controllers
                 Type = 12,
                 ActionType = 0,
                 Message = "The PIR was set in 3rd Level Escalation",
-                Date = _pir.Date
-            });
+                Date = _pir._3rdLevelEscalationDate
+            }) ;
 
             await _context.SaveChangesAsync();
 

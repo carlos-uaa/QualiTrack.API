@@ -23,6 +23,7 @@ namespace DigitalPIR.Server.Models.PIR_Models
         public DateTime Date { get; set; }
         public DateTime LastMoveDate { get; set; }
         public DateTime LimitDate { get; set; }
+        public DateTime _3rdLevelEscalationDate { get; set; } = DateTime.Now;
 
         public bool OutOfLimitNotified { get; set; } = false;
 
