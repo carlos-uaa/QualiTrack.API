@@ -328,6 +328,218 @@ namespace DigitalPIR.Server.Migrations
                     b.ToTable("Notifications");
                 });
 
+            modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.AlertTimeLimit", b =>
+                {
+                    b.Property<int>("AlertTimeID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AlertTimeID"));
+
+                    b.Property<string>("Concept")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("OnTime")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Overdue")
+                        .HasColumnType("int");
+
+                    b.HasKey("AlertTimeID");
+
+                    b.ToTable("AlertTimeLimits");
+
+                    b.HasData(
+                        new
+                        {
+                            AlertTimeID = 1,
+                            Concept = "PIR Creation/Correction",
+                            IsActive = true,
+                            OnTime = 12,
+                            Overdue = 12
+                        },
+                        new
+                        {
+                            AlertTimeID = 2,
+                            Concept = "PIR Review",
+                            IsActive = true,
+                            OnTime = 24,
+                            Overdue = 48
+                        },
+                        new
+                        {
+                            AlertTimeID = 3,
+                            Concept = "Local Supplier PIR Response",
+                            IsActive = true,
+                            OnTime = 24,
+                            Overdue = 24
+                        },
+                        new
+                        {
+                            AlertTimeID = 4,
+                            Concept = "Overseas Supplier PIR Response",
+                            IsActive = true,
+                            OnTime = 24,
+                            Overdue = 48
+                        },
+                        new
+                        {
+                            AlertTimeID = 5,
+                            Concept = "PIR 1st Reminder Response",
+                            IsActive = true,
+                            OnTime = 24,
+                            Overdue = 24
+                        },
+                        new
+                        {
+                            AlertTimeID = 6,
+                            Concept = "PIR 2nd Reminder Response",
+                            IsActive = true,
+                            OnTime = 24,
+                            Overdue = 24
+                        },
+                        new
+                        {
+                            AlertTimeID = 7,
+                            Concept = "PS Documentation",
+                            IsActive = true,
+                            OnTime = 24,
+                            Overdue = 24
+                        },
+                        new
+                        {
+                            AlertTimeID = 8,
+                            Concept = "CDCP Documentation",
+                            IsActive = true,
+                            OnTime = 24,
+                            Overdue = 48
+                        },
+                        new
+                        {
+                            AlertTimeID = 9,
+                            Concept = "Pick up part from PQA quarantine area",
+                            IsActive = true,
+                            OnTime = 24,
+                            Overdue = 48
+                        },
+                        new
+                        {
+                            AlertTimeID = 10,
+                            Concept = "Prepare Parts For Shipping",
+                            IsActive = true,
+                            OnTime = 12,
+                            Overdue = 24
+                        },
+                        new
+                        {
+                            AlertTimeID = 11,
+                            Concept = "Prepare Shipping Documentation",
+                            IsActive = true,
+                            OnTime = 12,
+                            Overdue = 24
+                        },
+                        new
+                        {
+                            AlertTimeID = 12,
+                            Concept = "Schedule Transport",
+                            IsActive = true,
+                            OnTime = 12,
+                            Overdue = 24
+                        },
+                        new
+                        {
+                            AlertTimeID = 13,
+                            Concept = "PIR Aceptance of rejection from supplier",
+                            IsActive = true,
+                            OnTime = 12,
+                            Overdue = 24
+                        },
+                        new
+                        {
+                            AlertTimeID = 14,
+                            Concept = "PIR Dispute",
+                            IsActive = true,
+                            OnTime = 168,
+                            Overdue = 168
+                        },
+                        new
+                        {
+                            AlertTimeID = 15,
+                            Concept = "8D Complete",
+                            IsActive = true,
+                            OnTime = 960,
+                            Overdue = 960
+                        },
+                        new
+                        {
+                            AlertTimeID = 16,
+                            Concept = "Return By Truck",
+                            IsActive = true,
+                            OnTime = 168,
+                            Overdue = 168
+                        },
+                        new
+                        {
+                            AlertTimeID = 17,
+                            Concept = "Pick Up By Supplier",
+                            IsActive = true,
+                            OnTime = 144,
+                            Overdue = 144
+                        },
+                        new
+                        {
+                            AlertTimeID = 18,
+                            Concept = "Return By Shipping Account",
+                            IsActive = true,
+                            OnTime = 240,
+                            Overdue = 240
+                        },
+                        new
+                        {
+                            AlertTimeID = 19,
+                            Concept = "Return By Container",
+                            IsActive = true,
+                            OnTime = 1440,
+                            Overdue = 1440
+                        },
+                        new
+                        {
+                            AlertTimeID = 20,
+                            Concept = "Scrap At COMPAS",
+                            IsActive = true,
+                            OnTime = 144,
+                            Overdue = 144
+                        },
+                        new
+                        {
+                            AlertTimeID = 21,
+                            Concept = "Return By Dollies",
+                            IsActive = true,
+                            OnTime = 168,
+                            Overdue = 168
+                        },
+                        new
+                        {
+                            AlertTimeID = 22,
+                            Concept = "By Airfreight",
+                            IsActive = true,
+                            OnTime = 504,
+                            Overdue = 504
+                        },
+                        new
+                        {
+                            AlertTimeID = 23,
+                            Concept = "PIR Acceptance",
+                            IsActive = true,
+                            OnTime = 960,
+                            Overdue = 960
+                        });
+                });
+
             modelBuilder.Entity("DigitalPIR.Server.Models.PIR_Models.FileUpload", b =>
                 {
                     b.Property<int>("FileUploadId")
@@ -354,6 +566,9 @@ namespace DigitalPIR.Server.Migrations
                     b.Property<int?>("PIRID1")
                         .HasColumnType("int");
 
+                    b.Property<int?>("PIRID2")
+                        .HasColumnType("int");
+
                     b.Property<int?>("PartStatusStatusID")
                         .HasColumnType("int");
 
@@ -372,6 +587,8 @@ namespace DigitalPIR.Server.Migrations
                     b.HasIndex("PIRID");
 
                     b.HasIndex("PIRID1");
+
+                    b.HasIndex("PIRID2");
 
                     b.HasIndex("PartStatusStatusID");
 
@@ -515,6 +732,9 @@ namespace DigitalPIR.Server.Migrations
 
                     b.Property<int?>("SupplierID")
                         .HasColumnType("int");
+
+                    b.Property<bool>("_3rdLevelEscalation")
+                        .HasColumnType("bit");
 
                     b.HasKey("PIRID");
 
@@ -1111,8 +1331,12 @@ namespace DigitalPIR.Server.Migrations
                         .HasForeignKey("PIRID");
 
                     b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", null)
-                        .WithMany("Documentation")
+                        .WithMany("CDCP")
                         .HasForeignKey("PIRID1");
+
+                    b.HasOne("DigitalPIR.Server.Models.PIR_Models.PIR", null)
+                        .WithMany("PS")
+                        .HasForeignKey("PIRID2");
 
                     b.HasOne("DigitalPIR.Server.Models.PIR_Models.PartStatus", null)
                         .WithMany("Files")
@@ -1476,9 +1700,11 @@ namespace DigitalPIR.Server.Migrations
                 {
                     b.Navigation("Attachments");
 
-                    b.Navigation("Documentation");
+                    b.Navigation("CDCP");
 
                     b.Navigation("HistoryGroup");
+
+                    b.Navigation("PS");
 
                     b.Navigation("Parts");
 
