@@ -669,7 +669,7 @@ namespace DigitalPIR.Server.Controllers
             pir.HistoryGroup.Add(await _context.Users.Where(u => u.UserID == request.UserID).FirstOrDefaultAsync());
             pir.LastMoveDate = DateTime.Now;
 
-            AlertTimeLimit times = new AlertTimeLimit();
+            AlertTimeLimit? times = null;
 
             switch (pir.FollowUpStatus)
             {

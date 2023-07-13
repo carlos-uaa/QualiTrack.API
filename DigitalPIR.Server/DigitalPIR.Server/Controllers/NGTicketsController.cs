@@ -409,7 +409,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                if(!(newPath.IndexOf(oldPath) > -1))
+                                if(oldDir != basePath)
                                     Directory.Move(oldDir, basePath);
                             }
                                 
@@ -436,7 +436,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             contentType = "vdo";
                         }
-                        if (entry.Evidence != null || tkt.RemEvid)
+                        if (entry.Evidence != null && tkt.RemEvid)
                         {
                             _context.Remove(entry.Evidence);
                             string FFpath = Path.Combine(basePath, entry.Evidence.Name);
@@ -461,14 +461,14 @@ namespace DigitalPIR.Server.Controllers
 
                         try
                         {
-                            if (!Directory.Exists(prevPath))
+                            if (string.IsNullOrEmpty(oldPath) || !Directory.Exists(prevPath))
                             {
                                 if (!Directory.Exists(path))
                                     Directory.CreateDirectory(path);
                             }
                             else
                             {
-                                if (!(newPath.IndexOf(oldPath) > -1))
+                                if (newPath != oldPath)
                                     Directory.Move(prevPath, path);
                             }
 
@@ -479,7 +479,7 @@ namespace DigitalPIR.Server.Controllers
                             // handle them here
                         }
 
-                        if (entry.File4M != null || tkt.RemF4M)
+                        if (entry.File4M != null && tkt.RemF4M)
                         {
                             string FFpath = Path.Combine(path, entry.File4M.StorageFileName);
                             if (System.IO.File.Exists(FFpath))
@@ -575,12 +575,12 @@ namespace DigitalPIR.Server.Controllers
             {
                 try
                 {
-                    entry.Status = tkt.Stauts;
+                    entry.Status = tkt.Status;
+                    entry.Judgement = tkt.Judgement.Value;
 
                     switch (entry.Status)
                     {
                         case 1:
-                            entry.Judgement = tkt.Judgement.Value;
                             entry.Reason = tkt.Message;
                             break;
                         case 2:
@@ -715,7 +715,7 @@ namespace DigitalPIR.Server.Controllers
     {
         public int TicketId { get; set; }
         public string? Message { get; set; }
-        public int Stauts { get; set; }
+        public int Status { get; set; }
         public int? Judgement { get; set; }
         public DateTime? MovePartsDate { get; set; }
     }

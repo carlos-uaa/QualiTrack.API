@@ -29,7 +29,8 @@ namespace DigitalPIR.Server.Controllers
             {
                 StatusID = s.StatusID,
                 Pir = new PirPrtStsResp { PIRID = s.Pir.PIRID, ControlNumber = s.Pir.ControlNumber, ScrapAt = s.Pir.ScrapAt },
-                Responsible = new UsrPrtStsResp { UserID = s.Responsible.UserID, DisplayName = s.Responsible.DisplayName },
+                Responsible = s.Responsible != null ?
+                    new UsrPrtStsResp { UserID = s.Responsible.UserID, DisplayName = s.Responsible.DisplayName } : null,
                 Date = s.Date,
                 StatusStep = s.StatusStep,
                 Files = s.Files
@@ -61,17 +62,18 @@ namespace DigitalPIR.Server.Controllers
 
             var latest = await context.PartStatuses.
                 Include(p => p.Files).
+                Where(p=>p.Pir.PIRID == pirId).
                 Select(s => new PartStatus()
                 {
                     StatusID = s.StatusID,
                     StatusStep = s.StatusStep,
                     Date = s.Date,
                     Files = s.Files,
-                    Pir = new PIR() { PIRID = s.Pir.PIRID, Judgement = s.Pir.Judgement },
+                    Pir = new PIR() { PIRID = s.Pir.PIRID, Judgement = s.Pir.Judgement, ScrapAt = s.Pir.ScrapAt },
                     Responsible = s.Responsible != null ? new Users() { UserID = s.Responsible.UserID, DisplayName = s.Responsible.DisplayName } : null
                 }).
-                OrderBy(p=>p.Pir.PIRID).
-                LastOrDefaultAsync(p => p.Pir.PIRID == pirId);
+                OrderBy(p=>p.Date).
+                LastOrDefaultAsync();
 
             foreach(var p in pir.Parts)
             {

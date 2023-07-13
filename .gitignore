@@ -399,3 +399,5 @@ FodyWeavers.xsd
 /DigitalPIR.Server/DigitalPIR.Server/wwwroot
 /DigitalPIR.Server/DigitalPIR.Server/uploads
 /DigitalPIR.Server/DigitalPIR.Server/Migrations
+uploads/
+Migrations/

@@ -38,7 +38,6 @@
     <Folder Include="uploads\8Dattachments\" />
     <Folder Include="uploads\attachents\" />
     <Folder Include="uploads\documentation\CDCP\" />
-    <Folder Include="uploads\documentation\PS\" />
     <Folder Include="uploads\fPartsEvidence\" />
   </ItemGroup>
 
