@@ -10,6 +10,8 @@ namespace DigitalPIR.Server.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int TicketID { get; set; }
 
+        public string? ControlNumber { get; set; }
+
         public string? Part { get; set; }
         public string? Model { get; set; }
 

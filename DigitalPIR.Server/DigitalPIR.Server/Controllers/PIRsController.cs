@@ -15,6 +15,7 @@ using DocumentFormat.OpenXml.Wordprocessing;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Users = DigitalPIR.Server.Models.Users;
+using NuGet.Protocol.Events;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -34,25 +35,44 @@ namespace DigitalPIR.Server.Controllers
 
         // GET: PIRs
         [HttpGet]
-        public async Task<ActionResult<List<PIR>>> Get()
+        public async Task<ActionResult<PirPaginationDto>> Get(int page, double entries, int StsFilter, int? FollowSts, string? filter, DateTime? start, DateTime? end)
         {
-                return await _context.PIR.Include(e => e.Company)
-                                        .Include(e => e.MadeBy)
-                                        .Include(e => e.Staff)
-                                        .Include(e => e.CompanyStaff)
-                                        .Include(e => e.Parts)
-                                        .Include(e => e.Model)
-                                        .Include(e => e.Category)
-                                        .Include(e => e.Supplier)
-                                        .Include(e => e.Resources)
-                                        .Include(e => e.Attachments)
-                                        .Include(e => e.PS)
-                                        .Include(e => e.CDCP)
-                                        .Include(e => e.HistoryGroup)
-                                        .Include(e => e.Parts)
-                                        .ThenInclude(e => e.PartInfo)
-                                        .Where(e => e.IsActive == true)
-                                        .ToListAsync();
+            List<PirRespDto> pirs;
+            int Total;
+
+            pirs = await _context.PIR
+                .Where(p => p.IsActive == true)
+                .Where(p => start == null || (p.Date >= start))
+                .Where(p => end == null || (p.Date <= end))
+                .Where(p => StsFilter == 4 || StsFilter == p.Status)
+                .Where(p => filter == null
+                || p.ControlNumber.IndexOf(filter) > -1
+                || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
+                )
+                .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts)
+                .Skip((page - 1) * (int)entries)
+                .Take((int)entries)
+                .Select(s => new PirRespDto
+                {
+                    PIRID = s.PIRID,
+                    ControlNumber = s.ControlNumber,
+                    Status = s.Status,
+                    FollowUpStatus = s.FollowUpStatus,
+                    MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
+                    Date = s.Date,
+                    LimitDate = s.LimitDate,
+                    LastMoveDate = s.LastMoveDate,
+                    _3rdLevelEscalation = s._3rdLevelEscalation,
+                    _3rdLevelEscalationDate = s._3rdLevelEscalationDate
+                }).ToListAsync();
+
+            Total = pirs.Count;
+
+            return Ok(new PirPaginationDto
+            {
+                Pirs = pirs,
+                TotalCount = Total
+            });
         }
 
         [HttpGet("CTRLNMBRs/{cpID}")]
@@ -63,6 +83,8 @@ namespace DigitalPIR.Server.Controllers
                 return await _context.PIR.Include(p=>p.Company)
                                         .Where(e => e.IsActive == true)
                                         .Where(p => p.Company.CompanyID == cpID)
+                                        .Skip(0)
+                                        .Take(15)
                                         .Select(p=>p.ControlNumber)
                                         .ToListAsync();
             else
@@ -70,129 +92,243 @@ namespace DigitalPIR.Server.Controllers
                                         .Where(e => e.IsActive == true)
                                         .Where(p => p.Company.CompanyID == cpID)
                                         .Where(e => e.ControlNumber.IndexOf(filter) > -1)
+                                        .Skip(0)
+                                        .Take(15)
                                         .Select(p=>p.ControlNumber)
                                         .ToListAsync();
         }
 
         [HttpGet("ToUser/{id}", Name = "GetByUser")]
-        public async Task<ActionResult<List<PIR>>> GetByUser(int id)
+        public async Task<ActionResult<PirPaginationDto>> GetByUser(int id, int page, double entries, int StsFilter, int? FollowSts, int? supId, string? filter, DateTime? start, DateTime? end)
         {
             var usr = await _context.Users.Include(p => p.UserType).ThenInclude(p => p.PirPermits).FirstOrDefaultAsync(p=>p.UserID == id);
-            
-            List<PIR> list = new List<PIR>();
+
+            int Total = 0;
+
+            List<PirRespDto> templist = new List<PirRespDto>();
+
             if (usr.UserType.PirPermits.Create)
             {
-                var temp = await _context.PIR.Include(e => e.Company)
-                                        .Include(e => e.MadeBy)
-                                        .Include(e => e.Staff)
-                                        .Include(e => e.CompanyStaff)
-                                        .Include(e => e.Parts)
-                                        .Include(e => e.Model)
-                                        .Include(e => e.Category)
-                                        .Include(e => e.Supplier)
-                                        .Include(e => e.Resources)
-                                        .Include(e => e.Attachments)
-                                        .Include(e => e.HistoryGroup)
-                                        .Include(e => e.PS)
-                                        .Include(e => e.CDCP)
-                                        .Include(e => e.Parts)
-                                        .ThenInclude(e => e.PartInfo)
-                                        .Where(e => e.IsActive == true)
-                                        .Where(e => e.MadeBy.UserID == id)
-                                        .ToListAsync();
-                list = list.Concat(temp).ToList();
+                var temp = await _context.PIR.Where(p => p.IsActive == true).Where(p => p.MadeBy.UserID == id)
+                        .Where(p => start == null || (p.Date >= start))
+                        .Where(p => end == null || (p.Date <= end))
+                        .Where(p => StsFilter == 4 || StsFilter == p.Status)
+                        .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts)
+                        .Where(p => filter == null
+                        || p.ControlNumber.IndexOf(filter) > -1
+                        || p.MadeBy.DisplayName.IndexOf(filter) > -1
+                        )
+                    .Select(s => new PirRespDto
+                    {
+                        PIRID = s.PIRID,
+                        ControlNumber = s.ControlNumber,
+                        Status = s.Status,
+                        FollowUpStatus = s.FollowUpStatus,
+                        MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
+                        Date = s.Date,
+                        LimitDate = s.LimitDate,
+                        LastMoveDate = s.LastMoveDate,
+                        _3rdLevelEscalation = s._3rdLevelEscalation,
+                        _3rdLevelEscalationDate = s._3rdLevelEscalationDate
+                    })
+                    .ToListAsync();
+                Total += temp.Count;
+                templist.AddRange(temp);
             }
-            List<PIR> templist = new List<PIR>();
+
+            int? WCPBS = usr.UserType.WhenCanPirsBeSeen;
+
             switch (usr.UserType.Position)
             {
                 case 1:
-                    templist = await _context.PIR.Include(e => e.Company)
-                                        .Include(e => e.MadeBy)
-                                        .Include(e => e.Staff)
-                                        .Include(e => e.CompanyStaff)
-                                        .Include(e => e.Parts)
-                                        .Include(e => e.Model)
-                                        .Include(e => e.Category)
-                                        .Include(e => e.Supplier)
-                                        .Include(e => e.Resources)
-                                        .Include(e => e.Attachments)
-                                        .Include(e => e.PS)
-                                        .Include(e => e.CDCP)
-                                        .Include(e => e.HistoryGroup)
-                                        .Include(e => e.Parts)
-                                        .ThenInclude(e => e.PartInfo)
-                                        .Where(e => e.IsActive == true)
-                                        .Where(e => e.Staff.UserID == id)
-                                        .ToListAsync();
+                    //Total = _context.PIR.Where(p => p.IsActive == true).Where(p => FollowSts == null || p.FollowUpStatus == FollowSts).Where(p => StsFilter == 4 || StsFilter == p.Status).Where(p => start == null || (p.Date >= start)).Where(p => end == null || (p.Date <= end)).Where(p => p.Staff.UserID == id).Where(p => filter == null || p.ControlNumber.IndexOf(filter) > -1 || p.MadeBy.DisplayName.IndexOf(filter) > -1).Where(p => (usr.UserType.PirPermits.Create && p.MadeBy.UserID == id) || !usr.UserType.PirPermits.Create).Count();
+                    var temp1 = await _context.PIR
+                        .Where(p => p.IsActive == true)
+                        .Where(p => start == null || (p.Date >= start))
+                        .Where(p => end == null || (p.Date <= end))
+                        .Where(p => (usr.UserType.PirExtras.CanAnalyzeStaff && p.Staff.UserID == id) || !usr.UserType.PirExtras.CanAnalyzeStaff)
+                        .Where(p => StsFilter == 4 || StsFilter == p.Status)
+                        .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts)
+                        .Where(p =>
+                            (WCPBS == 0)
+                            || (WCPBS == 1 && p.FollowUpStatus >= 1)
+                            || (WCPBS == 3 && ((p.FollowUpStatus >= 3 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
+                            || (WCPBS == 2 && ((p.FollowUpStatus > 3 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
+                            || (WCPBS == 10 && (p.FollowUpStatus >= 4 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7))
+                            || (WCPBS == 4 && p.FollowUpStatus >= 4 && p.FollowUpStatus <= 6)
+                            || (WCPBS == 5 && p.FollowUpStatus >= 5 && p.FollowUpStatus <= 6)
+                            || (WCPBS == 6 && p.FollowUpStatus == 6)
+                         )
+                        .Where(p => filter == null
+                        || p.ControlNumber.IndexOf(filter) > -1
+                        || p.MadeBy.DisplayName.IndexOf(filter) > -1
+                        )
+                        .Select(s => new PirRespDto
+                        {
+                            PIRID = s.PIRID,
+                            ControlNumber = s.ControlNumber,
+                            Status = s.Status,
+                            FollowUpStatus = s.FollowUpStatus,
+                            MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
+                            Date = s.Date,
+                            LimitDate = s.LimitDate,
+                            LastMoveDate = s.LastMoveDate,
+                            _3rdLevelEscalation = s._3rdLevelEscalation,
+                            _3rdLevelEscalationDate = s._3rdLevelEscalationDate
+                        }).ToListAsync();
+
+                    Total += temp1.Count;
+                    templist.AddRange(temp1);
                     break;
                 case 3:
-                    templist = await _context.PIR.Include(e => e.Company)
-                                        .Include(e => e.MadeBy)
-                                        .Include(e => e.Staff)
-                                        .Include(e => e.CompanyStaff)
-                                        .Include(e => e.Parts)
-                                        .Include(e => e.Model)
-                                        .Include(e => e.Category)
-                                        .Include(e => e.Supplier)
-                                        .Include(e => e.Resources)
-                                        .Include(e => e.Attachments)
-                                        .Include(e => e.PS)
-                                        .Include(e => e.CDCP)
-                                        .Include(e => e.HistoryGroup)
-                                        .Include(e => e.Parts)
-                                        .ThenInclude(e => e.PartInfo)
-                                        .Where(e => e.IsActive == true)
-                                        .Where(e => e.CompanyStaff.UserID == id)
-                                        .ToListAsync();
+                    //Total = _context.PIR.Where(p => p.IsActive == true).Where(p => FollowSts == null || p.FollowUpStatus == FollowSts).Where(p => StsFilter == 4 || StsFilter == p.Status).Where(p => p.FollowUpStatus >= 3).Where(p => start == null || (p.Date >= start)).Where(p => end == null || (p.Date <= end)).Where(p => p.CompanyStaff.UserID == id).Where(p => filter == null || p.ControlNumber.IndexOf(filter) > -1 || p.MadeBy.DisplayName.IndexOf(filter) > -1).Where(p => (usr.UserType.PirPermits.Create && p.MadeBy.UserID == id) || !usr.UserType.PirPermits.Create).Count();
+                    var temp2 = await _context.PIR
+                        .Where(p => p.IsActive == true)
+                        .Where(p => start == null || (p.Date >= start))
+                        .Where(p => end == null || (p.Date <= end))
+                        .Where(p => p.CompanyStaff.UserID == id)
+                        .Where(p => StsFilter == 4 || StsFilter == p.Status)
+                        .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts)
+                        .Where(p =>
+                            (WCPBS == 0)
+                            || (WCPBS == 1 && p.FollowUpStatus >= 1)
+                            || (WCPBS == 3 && ((p.FollowUpStatus >= 3 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
+                            || (WCPBS == 2 && ((p.FollowUpStatus > 3 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
+                            || (WCPBS == 10 && (p.FollowUpStatus >= 4 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7))
+                            || (WCPBS == 4 && p.FollowUpStatus >= 4 && p.FollowUpStatus <= 6)
+                            || (WCPBS == 5 && p.FollowUpStatus >= 5 && p.FollowUpStatus <= 6)
+                            || (WCPBS == 6 && p.FollowUpStatus == 6)
+                         )
+                        .Where(p => filter == null
+                        || p.ControlNumber.IndexOf(filter) > -1
+                        || p.MadeBy.DisplayName.IndexOf(filter) > -1
+                        )
+                        .Select(s => new PirRespDto
+                        {
+                            PIRID = s.PIRID,
+                            ControlNumber = s.ControlNumber,
+                            Status = s.Status,
+                            FollowUpStatus = s.FollowUpStatus,
+                            MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
+                            Date = s.Date,
+                            LimitDate = s.LimitDate,
+                            LastMoveDate = s.LastMoveDate,
+                            _3rdLevelEscalation = s._3rdLevelEscalation,
+                            _3rdLevelEscalationDate = s._3rdLevelEscalationDate
+                        }).ToListAsync();
+
+                    Total += temp2.Count;
+                    templist.AddRange(temp2);
                     break;
                 case 4:
-                    templist = await _context.PIR.Include(e => e.Company)
-                                        .Include(e => e.MadeBy)
-                                        .Include(e => e.Staff)
-                                        .Include(e => e.CompanyStaff)
-                                        .Include(e => e.Parts)
-                                        .Include(e => e.Model)
-                                        .Include(e => e.Category)
-                                        .Include(e => e.Supplier)
-                                        .Include(e => e.Resources)
-                                        .Include(e => e.Attachments)
-                                        .Include(e => e.HistoryGroup)
-                                        .Include(e => e.Parts)
-                                        .ThenInclude(e => e.PartInfo)
-                                        .Where(e => e.IsActive == true)
-                                        .Where(e => e.Supplier.SupplierID == usr.UserType.RelationID)
-                                        .ToListAsync();
+                    //Total = _context.PIR.Where(p => p.IsActive == true).Where(p => FollowSts == null || p.FollowUpStatus == FollowSts).Where(p => StsFilter == 4 || StsFilter == p.Status).Where(p => p.FollowUpStatus >= 3).Where(p => start == null || (p.Date >= start)).Where(p => end == null || (p.Date <= end)).Where(p => p.Supplier.SupplierID == usr.UserType.RelationID).Where(p => filter == null || p.ControlNumber.IndexOf(filter) > -1 || p.MadeBy.DisplayName.IndexOf(filter) > -1 ).Where(p => (usr.UserType.PirPermits.Create && p.MadeBy.UserID == id) || !usr.UserType.PirPermits.Create).Count();
+                    var temp3 = await _context.PIR
+                        .Where(p => p.IsActive == true)
+                        .Where(p => start == null || (p.Date >= start))
+                        .Where(p => end == null || (p.Date <= end))
+                        .Where(p => p.Supplier.SupplierID == usr.UserType.RelationID)
+                        .Where(p => StsFilter == 4 || StsFilter == p.Status)
+                        .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts)
+                        .Where(p =>
+                            (WCPBS == 0)
+                            || (WCPBS == 1 && p.FollowUpStatus >= 1)
+                            || (WCPBS == 3 && ((p.FollowUpStatus >= 3 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
+                            || (WCPBS == 2 && ((p.FollowUpStatus > 3 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
+                            || (WCPBS == 10 && (p.FollowUpStatus >= 4 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7))
+                            || (WCPBS == 4 && p.FollowUpStatus >= 4 && p.FollowUpStatus <= 6)
+                            || (WCPBS == 5 && p.FollowUpStatus >= 5 && p.FollowUpStatus <= 6)
+                            || (WCPBS == 6 && p.FollowUpStatus == 6)
+                         )
+                        .Where(p => filter == null
+                        || p.ControlNumber.IndexOf(filter) > -1
+                        || p.MadeBy.DisplayName.IndexOf(filter) > -1
+                        )
+                        .Select(s => new PirRespDto
+                        {
+                            PIRID = s.PIRID,
+                            ControlNumber = s.ControlNumber,
+                            Status = s.Status,
+                            FollowUpStatus = s.FollowUpStatus,
+                            MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
+                            Date = s.Date,
+                            LimitDate = s.LimitDate,
+                            LastMoveDate = s.LastMoveDate,
+                            _3rdLevelEscalation = s._3rdLevelEscalation,
+                            _3rdLevelEscalationDate = s._3rdLevelEscalationDate
+                        }).ToListAsync();
+
+                    Total += temp3.Count;
+                    templist.AddRange(temp3);
                     break;
             }
-            if (list.Count != 0)
+            templist = templist.Skip((page - 1) * (int)entries).Take((int)entries).ToList();
+            return Ok(new PirPaginationDto
             {
-               list = list.Concat(templist.Except(list).ToList()).ToList();
-            }
-            else
+                Pirs = templist,
+                TotalCount = Total
+            });
+        }
+
+        protected bool GetByFS(int? FU, int pfu)
+        {
+            switch (FU)
             {
-                list = list.Concat(templist).ToList();
+                case 0:
+                    return true;
+                case 1:
+                    return pfu >= 1;
+                case 3:
+                    return (pfu >= 3 && pfu != 8 && pfu != 7) ? true : pfu == 2;
+                case 2:
+                    return (pfu > 3 && pfu != 9 && pfu != 8 && pfu != 7) || pfu == 2;
+                case 10:
+                    return (pfu >= 4 && pfu != 9 && pfu != 8 && pfu != 7);
+                case 4:
+                    return (pfu >= 4 && pfu <= 6);
+                case 5:
+                    return (pfu >= 5 && pfu <= 6);
+                case 6:
+                    return pfu == 6;
+                default:
+                    return false;
             }
-            return list;
+            return false;
         }
 
         [HttpGet("Inactives")]
-        public async Task<ActionResult<List<PIR>>> GetInactives()
+        public async Task<ActionResult<PirPaginationDto>> GetInactives(int page, double entries, int StsFilter, int? supId, string? filter, DateTime? start, DateTime? end)
         {
-            return await _context.PIR.Include(e => e.Company)
-                                        .Include(e => e.MadeBy)
-                                        .Include(e => e.Staff)
-                                        .Include(e => e.CompanyStaff)
-                                        .Include(e => e.Parts)
-                                        .Include(e => e.Model)
-                                        .Include(e => e.Category)
-                                        .Include(e => e.Supplier)
-                                        .Include(e => e.Resources)
-                                        .Include(e => e.Attachments)
-                                        .Include(e => e.HistoryGroup)
-                                        .Include(e => e.Parts)
-                                        .ThenInclude(e => e.PartInfo)
-                                        .Where(e => e.IsActive == false)
-                                        .ToListAsync();
+            int  Total = _context.PIR.Where(p => p.IsActive == false).Where(p => start == null || (p.Date >= start)).Where(p => end == null || (p.Date <= end)).Where(p => filter == null || p.ControlNumber.IndexOf(filter) > -1 || p.MadeBy.DisplayName.IndexOf(filter) > -1).Where(p => StsFilter == 4 || StsFilter == p.Status).Count();
+            var templist = await _context.PIR
+                .Where(p => p.IsActive == false)
+                .Where(p => start == null || (p.Date >= start))
+                .Where(p => end == null || (p.Date <= end))
+                .Where(p => StsFilter == 4 || StsFilter == p.Status)
+                .Where(p => filter == null
+                || p.ControlNumber.IndexOf(filter) > -1
+                || p.MadeBy.DisplayName.IndexOf(filter) > -1
+                )
+                .Skip((page - 1) * (int)entries)
+                .Take((int)entries)
+                .Select(s => new PirRespDto
+                {
+                    PIRID = s.PIRID,
+                    ControlNumber = s.ControlNumber,
+                    Status = s.Status,
+                    FollowUpStatus = s.FollowUpStatus,
+                    MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
+                    Date = s.Date,
+                    LimitDate = s.LimitDate,
+                    LastMoveDate = s.LastMoveDate,
+                    _3rdLevelEscalation = s._3rdLevelEscalation,
+                    _3rdLevelEscalationDate = s._3rdLevelEscalationDate
+                }).ToListAsync();
+
+            return Ok(new PirPaginationDto
+            {
+                Pirs = templist,
+                TotalCount = Total
+            });
         }
 
         // GET: PIRs/Details/5
@@ -1018,5 +1154,11 @@ namespace DigitalPIR.Server.Controllers
     {
         public int PIRID { get; set; }
         public int state { get; set; }
+    }
+
+    public class PirPaginationDto
+    {
+        public List<PirRespDto> Pirs { get; set; }
+        public int TotalCount { get; set; }
     }
 }
