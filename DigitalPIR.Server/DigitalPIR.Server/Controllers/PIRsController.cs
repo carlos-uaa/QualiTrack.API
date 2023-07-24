@@ -57,6 +57,8 @@ namespace DigitalPIR.Server.Controllers
                     PIRID = s.PIRID,
                     ControlNumber = s.ControlNumber,
                     Status = s.Status,
+                    ScrapAt = s.ScrapAt,
+                    Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
                     FollowUpStatus = s.FollowUpStatus,
                     MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
                     Date = s.Date,
@@ -123,6 +125,8 @@ namespace DigitalPIR.Server.Controllers
                         PIRID = s.PIRID,
                         ControlNumber = s.ControlNumber,
                         Status = s.Status,
+                        ScrapAt = s.ScrapAt,
+                        Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
                         FollowUpStatus = s.FollowUpStatus,
                         MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
                         Date = s.Date,
@@ -168,6 +172,8 @@ namespace DigitalPIR.Server.Controllers
                             PIRID = s.PIRID,
                             ControlNumber = s.ControlNumber,
                             Status = s.Status,
+                            ScrapAt = s.ScrapAt,
+                            Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
                             FollowUpStatus = s.FollowUpStatus,
                             MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
                             Date = s.Date,
@@ -208,6 +214,8 @@ namespace DigitalPIR.Server.Controllers
                             PIRID = s.PIRID,
                             ControlNumber = s.ControlNumber,
                             Status = s.Status,
+                            ScrapAt = s.ScrapAt,
+                            Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
                             FollowUpStatus = s.FollowUpStatus,
                             MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
                             Date = s.Date,
@@ -222,7 +230,7 @@ namespace DigitalPIR.Server.Controllers
                     break;
                 case 4:
                     //Total = _context.PIR.Where(p => p.IsActive == true).Where(p => FollowSts == null || p.FollowUpStatus == FollowSts).Where(p => StsFilter == 4 || StsFilter == p.Status).Where(p => p.FollowUpStatus >= 3).Where(p => start == null || (p.Date >= start)).Where(p => end == null || (p.Date <= end)).Where(p => p.Supplier.SupplierID == usr.UserType.RelationID).Where(p => filter == null || p.ControlNumber.IndexOf(filter) > -1 || p.MadeBy.DisplayName.IndexOf(filter) > -1 ).Where(p => (usr.UserType.PirPermits.Create && p.MadeBy.UserID == id) || !usr.UserType.PirPermits.Create).Count();
-                    var temp3 = await _context.PIR
+                    var temp3 = await _context.PIR.Include(p=>p.Supplier)
                         .Where(p => p.IsActive == true)
                         .Where(p => start == null || (p.Date >= start))
                         .Where(p => end == null || (p.Date <= end))
@@ -248,6 +256,8 @@ namespace DigitalPIR.Server.Controllers
                             PIRID = s.PIRID,
                             ControlNumber = s.ControlNumber,
                             Status = s.Status,
+                            ScrapAt = s.ScrapAt,
+                            Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
                             FollowUpStatus = s.FollowUpStatus,
                             MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
                             Date = s.Date,
@@ -267,32 +277,6 @@ namespace DigitalPIR.Server.Controllers
                 Pirs = templist,
                 TotalCount = Total
             });
-        }
-
-        protected bool GetByFS(int? FU, int pfu)
-        {
-            switch (FU)
-            {
-                case 0:
-                    return true;
-                case 1:
-                    return pfu >= 1;
-                case 3:
-                    return (pfu >= 3 && pfu != 8 && pfu != 7) ? true : pfu == 2;
-                case 2:
-                    return (pfu > 3 && pfu != 9 && pfu != 8 && pfu != 7) || pfu == 2;
-                case 10:
-                    return (pfu >= 4 && pfu != 9 && pfu != 8 && pfu != 7);
-                case 4:
-                    return (pfu >= 4 && pfu <= 6);
-                case 5:
-                    return (pfu >= 5 && pfu <= 6);
-                case 6:
-                    return pfu == 6;
-                default:
-                    return false;
-            }
-            return false;
         }
 
         [HttpGet("Inactives")]
@@ -315,6 +299,8 @@ namespace DigitalPIR.Server.Controllers
                     PIRID = s.PIRID,
                     ControlNumber = s.ControlNumber,
                     Status = s.Status,
+                    ScrapAt = s.ScrapAt,
+                    Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
                     FollowUpStatus = s.FollowUpStatus,
                     MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
                     Date = s.Date,

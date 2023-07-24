@@ -28,11 +28,11 @@ namespace DigitalPIR.Server.Models
         public Permits? UserTypesPermits { get; set; }
         public Permits? AlertTimePermits { get; set; }
 
-        public PirExtraPermits PirExtras { get; set; }
-        public PartStatusExtraPermits PartStatusExtras { get; set; }
-        public NgTicketsExtraPermits NgTicketsExtras { get; set; }
+        public PirExtraPermits? PirExtras { get; set; }
+        public PartStatusExtraPermits? PartStatusExtras { get; set; }
+        public NgTicketsExtraPermits? NgTicketsExtras { get; set; }
 
-        public DirectivesPermits Directives { get; set; }
+        public DirectivesPermits? Directives { get; set; }
 
         public int? WhenCanPirsBeSeen { get; set; }
 
