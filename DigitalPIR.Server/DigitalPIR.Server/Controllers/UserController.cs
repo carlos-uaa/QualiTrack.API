@@ -1,10 +1,12 @@
 ﻿using AutoMapper;
 using DigitalPIR.Server.DTOs;
+using DigitalPIR.Server.DTOs.UserNotFound;
 using DigitalPIR.Server.Models;
+using DocumentFormat.OpenXml.InkML;
 using Microsoft.AspNetCore.Cors;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using NuGet.Protocol.Core.Types;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -67,6 +69,32 @@ namespace DigitalPIR.Server.Controllers
                 .Include(p=>p.UserType).ThenInclude(p => p.UserTypesPermits)
                 .FirstOrDefaultAsync(x => x.ID == id);
             return user;
+        }
+
+        [HttpGet("ByObjectId")]
+        public async Task<ActionResult<Users>> GetUserByObject(string ObjectId, bool collections = false)
+        {
+
+            var userEntity = await context.Users.Where(p => p.UserPrincipalName!.ToLower() == ObjectId.ToLower()).FirstOrDefaultAsync();
+
+            if (collections)
+            {
+                if (userEntity != null)
+                {
+                    return Ok(mapper.Map<Users>(userEntity));
+
+                }
+
+                return NotFound();
+            }
+            else
+            {
+                if (userEntity != null)
+                {
+                    return Ok(mapper.Map<Users>(userEntity));
+                }
+                return NotFound();
+            }
         }
 
         [HttpPost]

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using DigitalPIR.Server.DTOs;
+using DigitalPIR.Server.DTOs.UserNotFound;
 using DigitalPIR.Server.Models;
 using DigitalPIR.Server.Models.PIR_Models;
 
@@ -59,6 +60,10 @@ namespace DigitalPIR.Server
 
             CreateMap<OverseasSupplierInformation, OverseasSupplierInformationDto>();
             CreateMap<OverseasSupplierInformationDto, OverseasSupplierInformation>();
+
+            CreateMap<UsersNotFound, UserNotFoundWithNavigationDetails>().ReverseMap();
+            CreateMap<UsersNotFound, UserNotFoundForCreation>().ReverseMap();
+            CreateMap<UsersNotFound, UserNotFoundForUpdateDto>().ReverseMap();
         }
     }
 }

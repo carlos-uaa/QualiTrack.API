@@ -37,6 +37,7 @@ namespace DigitalPIR.Server
         public DbSet<PartStatus> PartStatuses { get; set; }
         public DbSet<NGTicket> NGTickets { get; set; }
         public DbSet<AlertTimeLimit> AlertTimeLimits { get; set; }
+        public DbSet<UsersNotFound> UsersNotFound { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
