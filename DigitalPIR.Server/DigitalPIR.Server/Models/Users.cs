@@ -25,11 +25,11 @@ namespace DigitalPIR.Server.Models
         [Required]
         [MaxLength(100)]
         [StringLength(100)]
-        public string JobTitle { get; set; }
+        public string? JobTitle { get; set; }
 
         [Required]
-        public string Email { get; set; }
-        public string PhoneNumber { get; set; }
+        public string? Email { get; set; }
+        public string? PhoneNumber { get; set; }
 
         public int? UserTypeID { get; set; }
 

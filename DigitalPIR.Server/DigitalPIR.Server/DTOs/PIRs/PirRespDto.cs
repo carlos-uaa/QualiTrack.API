@@ -1,0 +1,42 @@
+﻿using DigitalPIR.Server.Models;
+
+namespace DigitalPIR.Server.DTOs
+{
+    public class PirRespDto
+    {
+        public int PIRID { get; set; }
+
+        public string? ControlNumber { get; set; }
+
+        public int Status { get; set; }
+
+        public UsrPirResp MadeBy { get; set; }
+
+        public DateTime Date { get; set; }
+        public DateTime LastMoveDate { get; set; }
+        public DateTime LimitDate { get; set; }
+        public DateTime _3rdLevelEscalationDate { get; set; } = DateTime.Now;
+
+        public bool _3rdLevelEscalation { get; set; } = false;
+
+        public int FollowUpStatus { get; set; }
+
+        public int? ScrapAt { get; set; }
+
+        public SuppPirResp? Supplier { get; set; }
+    }
+
+    public class UsrPirResp
+    {
+        public int UserID { get; set; }
+        public string DisplayName { get; set; }
+    }
+
+    public class SuppPirResp
+    {
+        public int SupplierID { get; set; }
+        public string SupplierNumber { get; set; }
+        public string CountryCode { get; set; }
+        public string SupplierName { get; set; }
+    }
+}

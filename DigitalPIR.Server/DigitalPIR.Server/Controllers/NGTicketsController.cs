@@ -31,69 +31,50 @@ namespace DigitalPIR.Server.Controllers
 
         // GET: NGTickets
         [HttpGet]
-        public async Task<ActionResult<NGtktPaginationDto>> Index(int position, int uid, int page, double entries, string? filter, DateTime? start, DateTime? end)
+        public async Task<ActionResult<NGtktPaginationDto>> Index(int uid, int page, double entries, string? filter, DateTime? start, DateTime? end)
         {
             List<NgTktDto> tickets;
             int Total;
 
-            switch (position)
-            {
-                case 1:
-                case 2:
-                    Total = _context.NGTickets.Count(p => p.IsActive == true && p.To.UserID == uid);
-                    tickets = await _context.NGTickets
-                        .Where(p => p.IsActive == true)
-                        .Where(p => p.To.UserID == uid)
-                        .Where(p => p.Status != 0 && p.Status != 2)
-                        .Where(p => start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
-                        .Where(p => end == null || (p.JudgeDate <= end || p.MovePartsDate <= end))
-                        .Where(p => filter == null
-                        || p.Part.IndexOf(filter) > -1
-                        || p.Model.IndexOf(filter) > -1
-                        || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
-                        || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1))
-                        .Skip((page - 1) * (int)entries)
-                        .Take((int)entries)
-                        .Select(s => new NgTktDto
-                        {
-                            TicketID = s.TicketID,
-                            To = s.To != null ? new UsrPrtStsResp { UserID = s.To.UserID, DisplayName = s.To.DisplayName } : null,
-                            Status = s.Status,
-                            Part = s.Part,
-                            Judgement = s.Judgement,
-                            MadeBy = s.MadeBy != null ? new UsrPrtStsResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName } : null,
-                            Model = s.Model,
-                            JudgeDate = s.JudgeDate,
-                            MovePartsDate = s.MovePartsDate
-                        }).ToListAsync();
+            Users user = await _context.Users.Include(p => p.UserType).FirstOrDefaultAsync(p => p.UserID == uid);
 
-                    break;
-                default:
-                    Total = _context.NGTickets.Count(p => p.IsActive == true && p.To.UserID == uid);
-                    tickets = await _context.NGTickets.Where(p => p.IsActive == true).Where(p => p.MadeBy.UserID == uid)
-                        .Where(p => start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
-                        .Where(p => end == null || (p.JudgeDate <= end || p.MovePartsDate <= end))
-                        .Where(p => filter == null
-                        || p.Part.IndexOf(filter) > -1
-                        || p.Model.IndexOf(filter) > -1
-                        || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
-                        || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1))
-                        .Skip((page - 1) * (int)entries)
-                        .Take((int)entries)
-                        .Select(s => new NgTktDto
-                        {
-                            TicketID = s.TicketID,
-                            To = s.To != null ? new UsrPrtStsResp { UserID = s.To.UserID, DisplayName = s.To.DisplayName } : null,
-                            Status = s.Status,
-                            Part = s.Part,
-                            Judgement = s.Judgement,
-                            MadeBy = s.MadeBy != null ? new UsrPrtStsResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName } : null,
-                            Model = s.Model,
-                            JudgeDate = s.JudgeDate,
-                            MovePartsDate = s.MovePartsDate
-                        }).ToListAsync();
-                    break;
-            }
+            Total = _context.NGTickets.Where(p => p.IsActive == true)
+                .Where(p => (user.UserType.NgTicketsExtras.CanAnalyzeNgTickets && p.To.UserID == uid && p.Status != 0)
+                || (user.UserType.NgTicketsPermits.Create && p.MadeBy.UserID == uid))
+                .Where(p => start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
+                .Where(p => end == null || (p.JudgeDate <= end || p.MovePartsDate <= end))
+                .Where(p => filter == null
+                || p.Part.IndexOf(filter) > -1
+                || p.Model.IndexOf(filter) > -1
+                || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
+                || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1)).Count();
+
+
+            tickets = await _context.NGTickets
+                .Where(p => p.IsActive == true)
+                .Where(p => (user.UserType.NgTicketsExtras.CanAnalyzeNgTickets && p.To.UserID == uid && p.Status != 0) 
+                || (user.UserType.NgTicketsPermits.Create && p.MadeBy.UserID == uid ))
+                .Where(p => start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
+                .Where(p => end == null || (p.JudgeDate <= end || p.MovePartsDate <= end))
+                .Where(p => filter == null
+                || p.Part.IndexOf(filter) > -1
+                || p.Model.IndexOf(filter) > -1
+                || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
+                || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1))
+                .Skip((page - 1) * (int)entries)
+                .Take((int)entries)
+                .Select(s => new NgTktDto
+                {
+                    TicketID = s.TicketID,
+                    To = s.To != null ? new UsrPrtStsResp { UserID = s.To.UserID, DisplayName = s.To.DisplayName } : null,
+                    Status = s.Status,
+                    Part = s.Part,
+                    Judgement = s.Judgement,
+                    MadeBy = s.MadeBy != null ? new UsrPrtStsResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName } : null,
+                    Model = s.Model,
+                    JudgeDate = s.JudgeDate,
+                    MovePartsDate = s.MovePartsDate
+                }).ToListAsync();
 
             return Ok(new NGtktPaginationDto
             {
@@ -576,7 +557,7 @@ namespace DigitalPIR.Server.Controllers
                 try
                 {
                     entry.Status = tkt.Status;
-                    entry.Judgement = tkt.Judgement.Value;
+                    entry.Judgement = tkt.Judgement ?? entry.Judgement;
 
                     switch (entry.Status)
                     {

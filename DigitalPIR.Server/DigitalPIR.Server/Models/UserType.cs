@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 
 namespace DigitalPIR.Server.Models
 {
@@ -25,6 +26,16 @@ namespace DigitalPIR.Server.Models
         public Permits? SupplierPermits { get; set; }
         public Permits? UsersPermits { get; set; }
         public Permits? UserTypesPermits { get; set; }
+        public Permits? AlertTimePermits { get; set; }
+        public Permits? LocationPermits { get; set; }
+
+        public PirExtraPermits? PirExtras { get; set; }
+        public PartStatusExtraPermits? PartStatusExtras { get; set; }
+        public NgTicketsExtraPermits? NgTicketsExtras { get; set; }
+
+        public DirectivesPermits? Directives { get; set; }
+
+        public int? WhenCanPirsBeSeen { get; set; }
 
         public int Position { get; set; }
 
@@ -33,5 +44,41 @@ namespace DigitalPIR.Server.Models
         [Required]
         public bool IsActive { get; set; }
 
+    }
+
+    [Owned]
+    public class PirExtraPermits
+    {
+        public bool CanSendToStaff { get; set; }
+        public bool CanAnalyzeStaff { get; set; }
+        public bool CanUpdateTally { get; set; }
+        public bool CanAnalyzeSupplier { get; set; }
+        public bool CanUploadPS { get; set; }
+        public bool CanUploadCdCp { get; set; }
+        public bool CanMarkAsSendParts { get; set; }
+        public bool CanMarkAsPirComplete { get; set; }
+        public bool CanMarkAsEscalation { get; set; }
+        public bool CanAnalyze8DFiles { get; set; }
+    }
+
+    [Owned]
+    public class PartStatusExtraPermits
+    {
+        public bool CanMarkAsPartsMovedToReciving { get; set; }
+        public bool CanMarkAsPartsPacked { get; set; }
+        public bool CanUploadFiles { get; set; }
+    }
+
+    [Owned]
+    public class NgTicketsExtraPermits
+    {
+        public bool CanAnalyzeNgTickets { get; set; }
+        public bool CanMarkAsPartsMovedToWarehouse { get; set; }
+    }
+
+    [Owned]
+    public class DirectivesPermits
+    {
+        public bool CanUpdateDates { get; set; }
     }
 }
