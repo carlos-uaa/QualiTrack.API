@@ -44,6 +44,11 @@ namespace DigitalPIR.Server.Controllers
                 .Include(p=>p.SupplierPermits)
                 .Include(p=>p.UsersPermits)
                 .Include(p=>p.UserTypesPermits)
+                .Include(p=>p.AlertTimePermits)
+                .Include(p=>p.LocationPermits)
+                .Include(p=>p.PirExtras)
+                .Include(p=>p.PartStatusExtras)
+                .Include(p=>p.NgTicketsExtras)
                 .FirstOrDefaultAsync(x => x.UserTypeID == id);
         }
 
