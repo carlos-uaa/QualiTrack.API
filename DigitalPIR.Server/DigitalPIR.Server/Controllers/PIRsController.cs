@@ -144,48 +144,6 @@ namespace DigitalPIR.Server.Controllers
 
             switch (usr.UserType.Position)
             {
-                case 1:
-                    //Total = _context.PIR.Where(p => p.IsActive == true).Where(p => FollowSts == null || p.FollowUpStatus == FollowSts).Where(p => StsFilter == 4 || StsFilter == p.Status).Where(p => start == null || (p.Date >= start)).Where(p => end == null || (p.Date <= end)).Where(p => p.Staff.UserID == id).Where(p => filter == null || p.ControlNumber.IndexOf(filter) > -1 || p.MadeBy.DisplayName.IndexOf(filter) > -1).Where(p => (usr.UserType.PirPermits.Create && p.MadeBy.UserID == id) || !usr.UserType.PirPermits.Create).Count();
-                    var temp1 = await _context.PIR
-                        .Where(p => p.IsActive == true)
-                        .Where(p => start == null || (p.Date >= start))
-                        .Where(p => end == null || (p.Date <= end))
-                        .Where(p => (usr.UserType.PirExtras.CanAnalyzeStaff && p.Staff.UserID == id) || !usr.UserType.PirExtras.CanAnalyzeStaff)
-                        .Where(p => StsFilter == 4 || StsFilter == p.Status)
-                        .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts)
-                        .Where(p =>
-                            (WCPBS == 0)
-                            || (WCPBS == 1 && p.FollowUpStatus >= 1)
-                            || (WCPBS == 3 && ((p.FollowUpStatus >= 3 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
-                            || (WCPBS == 2 && ((p.FollowUpStatus > 3 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
-                            || (WCPBS == 10 && (p.FollowUpStatus >= 4 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7))
-                            || (WCPBS == 4 && p.FollowUpStatus >= 4 && p.FollowUpStatus <= 6)
-                            || (WCPBS == 5 && p.FollowUpStatus >= 5 && p.FollowUpStatus <= 6)
-                            || (WCPBS == 6 && p.FollowUpStatus == 6)
-                         )
-                        .Where(p => filter == null
-                        || p.ControlNumber.IndexOf(filter) > -1
-                        || p.MadeBy.DisplayName.IndexOf(filter) > -1
-                        )
-                        .Select(s => new PirRespDto
-                        {
-                            PIRID = s.PIRID,
-                            ControlNumber = s.ControlNumber,
-                            Status = s.Status,
-                            ScrapAt = s.ScrapAt,
-                            Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
-                            FollowUpStatus = s.FollowUpStatus,
-                            MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
-                            Date = s.Date,
-                            LimitDate = s.LimitDate,
-                            LastMoveDate = s.LastMoveDate,
-                            _3rdLevelEscalation = s._3rdLevelEscalation,
-                            _3rdLevelEscalationDate = s._3rdLevelEscalationDate
-                        }).ToListAsync();
-
-                    Total += temp1.Count;
-                    templist.AddRange(temp1);
-                    break;
                 case 3:
                     //Total = _context.PIR.Where(p => p.IsActive == true).Where(p => FollowSts == null || p.FollowUpStatus == FollowSts).Where(p => StsFilter == 4 || StsFilter == p.Status).Where(p => p.FollowUpStatus >= 3).Where(p => start == null || (p.Date >= start)).Where(p => end == null || (p.Date <= end)).Where(p => p.CompanyStaff.UserID == id).Where(p => filter == null || p.ControlNumber.IndexOf(filter) > -1 || p.MadeBy.DisplayName.IndexOf(filter) > -1).Where(p => (usr.UserType.PirPermits.Create && p.MadeBy.UserID == id) || !usr.UserType.PirPermits.Create).Count();
                     var temp2 = await _context.PIR
@@ -269,6 +227,47 @@ namespace DigitalPIR.Server.Controllers
 
                     Total += temp3.Count;
                     templist.AddRange(temp3);
+                    break;
+                default:
+                    var temp1 = await _context.PIR
+                        .Where(p => p.IsActive == true)
+                        .Where(p => start == null || (p.Date >= start))
+                        .Where(p => end == null || (p.Date <= end))
+                        .Where(p => (usr.UserType.PirExtras.CanAnalyzeStaff && p.Staff.UserID == id) || !usr.UserType.PirExtras.CanAnalyzeStaff)
+                        .Where(p => StsFilter == 4 || StsFilter == p.Status)
+                        .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts)
+                        .Where(p =>
+                            (WCPBS == 0)
+                            || (WCPBS == 1 && p.FollowUpStatus >= 1)
+                            || (WCPBS == 3 && ((p.FollowUpStatus >= 3 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
+                            || (WCPBS == 2 && ((p.FollowUpStatus > 3 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
+                            || (WCPBS == 10 && (p.FollowUpStatus >= 4 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7))
+                            || (WCPBS == 4 && p.FollowUpStatus >= 4 && p.FollowUpStatus <= 6)
+                            || (WCPBS == 5 && p.FollowUpStatus >= 5 && p.FollowUpStatus <= 6)
+                            || (WCPBS == 6 && p.FollowUpStatus == 6)
+                         )
+                        .Where(p => filter == null
+                        || p.ControlNumber.IndexOf(filter) > -1
+                        || p.MadeBy.DisplayName.IndexOf(filter) > -1
+                        )
+                        .Select(s => new PirRespDto
+                        {
+                            PIRID = s.PIRID,
+                            ControlNumber = s.ControlNumber,
+                            Status = s.Status,
+                            ScrapAt = s.ScrapAt,
+                            Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
+                            FollowUpStatus = s.FollowUpStatus,
+                            MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
+                            Date = s.Date,
+                            LimitDate = s.LimitDate,
+                            LastMoveDate = s.LastMoveDate,
+                            _3rdLevelEscalation = s._3rdLevelEscalation,
+                            _3rdLevelEscalationDate = s._3rdLevelEscalationDate
+                        }).ToListAsync();
+
+                    Total += temp1.Count;
+                    templist.AddRange(temp1);
                     break;
             }
             templist = templist.Skip((page - 1) * (int)entries).Take((int)entries).ToList();
