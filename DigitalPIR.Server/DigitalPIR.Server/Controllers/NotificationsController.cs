@@ -37,7 +37,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("{userID}", Name = "getNotification")]
         public async Task<ActionResult<List<Notification>>> Get(int userID)
         {
-           return await context.Notifications.Include(p=>p.Staff).Where(x => x.Staff.UserID == userID).ToListAsync();
+           return await context.Notifications.Where(x => x.Staff.UserID == userID).Include(p=>p.Staff).ToListAsync();
         }
 
         [HttpPost]
