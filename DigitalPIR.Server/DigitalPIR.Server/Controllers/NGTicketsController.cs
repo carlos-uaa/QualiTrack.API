@@ -33,10 +33,11 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<NGtktPaginationDto>> Index(int uid, int page, double entries, string? filter, DateTime? start, DateTime? end)
         {
-            List<NgTktDto> tickets;
+            List<NgTktDto> tickets = new List<NgTktDto>();
             int Total;
 
-            Users user = await _context.Users.Include(p => p.UserType).FirstOrDefaultAsync(p => p.UserID == uid);
+            Users user = await _context.Users.Include(p => p.UserType).ThenInclude(p => p.NgTicketsPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.NgTicketsExtras).FirstOrDefaultAsync(p => p.UserID == uid);
 
             Total = _context.NGTickets.Where(p => p.IsActive == true)
                 .Where(p => (user.UserType.NgTicketsExtras.CanAnalyzeNgTickets && p.To.UserID == uid && p.Status != 0)
