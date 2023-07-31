@@ -495,6 +495,13 @@ namespace DigitalPIR.Server.Controllers
         //[ValidateAntiForgeryToken]
         public async Task<ActionResult<int>> Create([FromForm] PostPirDataDto request)
         {
+
+             string year;
+             string consecutive = "";
+             string LastCN = "";
+             string LastCNyear = "";
+             int LastCNInt = 0;
+
             List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.PartsString);
             AlertTimeLimit times = new AlertTimeLimit();
             times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1);
@@ -521,6 +528,25 @@ namespace DigitalPIR.Server.Controllers
             {
                 _pir.ShippingInformation = null;
             }
+
+            year = request.pir.Date.ToString("yy");
+
+            if (_context.PIR.Where(p => p.Status != 3).Count() != 0 || _context.PIR.Where(p => p.IsActive == true).Count() >= 1)
+            {
+                LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 5 && p.ControlNumber.Substring(1, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
+
+                string[] LastConsecutive = LastCN.Split("-");
+                //LastConsecutive = LastCN.Substring(6, 9);
+                LastCNInt = Int32.Parse(LastConsecutive[1]);
+                LastCNInt++;
+                consecutive = LastCNInt.ToString().PadLeft(4, '0');
+            }
+            else
+            {
+                consecutive = "0001";
+            }
+
+            _pir.ControlNumber = request.pir.ControlNumber + "-" + consecutive;
 
 
             foreach (var item in revieweds)

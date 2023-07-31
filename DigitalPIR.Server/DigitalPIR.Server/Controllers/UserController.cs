@@ -2,6 +2,7 @@
 using DigitalPIR.Server.DTOs;
 using DigitalPIR.Server.DTOs.UserNotFound;
 using DigitalPIR.Server.Models;
+using DigitalPIR.Server.Models.PIR_Models;
 using DocumentFormat.OpenXml.InkML;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
@@ -71,6 +72,7 @@ namespace DigitalPIR.Server.Controllers
                 .Include(p=>p.UserType).ThenInclude(p => p.PirExtras)
                 .Include(p=>p.UserType).ThenInclude(p => p.NgTicketsExtras)
                 .Include(p=>p.UserType).ThenInclude(p => p.PartStatusExtras)
+                .Include(p => p.UserType).ThenInclude(p => p._8DPermits)
                 .FirstOrDefaultAsync(x => x.ID == id);
             return user;
         }
@@ -79,7 +81,26 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult<Users>> GetUserByObject(string ObjectId, bool collections = false)
         {
 
-            var userEntity = await context.Users.Where(p => p.UserPrincipalName!.ToLower() == ObjectId.ToLower()).FirstOrDefaultAsync();
+            var userEntity = await context.Users.Where(p => p.UserPrincipalName!.ToLower() == ObjectId.ToLower())
+                .Include(p => p.UserType)
+                .ThenInclude(p => p.AreasPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.CompaniesPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.ContactsPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.DefectsPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.ModelsPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.NgTicketsPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.PartPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.PirPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.PlantsPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.SupplierPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.UsersPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.UserTypesPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.AlertTimePermits)
+                .Include(p => p.UserType).ThenInclude(p => p.LocationPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.PirExtras)
+                .Include(p => p.UserType).ThenInclude(p => p.NgTicketsExtras)
+                .Include(p => p.UserType).ThenInclude(p => p.PartStatusExtras)
+                .Include(p => p.UserType).ThenInclude(p => p._8DPermits).FirstOrDefaultAsync();
 
             if (collections)
             {
