@@ -513,7 +513,7 @@ namespace DigitalPIR.Server.Controllers
             _pir.Model = await _context.VehicleModels.FirstOrDefaultAsync(m => m.ModelID == request.pir.ModelID);
             _pir.Category = await _context.DefectsCategories.FirstOrDefaultAsync(d => d.DefectID == request.pir.CategoryID);
             _pir.Supplier = await _context.Suppliers.FirstOrDefaultAsync(d => d.SupplierID == request.pir.SupplierID);
-            _pir.LastMoveDate = _pir.Date;
+            _pir.LastMoveDate = DateTime.Now;
             _pir.LimitDate = _pir.LastMoveDate.AddHours(3);
             _pir.OutOfLimitNotified = false;
             _pir.FollowUpStatus = 0;
