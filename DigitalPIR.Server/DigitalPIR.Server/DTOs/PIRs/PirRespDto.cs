@@ -11,6 +11,7 @@ namespace DigitalPIR.Server.DTOs
         public int Status { get; set; }
 
         public UsrPirResp MadeBy { get; set; }
+        public UsrPirResp Staff { get; set; }
 
         public DateTime Date { get; set; }
         public DateTime LastMoveDate { get; set; }
