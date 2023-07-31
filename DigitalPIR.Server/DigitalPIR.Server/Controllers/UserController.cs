@@ -31,15 +31,31 @@ namespace DigitalPIR.Server.Controllers
             //return await context.Users.ToListAsync();
         }
 
-        [HttpGet("GetTandE")] //Gets the engineers or the technitians
-        public async Task<ActionResult<List<Users>>> GetSpecifics(string? search)
+        [HttpGet("GetforNG")]
+        public async Task<ActionResult<List<Users>>> GetforNG(string? search)
         {
             if (search == null)
                 return NotFound();
 
             return await context.Users.Include(c => c.UserType)
-                .Where(p=>p.DisplayName.IndexOf(search) > -1)
-                .Where(p=>p.UserType.Position == 1 || p.UserType.Position == 2).Where(p => p.IsActive == true)
+                .Where(p => p.DisplayName.IndexOf(search) > -1)
+                .Where(p => p.UserType.NgTicketsExtras.CanAnalyzeNgTickets).Where(p => p.IsActive == true)
+                .Select(s => new Users
+                {
+                    UserID = s.UserID,
+                    DisplayName = s.DisplayName,
+                    Email = s.Email
+                })
+                .ToListAsync();
+
+            //return await context.Users.ToListAsync();
+        }
+
+        [HttpGet("CreatePirs")]
+        public async Task<ActionResult<List<Users>>> GetSpecifics()
+        {
+            return await context.Users.Include(c => c.UserType)
+                .Where(p=>p.UserType.PirPermits.Create).Where(p=>p.IsActive==true)
                 .Select(s=>new Users
                 {
                     UserID = s.UserID,
