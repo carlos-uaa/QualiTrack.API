@@ -47,6 +47,188 @@ namespace DigitalPIR.Server
              * The rest of the data unless it's wanted as a feature
              */
 
+            //Admin UserType
+
+            //modelBuilder.Entity<UserType>().HasData(
+            //new UserType
+            //{
+            //    UserTypeID = 1,
+            //    Description = "Admin",
+            //    WhenCanPirsBeSeen = 0,
+            //    Position = 0,
+            //    RelationID = null,
+            //    IsActive = true,
+
+            //    PirPermits = new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 1,
+            //    },
+
+            //    _8DPermits = new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 2,
+            //    },
+
+            //    PartPermits = new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 3,
+            //    },
+
+            //    AreasPermits = new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 4,
+            //    },
+
+            //    CompaniesPermits = new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 5,
+            //    },
+
+            //    ContactsPermits = new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 6,
+            //    },
+
+            //    DefectsPermits = new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 7,
+            //    },
+
+            //    NgTicketsPermits = new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 8,
+            //    },
+
+            //    ModelsPermits = new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 9,
+            //    },
+
+            //    PlantsPermits = new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 10,
+            //    },
+
+            //    SupplierPermits = new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 11,
+            //    },
+
+            //    UserTypesPermits = new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 12,
+            //    },
+
+            //    AlertTimePermits = new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 13,
+            //    },
+
+            //    LocationPermits = new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 14,
+            //    },
+
+            //    PirExtras = new PirExtraPermits
+            //    {
+            //        CanSendToStaff = true,
+            //        CanAnalyzeStaff = true,
+            //        CanUpdateTally = true,
+            //        CanAnalyzeSupplier = true,
+            //        CanUploadPS = true,
+            //        CanUploadCdCp = true,
+            //        CanMarkAsSendParts = true,
+            //        CanMarkAsPirComplete = true,
+            //        CanMarkAsEscalation =true,
+            //        CanAnalyze8DFiles = true
+            //    },
+
+            //    PartStatusExtras = new PartStatusExtraPermits
+            //    {
+            //        CanMarkAsPartsMovedToReciving = true,
+            //        CanMarkAsPartsPacked = true,
+            //        CanUploadFiles = true
+            //    },
+
+            //    NgTicketsExtras = new NgTicketsExtraPermits
+            //    {
+            //        CanAnalyzeNgTickets = true,
+            //        CanMarkAsPartsMovedToWarehouse = true
+            //    }
+            //});
+
+            //AlerTimeLimits
+
             modelBuilder.Entity<AlertTimeLimit>().HasData(
             new AlertTimeLimit{
                 AlertTimeID = 1,
