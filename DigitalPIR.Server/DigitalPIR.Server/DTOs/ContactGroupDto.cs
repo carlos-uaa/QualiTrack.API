@@ -6,6 +6,6 @@ namespace DigitalPIR.Server.DTOs
     {
         public ICollection<int>? Contacts { get; set; }
 
-        public string Description { get; set; }
+        public string? Description { get; set; }
     }
 }

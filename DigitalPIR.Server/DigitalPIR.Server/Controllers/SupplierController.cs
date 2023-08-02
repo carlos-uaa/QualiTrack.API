@@ -42,17 +42,19 @@ namespace DigitalPIR.Server.Controllers
                 SupplierNumber = supplier.SupplierNumber,
                 Contacts = new ContactGroup
                 {
-                    Description = supplier.Contacts.Description,
+                    Description = supplier.Contacts.Description??string.Empty,
                     Contacts = new List<Users>()
                 },
                 IsActive = true
             };
 
-
-            for(int i=0; i<supplier.Contacts.Contacts.Count; i++)
+            if (supplier.Contacts.Contacts != null)
             {
-                _supplier.Contacts.Contacts.Add(
-                    await context.Users.FirstOrDefaultAsync(e=> e.UserID == supplier.Contacts.Contacts.ToList()[i]));
+                for (int i = 0; i < supplier.Contacts.Contacts.Count; i++)
+                {
+                    _supplier.Contacts.Contacts.Add(
+                        await context.Users.FirstOrDefaultAsync(e => e.UserID == supplier.Contacts.Contacts.ToList()[i]));
+                }
             }
 
             _supplier.IsActive = true;
@@ -73,16 +75,20 @@ namespace DigitalPIR.Server.Controllers
             _supplier.CountryCode = supplier.CountryCode;
             if (_supplier.Contacts == null)
                 _supplier.Contacts = new ContactGroup();
-            _supplier.Contacts.Description = supplier.Contacts.Description;
+            _supplier.Contacts.Description = supplier.Contacts.Description ?? string.Empty;
 
-            var someList = new List<Users>(); 
+            var someList = new List<Users>();
 
-            foreach(var ids in supplier.Contacts.Contacts)
+            if (supplier.Contacts.Contacts != null)
             {
-                someList.Add(context.Users.Find(ids));
+                foreach (var ids in supplier.Contacts.Contacts)
+                {
+                    someList.Add(context.Users.Find(ids));
+                }
+                _supplier.Contacts.Contacts = someList;
             }
 
-            _supplier.Contacts.Contacts = someList;
+            
 
 
             await context.SaveChangesAsync();

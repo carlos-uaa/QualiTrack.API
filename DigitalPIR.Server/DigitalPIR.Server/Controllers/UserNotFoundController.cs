@@ -45,7 +45,7 @@ namespace DigitalPIR.Server.Controllers
             var UserToReturn = _mapper.Map<UsersNotFound>(finaluser);
             await _context.SaveChangesAsync();
 
-            var emailMessage = _email.CreateEmailMessage("carlosgames111@gmail.com", $"This user tried to login in Digital PIR: {finaluser.ObjectId} with this Name: {finaluser.Name}");
+            var emailMessage = _email.CreateEmailMessage("Compas.Cdms@compas-mx.com", $"This user tried to login in Digital PIR: {finaluser.ObjectId} with this Name: {finaluser.Name}");
             _email.Send(emailMessage);
 
             return Ok(UserToReturn);

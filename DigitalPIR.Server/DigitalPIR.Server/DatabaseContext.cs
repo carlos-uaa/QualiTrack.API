@@ -209,7 +209,7 @@ namespace DigitalPIR.Server
             //        CanUploadCdCp = true,
             //        CanMarkAsSendParts = true,
             //        CanMarkAsPirComplete = true,
-            //        CanMarkAsEscalation =true,
+            //        CanMarkAsEscalation = true,
             //        CanAnalyze8DFiles = true
             //    },
 
