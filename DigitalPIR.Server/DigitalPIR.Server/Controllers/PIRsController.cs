@@ -904,9 +904,10 @@ namespace DigitalPIR.Server.Controllers
 
         [HttpPatch("3rdLevelEscalation")]
         [EnableCors]
-        public async Task<ActionResult> Set3rdLevelEscalation(PatchIfNotified request)
+        public async Task<ActionResult> Set3rdLevelEscalation(Patch3rdLevelEscalation request)
         {
             var _pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+            var usr = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.UserID);
 
             _pir._3rdLevelEscalation = request.state;
             _pir._3rdLevelEscalationDate = DateTime.Now;
@@ -916,7 +917,7 @@ namespace DigitalPIR.Server.Controllers
             _context.Add(new PIR_ActionHistory
             {
                 Pir = _pir,
-                EditedBy = _pir.MadeBy,
+                EditedBy = usr,
                 Type = 12,
                 ActionType = 0,
                 Message = "The PIR was set in 3rd Level Escalation",
@@ -1169,6 +1170,7 @@ namespace DigitalPIR.Server.Controllers
     {
         public int PIRID { get; set; }
         public bool state { get; set; }
+        public int UserID { get; set; }
     }
 
     public class PatchPartsReturn
