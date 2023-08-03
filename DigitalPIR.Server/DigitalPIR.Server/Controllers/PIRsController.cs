@@ -508,8 +508,10 @@ namespace DigitalPIR.Server.Controllers
 
             PIR _pir = mapper.Map<PIR>(request.pir);
             string host = Request.Host.ToString();
+            string protocol;
+            if (Request.IsHttps) { protocol = "https://"; } else { protocol = "http://"; }
             string directory = System.IO.Path.Combine("Resources", _pir.ControlNumber);
-            string dbPath = System.IO.Path.Combine(host, directory);
+            string dbPath = $"{protocol}{host}/Resources/{_pir.ControlNumber}";
             string basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
 
             _pir.Company = await _context.Companies.Include(c => c.Flags).FirstOrDefaultAsync(c => c.CompanyID == request.pir.CompanyID);
@@ -678,8 +680,10 @@ namespace DigitalPIR.Server.Controllers
             //pir.Parts = tp; pir.Resources = tr; pir.PIRID = tid;
 
             string host = Request.Host.ToString();
+            string protocol;
+            if (Request.IsHttps) { protocol = "https://"; } else { protocol = "http://"; }
             string directory = System.IO.Path.Combine("Resources", pir.ControlNumber);
-            string dbPath = System.IO.Path.Combine(host, directory);
+            string dbPath = $"{protocol}{host}/Resources/{pir.ControlNumber}";
             string basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
 
             pir.Company = await _context.Companies.Include(c => c.Flags).FirstOrDefaultAsync(c => c.CompanyID == request.pir.CompanyID);

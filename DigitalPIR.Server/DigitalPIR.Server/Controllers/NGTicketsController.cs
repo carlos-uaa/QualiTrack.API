@@ -254,8 +254,10 @@ namespace DigitalPIR.Server.Controllers
             if (tkt.Evidence != null)
             {
                 string host = Request.Host.ToString();
+                string protocol;
+                if (Request.IsHttps) { protocol = "https://"; } else { protocol = "http://"; }
                 string directory = System.IO.Path.Combine("NgTicketsMedia", tkt.Part + tkt.JudgeDate.Value.ToString("'_'yyyyMMdd'_'HHmm"));
-                string dbPath = System.IO.Path.Combine(host, directory);
+                string dbPath = $"{protocol}{host}/NgTicketsMedia/{tkt.Part + tkt.JudgeDate.Value.ToString("'_'yyyyMMdd'_'HHmm")}";
                 string basePath = System.IO.Path.Combine(_env.ContentRootPath, "wwwroot", directory);
 
                 try
@@ -378,8 +380,10 @@ namespace DigitalPIR.Server.Controllers
                     {
                         string oldDir = Path.Combine(_env.ContentRootPath, "wwwroot", "NgTicketsMedia", oldPath);
                         string host = Request.Host.ToString();
+                        string protocol;
+                        if (Request.IsHttps) { protocol = "https://"; } else { protocol = "http://"; }
                         string directory = System.IO.Path.Combine("NgTicketsMedia", newPath);
-                        string dbPath = System.IO.Path.Combine(host, directory);
+                        string dbPath = $"{protocol}{host}/NgTicketsMedia/{newPath}";
                         string basePath = System.IO.Path.Combine(_env.ContentRootPath, "wwwroot", directory);
 
                         try

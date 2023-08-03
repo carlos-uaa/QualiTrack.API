@@ -8,7 +8,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:5223;https://localhost:7225"
+      "applicationUrl": "https://localhost:7225;http://localhost:5223"
     },
     "IIS Express": {
       "commandName": "IISExpress",

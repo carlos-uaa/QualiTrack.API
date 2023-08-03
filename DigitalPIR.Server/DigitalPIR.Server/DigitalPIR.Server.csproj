@@ -34,6 +34,7 @@
 		<PackageReference Include="QRCoder" Version="1.4.0" />
     </ItemGroup>
   <ItemGroup>
+    <Folder Include="Migrations\" />
     <Folder Include="uploads\8Dattachments\" />
     <Folder Include="uploads\attachents\" />
     <Folder Include="uploads\documentation\CDCP\" />
