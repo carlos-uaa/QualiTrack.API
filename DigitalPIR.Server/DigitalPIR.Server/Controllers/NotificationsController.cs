@@ -210,10 +210,10 @@ namespace DigitalPIR.Server.Controllers
                 }
                 await context.SaveChangesAsync();
             }
-            else
-            {
-                return NotFound();
-            }
+            //else
+            //{
+            //    return NotFound();
+            //}
 
             return Ok();
         }
