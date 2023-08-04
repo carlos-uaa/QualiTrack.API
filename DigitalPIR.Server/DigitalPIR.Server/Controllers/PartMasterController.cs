@@ -81,7 +81,7 @@ namespace DigitalPIR.Server.Controllers
 
                 if (part.CompasStaff != null)
                 {
-                    spd.CompasStaff = new UserPartDto { UserID = part.CompasStaff.UserID, DisplayName = part.CompasStaff.DisplayName };
+                    spd.CompasStaff = new UserPartDto { UserID = part.CompasStaff.UserID, DisplayName = part.CompasStaff.DisplayName ,Email = part.CompasStaff.Email, PhoneNumber = part.CompasStaff.PhoneNumber };
 
                     if (part.CompasStaff.UserType != null)
                         spd.CompasStaff.UserType = new UtypePartDto { Description = part.CompasStaff.UserType.Description };
@@ -89,7 +89,7 @@ namespace DigitalPIR.Server.Controllers
 
                 if (part.MotherCompanyStaff != null)
                 {
-                    spd.MotherCompanyStaff = new UserPartDto { UserID = part.MotherCompanyStaff.UserID, DisplayName = part.MotherCompanyStaff.DisplayName};
+                    spd.MotherCompanyStaff = new UserPartDto { UserID = part.MotherCompanyStaff.UserID, DisplayName = part.MotherCompanyStaff.DisplayName ,Email = part.MotherCompanyStaff.Email, PhoneNumber = part.MotherCompanyStaff.PhoneNumber };
 
                     if (part.MotherCompanyStaff.UserType != null)
                         spd.MotherCompanyStaff.UserType = new UtypePartDto { Description = part.MotherCompanyStaff.UserType.Description };
