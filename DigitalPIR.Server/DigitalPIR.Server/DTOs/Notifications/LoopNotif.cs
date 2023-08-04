@@ -2,7 +2,8 @@
 {
     public class LoopNotif
     {
-        public int position { get; set; }
-        public NotificacionWMessageDto notificacion { get; set; }
+        public int? typeId { get; set; }
+        public int? position { get; set; }
+        public NotificacionWMessageDto notification { get; set; }
     }
 }

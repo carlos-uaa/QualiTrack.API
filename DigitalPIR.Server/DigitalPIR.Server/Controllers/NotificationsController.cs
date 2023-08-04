@@ -174,6 +174,50 @@ namespace DigitalPIR.Server.Controllers
             return Ok(_noti);
         }
 
+        [HttpPost("Many")]
+        public async Task<ActionResult> CreateMany(LoopNotif template)
+        {
+            var users = new List<Models.Users>();
+
+            if (template.position != null)
+            {
+                users = await context.Users.Include(p => p.UserType).Where(p => p.UserType.Position == template.position).ToListAsync();
+            }
+            else if (template.typeId != null)
+            {
+                users = await context.Users.Include(p => p.UserType).Where(p => p.UserType.UserTypeID == template.typeId).ToListAsync();
+            }
+            else
+            {
+                return BadRequest();
+            }
+
+            if (users.Any())
+            {
+                foreach(var user in users)
+                {
+                    var _noti = new Notification
+                    {
+                        MadeBy = template.notification.MadeBy,
+                        TargetRelation = template.notification.TargetRelation,
+                        NotificationType = template.notification.NotificationType,
+                        Message = template.notification.Message,
+                        Staff = user,
+                        IsAccepted = template.notification.IsAccepted,
+                        EntryDate = template.notification.EntryDate
+                    };
+                    context.Add(_noti);
+                }
+                await context.SaveChangesAsync();
+            }
+            else
+            {
+                return NotFound();
+            }
+
+            return Ok();
+        }
+
         [HttpPut]
         public async Task<ActionResult> Put(NotificationsDTO notification)
         {
