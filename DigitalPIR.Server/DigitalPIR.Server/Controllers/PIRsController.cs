@@ -515,7 +515,7 @@ namespace DigitalPIR.Server.Controllers
             string basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
 
             _pir.Company = await _context.Companies.Include(c => c.Flags).FirstOrDefaultAsync(c => c.CompanyID == request.pir.CompanyID);
-            _pir.CompanyStaff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.StaffUserID);
+            _pir.CompanyStaff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.CompanyStaffUserID);
             _pir.MadeBy = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.MadeByUserID);
             _pir.Staff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.StaffUserID);
             _pir.Model = await _context.VehicleModels.FirstOrDefaultAsync(m => m.ModelID == request.pir.ModelID);
@@ -533,22 +533,24 @@ namespace DigitalPIR.Server.Controllers
 
             year = request.pir.Date.ToString("yy");
 
-            if (_context.PIR.Where(p => p.Status != 3).Count() != 0 || _context.PIR.Where(p => p.IsActive == true).Count() >= 1)
-            {
-                LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 5 && p.ControlNumber.Substring(1, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
+            if (request.pir.Status != 3) {
+                if (_context.PIR.Where(p => p.Status != 3 && p.IsActive == true).Count() != 0)
+                {
+                    LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 5 && p.ControlNumber.Substring(1, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
 
-                string[] LastConsecutive = LastCN.Split("-");
-                //LastConsecutive = LastCN.Substring(6, 9);
-                LastCNInt = Int32.Parse(LastConsecutive[1]);
-                LastCNInt++;
-                consecutive = LastCNInt.ToString().PadLeft(4, '0');
-            }
-            else
-            {
-                consecutive = "0001";
+                    string[] LastConsecutive = LastCN.Split("-");
+                    //LastConsecutive = LastCN.Substring(6, 9);
+                    LastCNInt = Int32.Parse(LastConsecutive[1]);
+                    LastCNInt++;
+                    consecutive = "-" + LastCNInt.ToString().PadLeft(4, '0');
+                }
+                else
+                {
+                    consecutive = "-0001";
+                }
             }
 
-            _pir.ControlNumber = request.pir.ControlNumber + "-" + consecutive;
+            _pir.ControlNumber = request.pir.ControlNumber + consecutive;
 
 
             foreach (var item in revieweds)
@@ -648,23 +650,26 @@ namespace DigitalPIR.Server.Controllers
 
                 year = request.pir.Date.ToString("yy");
 
-                if (_context.PIR.Where(p=>p.Status != 3).Count() != 0)
+                if (request.pir.Status != 3) 
                 {
-                    LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 5 && p.ControlNumber.Substring(1, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
+                    if (_context.PIR.Where(p => p.Status != 3 && p.IsActive == true).Count() != 0)
+                    {
+                        LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 5 && p.ControlNumber.Substring(1, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
 
-                    string[] LastConsecutive = LastCN.Split("-");
-                    //LastConsecutive = LastCN.Substring(6, 9);
-                    LastCNInt = Int32.Parse(LastConsecutive[1]);
-                    LastCNInt++;
-                    consecutive = LastCNInt.ToString().PadLeft(4, '0');
-                }
-                else
-                {
-                    consecutive = "0001";
+                        string[] LastConsecutive = LastCN.Split("-");
+                        //LastConsecutive = LastCN.Substring(6, 9);
+                        LastCNInt = Int32.Parse(LastConsecutive[1]);
+                        LastCNInt++;
+                        consecutive = "-" + LastCNInt.ToString().PadLeft(4, '0');
+                    }
+                    else
+                    {
+                        consecutive = "-0001";
+                    }
                 }
 
                 pir.Status = request.pir.Status;
-                pir.ControlNumber = request.pir.ControlNumber + "-" + consecutive;
+                pir.ControlNumber = request.pir.ControlNumber + consecutive;
             }
             else
             {
@@ -687,7 +692,7 @@ namespace DigitalPIR.Server.Controllers
             string basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
 
             pir.Company = await _context.Companies.Include(c => c.Flags).FirstOrDefaultAsync(c => c.CompanyID == request.pir.CompanyID);
-            pir.CompanyStaff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.StaffUserID);
+            pir.CompanyStaff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.CompanyStaffUserID);
             pir.MadeBy = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.MadeByUserID);
             pir.Staff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.StaffUserID);
             pir.Model = await _context.VehicleModels.FirstOrDefaultAsync(m => m.ModelID == request.pir.ModelID);
@@ -1038,7 +1043,7 @@ namespace DigitalPIR.Server.Controllers
         {
             var pir = await _context.PIR.Include(e => e.Resources).FirstOrDefaultAsync(p => p.PIRID == id);
 
-            var basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", "Resources", pir.ControlNumber);
+            var basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", "Resources", pir.ControlNumber??string.Empty);
             if (Directory.Exists(basePath))
             {
                 var files = Directory.GetFiles(basePath);
