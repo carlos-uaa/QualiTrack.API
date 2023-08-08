@@ -38,7 +38,14 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult<PirPaginationDto>> Get(int page, double entries, int StsFilter, int? FollowSts, string? filter, DateTime? start, DateTime? end)
         {
             List<PirRespDto> pirs;
-            int Total;
+            int Total = await _context.PIR.Where(p=>p.IsActive).Where(p => start == null || (p.Date >= start))
+                .Where(p => end == null || (p.Date <= end))
+                .Where(p => StsFilter == 4 || StsFilter == p.Status)
+                .Where(p => filter == null
+                || p.ControlNumber.IndexOf(filter) > -1
+                || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
+                )
+                .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts).CountAsync();
 
             pirs = await _context.PIR
                 .Where(p => p.IsActive == true)
@@ -68,8 +75,6 @@ namespace DigitalPIR.Server.Controllers
                     _3rdLevelEscalation = s._3rdLevelEscalation,
                     _3rdLevelEscalationDate = s._3rdLevelEscalationDate
                 }).ToListAsync();
-
-            Total = pirs.Count;
 
             return Ok(new PirPaginationDto
             {

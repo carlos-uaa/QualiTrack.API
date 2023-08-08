@@ -47,30 +47,30 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<string[]>> UploadFiles([FromForm]PostDataDto request)
+        public async Task<ActionResult<string[]>> UploadFiles([FromForm] PostDataDto request)
         {
-            company = await context.Companies.Include(e=>e.Flags).FirstOrDefaultAsync(p=>p.CompanyID==request.CompanyId);
+            company = await context.Companies.Include(e => e.Flags).FirstOrDefaultAsync(p => p.CompanyID == request.CompanyId);
             string[] uploadedFiles = new string[request.Files.Count];
             List<PartsDto> dtTable;
 
-            this.AllUsers = await context.Users.AsNoTracking().ToListAsync();
-            this.AllModels = await context.VehicleModels.AsNoTracking().ToListAsync();
-            this.AllPlants = await context.Plants.AsNoTracking().ToListAsync();
-            this.AllSuppliers = await context.Suppliers.AsNoTracking().ToListAsync();
+            this.AllUsers = await context.Users.Where(p=>p.IsActive).AsNoTracking().ToListAsync();
+            this.AllModels = await context.VehicleModels.Where(p => p.IsActive).AsNoTracking().ToListAsync();
+            this.AllPlants = await context.Plants.Where(p => p.IsActive).AsNoTracking().ToListAsync();
+            this.AllSuppliers = await context.Suppliers.Where(p => p.IsActive).AsNoTracking().ToListAsync();
 
-            this.users = AllUsers.Select(p=> new DbbContentDto { ID = p.UserID, Text = p.UserPrincipalName}).ToList();
-            this.models = AllModels.Select(p=> new DbbContentDto { ID = p.ModelID, Text = p.Code }).ToList();
+            this.users = AllUsers.Select(p => new DbbContentDto { ID = p.UserID, Text = p.UserPrincipalName }).ToList();
+            this.models = AllModels.Select(p => new DbbContentDto { ID = p.ModelID, Text = p.Code }).ToList();
             this.plants = AllPlants.Select(p => new DbbContentDto { ID = p.PlantID, Text = p.Code }).ToList();
             this.suppliers = AllSuppliers.Select(p => new DbbContentDto { ID = p.SupplierID, Text = p.SupplierNumber }).ToList();
 
-            foreach (var file in request.Files) 
+            foreach (var file in request.Files)
             {
                 dtTable = await GetDataTableFromExcel(file);
 
-                foreach(var row in dtTable)
+                foreach (var row in dtTable)
                 {
 
-                    PartMaster _part = await context.PartsMaster.FirstOrDefaultAsync(p=>p.PartNumber == row.PartNumber);
+                    PartMaster _part = await context.PartsMaster.FirstOrDefaultAsync(p => p.PartNumber == row.PartNumber);
 
                     _part ??= new PartMaster();
 
@@ -93,7 +93,7 @@ namespace DigitalPIR.Server.Controllers
                         context.Update(_part);
                     else
                         context.Add(_part);
-                    
+
                 }
                 await context.SaveChangesAsync();
             }
@@ -103,7 +103,23 @@ namespace DigitalPIR.Server.Controllers
             this.plants = null;
             this.suppliers = null;
 
-            return Ok(uploadedFiles); 
+            return Ok(uploadedFiles);
+        }
+
+        [HttpPost("UploadUsers")]
+        public async Task<ActionResult> UploadBulkUsers(IFormFile file)
+        {
+            try
+            {
+                await GetDataForUsers(file);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ex);
+            }
+
+
+            return Ok();
         }
 
         [HttpPost("UploadEvidences")]
@@ -755,6 +771,56 @@ namespace DigitalPIR.Server.Controllers
                 }
             }
             return dtTable;
+        }
+
+        protected async Task GetDataForUsers(IFormFile file)
+        {
+            Models.Users Column;
+
+
+            using (Stream memStream = new MemoryStream())
+            {
+                await file.OpenReadStream().CopyToAsync(memStream);
+                using (XLWorkbook workBook = new XLWorkbook(memStream))
+                {
+                    //Read the first Sheet from Excel file.
+                    IXLWorksheet workSheet = workBook.Worksheet(1);
+
+                    //Loop through the Worksheet rows.
+                    bool firstRow = true;
+
+                    foreach (IXLRow row in workSheet.Rows())
+                    {
+                        //Use the first row to add columns to DataTable.
+                        if (firstRow)
+                        {
+                            firstRow = false;
+                        }
+                        else
+                        {
+                            //Verificamos que no es fila vacia
+                            if (!row.IsEmpty())
+                            {
+                                Column = new Models.Users();
+
+                                Column.ID = Guid.Empty;
+                                Column.UserPrincipalName = row.Cell(1).Value.ToString();
+                                Column.DisplayName = row.Cell(2).Value.ToString();
+                                Column.JobTitle = row.Cell(3).Value.ToString();
+                                Column.Email = row.Cell(4).Value.ToString();
+                                Column.PhoneNumber = row.Cell(5).Value.ToString();
+                                Column.UserType = await context.UserTypes.FirstOrDefaultAsync(p => p.Description == row.Cell(6).Value.ToString());
+                                Column.IsActive = true;
+                                context.Add(Column);
+
+                            }
+                        }
+                    }
+
+                    await context.SaveChangesAsync();
+
+                }
+            }
         }
 
         protected async Task<List<SupplierDto>> GetDataFromSupplierExcel(IFormFile file)
