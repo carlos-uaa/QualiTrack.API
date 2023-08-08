@@ -120,6 +120,35 @@ namespace DigitalPIR.Server.Controllers
                 .FirstOrDefaultAsync(x => x.PartID == partID);
         }
 
+        [HttpPatch("editStaff")]
+        public async Task<ActionResult> UpdateEngineer([FromForm]int partID, [FromForm] int userID, [FromForm] bool type)
+        {
+            var part = await context.PartsMaster.FirstOrDefaultAsync(p =>p.PartID == partID);
+            var staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == userID);
+            try
+            {
+                if (type)
+                {
+                    part.CompasStaff = staff;
+                    part.CompasStaffUserID = userID;
+                }
+                else
+                {
+                    part.MotherCompanyStaff = staff;
+                    part.MotherCompanyStaffUserID = userID;
+                }
+
+                context.Entry(part).State = EntityState.Modified;
+
+                await context.SaveChangesAsync();
+                return new CreatedAtRouteResult("getPart", new { partID = part.PartID }, part);
+            }
+            catch (Exception ex) 
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+
         [HttpPost]
         public async Task<ActionResult> Post(PartsDto part)
         {
