@@ -71,7 +71,7 @@ namespace DigitalPIR.Server.Controllers
                 ShortPartDto spd = new ShortPartDto 
                 {
                     PartID = part.PartID,
-                    Company = new CompanyPartDto { CompanyName = part.Company.CompanyName },
+                    Company = new CompanyPartDto { CompanyID = part.Company.CompanyID, CompanyName = part.Company.CompanyName },
                     PartNumber = part.PartNumber,
                     PartDescription = part.PartDescription,
                 };
