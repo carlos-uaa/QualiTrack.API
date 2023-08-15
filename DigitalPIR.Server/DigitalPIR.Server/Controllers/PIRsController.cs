@@ -370,9 +370,12 @@ namespace DigitalPIR.Server.Controllers
             var pir = await _context.PIR.Include(e => e.Staff).FirstOrDefaultAsync(p => p.PIRID == id);
             string date = pir.Date != null ? pir.Date.ToString("dd/MM/yyyy") : string.Empty;
             string area = pir.Area != null ? pir.Area : string.Empty;
+            string pnumber = pir.Parts != null ? pir.Parts.FirstOrDefault().PartInfo.PartNumber : string.Empty;
+            string pname = pir.Parts != null ? pir.Parts.FirstOrDefault().PartInfo.PartDescription : string.Empty;
+            string NGparts = pir.Parts != null ? pir.Parts.FirstOrDefault().Tally.Rejected.ToString() : string.Empty;
             string staff = pir.Staff != null && pir.Staff.UserPrincipalName != null ? pir.Staff.UserPrincipalName : string.Empty;
 
-            string data = $"Date: {date} \nLocation: {area} \nStaff: {staff}";
+            string data = $"Date: {date} \nLocation: {area} \nStaff: {staff} \nPart Number: {pnumber} \nPart name: {pname} \nNG Quantity: {NGparts}";
 
             QRCodeGenerator qrGenerator = new QRCodeGenerator();
             QRCodeData qrCodeData = qrGenerator.CreateQrCode(data, QRCodeGenerator.ECCLevel.Q);
