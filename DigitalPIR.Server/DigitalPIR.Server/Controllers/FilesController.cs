@@ -809,7 +809,8 @@ namespace DigitalPIR.Server.Controllers
                                 Column.JobTitle = row.Cell(3).Value.ToString();
                                 Column.Email = row.Cell(4).Value.ToString();
                                 Column.PhoneNumber = row.Cell(5).Value.ToString();
-                                Column.UserType = await context.UserTypes.FirstOrDefaultAsync(p => p.Description == row.Cell(6).Value.ToString());
+                                if(!row.Cell(6).IsEmpty())
+                                    Column.UserType = await context.UserTypes.FirstOrDefaultAsync(p => p.Description == row.Cell(6).Value.ToString());
                                 Column.IsActive = true;
                                 context.Add(Column);
 
