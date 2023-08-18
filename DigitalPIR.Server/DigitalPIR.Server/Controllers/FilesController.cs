@@ -618,13 +618,13 @@ namespace DigitalPIR.Server.Controllers
                             {
                                 Columns = new PartsDto();
 
-                                Columns.PartNumber = row.Cell(format_cols.PartNumber_Col).Value.ToString();
+                                Columns.PartNumber = row.Cell(format_cols.PartNumber_Col).Value.ToString().Trim();
                                 //Columns.MotherCompanyStaffUserID = context.Users.Where(e => e.UserPrincipalName == row.Cell(format_cols.MotherCompanyStaff_Col).ToString()).Select(p => p.UserID).FirstOrDefault();
                                 //Columns.StaffUserID = context.Users.Where(e => e.UserPrincipalName == row.Cell(format_cols.Staff_Col).Value.ToString()).Select(p => p.UserID).FirstOrDefault();
 
                                 if (!row.Cell(format_cols.Staff_Col).IsEmpty())
                                 { 
-                                    var StaffText = row.Cell(format_cols.Staff_Col).Value.ToString();
+                                    var StaffText = row.Cell(format_cols.Staff_Col).Value.ToString().Trim();
                                     DbbContentDto user = users.FirstOrDefault(e => e.Text == StaffText);
                                     if (user == null)
                                     {
@@ -649,13 +649,13 @@ namespace DigitalPIR.Server.Controllers
                                     }
                                 }
 
-                                Columns.PartDescription = row.Cell(format_cols.ItemDescription_Col).Value.ToString();
+                                Columns.PartDescription = row.Cell(format_cols.ItemDescription_Col).Value.ToString().Trim();
 
                                 if (company.Flags.UsesMotherCompanyStaff)
                                 {
                                     if (!row.Cell(format_cols.MotherCompanyStaff_Col).IsEmpty())
                                     {
-                                        var MCStaffText = row.Cell(format_cols.MotherCompanyStaff_Col).Value.ToString();
+                                        var MCStaffText = row.Cell(format_cols.MotherCompanyStaff_Col).Value.ToString().Trim();
                                         DbbContentDto user = users.FirstOrDefault(e => e.Text == MCStaffText);
                                         if (user == null)
                                         {
@@ -682,13 +682,13 @@ namespace DigitalPIR.Server.Controllers
                                 }
 
                                 if (company.Flags.UsesAditionalPartNumber)
-                                    Columns.AditionalPartNumber = row.Cell(format_cols.MotherCopmanyPartNumber_Col).Value.ToString();
+                                    Columns.AditionalPartNumber = row.Cell(format_cols.MotherCopmanyPartNumber_Col).Value.ToString().Trim();
                                 if (company.Flags.UsesShop)
-                                    Columns.Shop = row.Cell(format_cols.Shop_Col).Value.ToString();
+                                    Columns.Shop = row.Cell(format_cols.Shop_Col).Value.ToString().Trim();
 
                                 if (!row.Cell(format_cols.Model_Col).IsEmpty())
                                 {
-                                    var modelText = row.Cell(format_cols.Model_Col).Value.ToString();
+                                    var modelText = row.Cell(format_cols.Model_Col).Value.ToString().Trim();
                                     DbbContentDto model = models.FirstOrDefault(e => e.Text == modelText);
                                     if (model == null)
                                     {
@@ -715,7 +715,7 @@ namespace DigitalPIR.Server.Controllers
 
                                 if (!row.Cell(format_cols.Plant_Col).IsEmpty())
                                 {
-                                    var PlantText = row.Cell(format_cols.Plant_Col).Value.ToString();
+                                    var PlantText = row.Cell(format_cols.Plant_Col).Value.ToString().Trim();
                                     DbbContentDto plant = plants.FirstOrDefault(p=>p.Text == PlantText);
                                     if (plant == null)
                                     {
@@ -740,7 +740,7 @@ namespace DigitalPIR.Server.Controllers
 
                                 if (!row.Cell(format_cols.SupplierNumber_Col).IsEmpty())
                                 {
-                                    var SupText = row.Cell(format_cols.SupplierNumber_Col).Value.ToString();
+                                    var SupText = row.Cell(format_cols.SupplierNumber_Col).Value.ToString().Trim();
                                     DbbContentDto supplier = suppliers.FirstOrDefault(p => p.Text == SupText);
                                     if (supplier == null)
                                     {
