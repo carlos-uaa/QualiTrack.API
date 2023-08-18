@@ -77,17 +77,17 @@ namespace DigitalPIR.Server.Controllers
                     _part = mapper.Map<PartMaster>(row);
 
                     _part.Company = company;
-                    _part.CompasStaff = AllUsers.FirstOrDefault(u => u.UserID == row.StaffUserID);
+                    _part.CompasStaff = await context.Users.FirstOrDefaultAsync(u => u.UserID == row.StaffUserID);
                     if (row.MotherCompanyStaffUserID != null && company.Flags.UsesMotherCompanyStaff)
                     {
-                        _part.MotherCompanyStaff = AllUsers.FirstOrDefault(u => u.UserID == row.MotherCompanyStaffUserID);
+                        _part.MotherCompanyStaff = await context.Users.FirstOrDefaultAsync(u => u.UserID == row.MotherCompanyStaffUserID);
                     }
-                    _part.Model = AllModels.FirstOrDefault(m => m.ModelID == row.ModelID);
+                    _part.Model = await context.VehicleModels.FirstOrDefaultAsync(m => m.ModelID == row.ModelID);
                     if (row.PlantID != null)
                     {
-                        _part.Plant = AllPlants.FirstOrDefault(p => p.PlantID == row.PlantID);
+                        _part.Plant = await context.Plants.FirstOrDefaultAsync(p => p.PlantID == row.PlantID);
                     }
-                    _part.SupplierInfo = AllSuppliers.FirstOrDefault(s => s.SupplierID == row.SupplierInfoID);
+                    _part.SupplierInfo = await context.Suppliers.FirstOrDefaultAsync(s => s.SupplierID == row.SupplierInfoID);
 
                     if (_part.PartID != 0)
                         context.Update(_part);
@@ -801,18 +801,30 @@ namespace DigitalPIR.Server.Controllers
                             //Verificamos que no es fila vacia
                             if (!row.IsEmpty())
                             {
-                                Column = new Models.Users();
+                                Column = await context.Users.FirstOrDefaultAsync(p=>p.UserPrincipalName == row.Cell(1).Value.ToString()) ?? new Models.Users();
 
-                                Column.ID = Guid.Empty;
-                                Column.UserPrincipalName = row.Cell(1).Value.ToString();
+                                if(Column.ID == Guid.Empty)
+                                    Column.ID = Guid.Empty;
+                                if(Column.UserID == 0)
+                                    Column.UserPrincipalName = row.Cell(1).Value.ToString();
                                 Column.DisplayName = row.Cell(2).Value.ToString();
                                 Column.JobTitle = row.Cell(3).Value.ToString();
                                 Column.Email = row.Cell(4).Value.ToString();
                                 Column.PhoneNumber = row.Cell(5).Value.ToString();
-                                if(!row.Cell(6).IsEmpty())
+                                if (!row.Cell(6).IsEmpty())
                                     Column.UserType = await context.UserTypes.FirstOrDefaultAsync(p => p.Description == row.Cell(6).Value.ToString());
+                                else
+                                    Column.UserType = null;
                                 Column.IsActive = true;
-                                context.Add(Column);
+
+                                if(Column.UserID == 0)
+                                {
+                                    context.Update(Column);
+                                }
+                                else
+                                {
+                                    context.Add(Column);
+                                }
 
                             }
                         }
