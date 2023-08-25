@@ -58,7 +58,7 @@ namespace DigitalPIR.Server.Controllers
             this.AllPlants = await context.Plants.Where(p => p.IsActive).AsNoTracking().ToListAsync();
             this.AllSuppliers = await context.Suppliers.Where(p => p.IsActive).AsNoTracking().ToListAsync();
 
-            this.users = AllUsers.Select(p => new DbbContentDto { ID = p.UserID, Text = p.UserPrincipalName }).ToList();
+            this.users = AllUsers.Select(p => new DbbContentDto { ID = p.UserID, Text = p.DisplayName }).ToList();
             this.models = AllModels.Select(p => new DbbContentDto { ID = p.ModelID, Text = p.Code }).ToList();
             this.plants = AllPlants.Select(p => new DbbContentDto { ID = p.PlantID, Text = p.Code }).ToList();
             this.suppliers = AllSuppliers.Select(p => new DbbContentDto { ID = p.SupplierID, Text = p.SupplierNumber }).ToList();
@@ -70,11 +70,12 @@ namespace DigitalPIR.Server.Controllers
                 foreach (var row in dtTable)
                 {
 
-                    PartMaster _part = await context.PartsMaster.FirstOrDefaultAsync(p => p.PartNumber == row.PartNumber);
+                    PartMaster _part = await context.PartsMaster.FirstOrDefaultAsync(p => p.PartNumber == row.PartNumber) ?? new PartMaster();
 
-                    _part ??= new PartMaster();
-
-                    _part = mapper.Map<PartMaster>(row);
+                    _part.PartNumber = row.PartNumber;
+                    _part.AditionalPartNumber = row.AditionalPartNumber;
+                    _part.PartDescription = row.PartDescription;
+                    _part.IsActive = true;
 
                     _part.Company = company;
                     _part.CompasStaff = await context.Users.FirstOrDefaultAsync(u => u.UserID == row.StaffUserID);
@@ -630,8 +631,8 @@ namespace DigitalPIR.Server.Controllers
                                     {
                                         var sta = new Models.Users
                                         {
-                                            UserPrincipalName = StaffText,
-                                            DisplayName = StaffText.Split(" ")[0],
+                                            UserPrincipalName = $"Temporal{DateTime.Now.Ticks}@compasdcpcs.local",
+                                            DisplayName = StaffText,
                                             Email = string.Empty,
                                             PhoneNumber = string.Empty,
                                             JobTitle = string.Empty,
@@ -641,7 +642,7 @@ namespace DigitalPIR.Server.Controllers
                                         await context.SaveChangesAsync();
                                         AllUsers.Add(sta);
                                         Columns.StaffUserID = sta.UserID;
-                                        users.Add(new DbbContentDto { ID = sta.UserID, Text = sta.UserPrincipalName });
+                                        users.Add(new DbbContentDto { ID = sta.UserID, Text = sta.DisplayName });
                                     }
                                     else
                                     {
@@ -672,7 +673,7 @@ namespace DigitalPIR.Server.Controllers
                                             await context.SaveChangesAsync();
                                             AllUsers.Add(muta);
                                             Columns.MotherCompanyStaffUserID = muta.UserID;
-                                            users.Add(new DbbContentDto { ID = muta.UserID, Text = muta.UserPrincipalName });
+                                            users.Add(new DbbContentDto { ID = muta.UserID, Text = muta.DisplayName });
                                         }
                                         else
                                         {
