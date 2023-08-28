@@ -63,43 +63,43 @@ namespace DigitalPIR.Server.Controllers
             };
 
 
-            //var emailMessage = new MimeMessage();
-            //var client = new SmtpClient();
+            var emailMessage = new MimeMessage();
+            var client = new SmtpClient();
 
-            //switch (_noti.NotificationType)
-            //{
-            //    case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system"; break;
+            switch (_noti.NotificationType)
+            {
+                case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system"; break;
 
-            //    case "PIR": NotiMessage = $"A new PIR was created and related to you, you can check more in the DigitalPIR system"; break;
+                case "PIR": NotiMessage = $"A new PIR was created and related to you, you can check more in the DigitalPIR system"; break;
 
-            //    case "RevisionError": NotiMessage = $"While a revision an error was found in a PIR which is related to you: {_noti.Message}, you can check more in the DigitalPIR system"; break;
+                case "RevisionError": NotiMessage = $"While a revision an error was found in a PIR which is related to you: {_noti.Message}, you can check more in the DigitalPIR system"; break;
 
-            //    case "RejectedPIR": NotiMessage = $"A PIR related to you was rejected: {_noti.Message}, you can check more in the DigitalPIR system"; break;
+                case "RejectedPIR": NotiMessage = $"A PIR related to you was rejected: {_noti.Message}, you can check more in the DigitalPIR system"; break;
 
-            //    case "LimitDate": NotiMessage = $"A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system"; break;
+                case "LimitDate": NotiMessage = $"A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system"; break;
 
-            //    case "ForRevision": NotiMessage = $"You were selected to make the revision of a PIR, you can check this in the DigitalPIR system"; break;
+                case "ForRevision": NotiMessage = $"You were selected to make the revision of a PIR, you can check this in the DigitalPIR system"; break;
 
-            //    case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system"; break;
+                case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system"; break;
 
-            //    default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}"; break;
-            //}
+                default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}"; break;
+            }
 
-            //try
-            //{
-            //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-            //    emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
-            //    emailMessage.Subject = _noti.NotificationType;
-            //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = NotiMessage };
-            //    client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
-            //    client.Send(emailMessage);
-            //    client.Disconnect(true);
-            //    client.Dispose();
-            //}
-            //catch (Exception ex)
-            //{
-            //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
-            //}
+            try
+            {
+                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+                emailMessage.Subject = _noti.NotificationType;
+                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = NotiMessage };
+                client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
+                client.Send(emailMessage);
+                client.Disconnect(true);
+                client.Dispose();
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+            }
 
             context.Add(_noti);
             await context.SaveChangesAsync();

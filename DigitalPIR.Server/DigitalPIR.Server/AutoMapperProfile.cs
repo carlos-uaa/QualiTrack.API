@@ -35,7 +35,7 @@ namespace DigitalPIR.Server
             CreateMap<SupplierDto, Supplier>().ForMember(p=>p.Contacts, opt=>opt.Ignore());
 
             CreateMap<PartMaster, PartsDto>();
-            CreateMap<PartsDto, PartMaster>();
+            CreateMap<PartsDto, PartMaster>().ForSourceMember(x => x.PartID, opt => opt.DoNotValidate());
 
             CreateMap<FaultyPart, FaultyPartsDTO>();
             CreateMap<FaultyPartsDTO, FaultyPart>();
