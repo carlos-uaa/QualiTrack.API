@@ -63,6 +63,7 @@ namespace DigitalPIR.Server.Controllers
                 {
                     PIRID = s.PIRID,
                     ControlNumber = s.ControlNumber,
+                    Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
                     Status = s.Status,
                     ScrapAt = s.ScrapAt,
                     Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
@@ -130,6 +131,7 @@ namespace DigitalPIR.Server.Controllers
                     {
                         PIRID = s.PIRID,
                         ControlNumber = s.ControlNumber,
+                        Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
                         Status = s.Status,
                         ScrapAt = s.ScrapAt,
                         Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
@@ -178,6 +180,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             PIRID = s.PIRID,
                             ControlNumber = s.ControlNumber,
+                            Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
                             Status = s.Status,
                             ScrapAt = s.ScrapAt,
                             Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
@@ -221,6 +224,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             PIRID = s.PIRID,
                             ControlNumber = s.ControlNumber,
+                            Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
                             Status = s.Status,
                             ScrapAt = s.ScrapAt,
                             Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
@@ -263,6 +267,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             PIRID = s.PIRID,
                             ControlNumber = s.ControlNumber,
+                            Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
                             Status = s.Status,
                             ScrapAt = s.ScrapAt,
                             Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
@@ -307,6 +312,7 @@ namespace DigitalPIR.Server.Controllers
                 {
                     PIRID = s.PIRID,
                     ControlNumber = s.ControlNumber,
+                    Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
                     Status = s.Status,
                     ScrapAt = s.ScrapAt,
                     Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
@@ -349,8 +355,7 @@ namespace DigitalPIR.Server.Controllers
                 .Include(e => e.Supplier)
                 .Include(e => e.Resources)
                 .Include(e => e.Attachments)
-                .Include(e => e.PS)
-                .Include(e => e.CDCP)
+                .Include(e => e.Documentation)
                 .Include(e => e.HistoryGroup)
                 .Include(e => e.Supplier.Contacts)
                 .Include(e => e.Parts)
@@ -989,8 +994,8 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
-        [HttpPost("{pirId}/documentation/ps/remove")]
-        public async Task<ActionResult<int>> RemovePSDocumentation(int pirId, [FromBody] int fileUploadId)
+        [HttpPost("{pirId}/documentation/remove")]
+        public async Task<ActionResult<int>> RemoveDocumentation(int pirId, [FromBody] int fileUploadId)
         {
 
             PIR pir = await _context.PIR.Where(p => p.PIRID == pirId).FirstOrDefaultAsync();
@@ -1001,25 +1006,7 @@ namespace DigitalPIR.Server.Controllers
                 return NotFound("No PIR Exists");
             }
 
-            pir.PS.Remove(file);
-            await _context.SaveChangesAsync();
-
-            return Ok();
-        }
-
-        [HttpPost("{pirId}/documentation/cdcp/remove")]
-        public async Task<ActionResult<int>> RemoveCDCPDocumentation(int pirId, [FromBody] int fileUploadId)
-        {
-
-            PIR pir = await _context.PIR.Where(p => p.PIRID == pirId).FirstOrDefaultAsync();
-            FileUpload file = await _context.FileUpload.Where(f => f.FileUploadId == fileUploadId).FirstOrDefaultAsync();
-
-            if (pir == null)
-            {
-                return NotFound("No PIR Exists");
-            }
-
-            pir.CDCP.Remove(file);
+            pir.Documentation.Remove(file);
             await _context.SaveChangesAsync();
 
             return Ok();

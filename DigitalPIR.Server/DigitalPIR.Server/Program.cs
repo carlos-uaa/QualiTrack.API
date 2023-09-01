@@ -2,6 +2,7 @@ using DigitalPIR.Server;
 using DigitalPIR.Server.DTOs;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
+using DigitalPIR.Server.Services.DirectoryService;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +28,9 @@ else
 {
     builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
 }
+
+//builder.Services.AddScoped(sp=> new HttpClient { BaseAddress = new Uri("http://172.31.1.225:10017/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
+builder.Services.AddScoped(sp=> new HttpClient { BaseAddress = new Uri("https://localhost:10017/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
 
 builder.Services.AddControllers().AddJsonOptions(x =>
                 x.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
@@ -59,6 +63,8 @@ builder.WebHost.ConfigureKestrel(serverOptions =>
 builder.Services.AddDbContext<DatabaseContext>(options => {
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
+
+builder.Services.createDirectories(builder.Environment);
 
 var app = builder.Build();
 

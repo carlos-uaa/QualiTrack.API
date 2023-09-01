@@ -29,7 +29,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("{id}", Name = "getCompany")]
         public async Task<ActionResult<Company>> Get(int id)
         {
-            return Ok(await context.Companies.Include(e => e.Flags).FirstOrDefaultAsync(x => x.CompanyID == id));
+            return Ok(await context.Companies.Include(e => e.Flags).Include(p=>p.Flags.DocumentationAlert).FirstOrDefaultAsync(x => x.CompanyID == id));
         }
 
         [HttpPost]
@@ -38,6 +38,8 @@ namespace DigitalPIR.Server.Controllers
             if (company.Flags == null)
                 return BadRequest();
 
+            var alert = await context.AlertTimeLimits.FirstOrDefaultAsync(p=>p.AlertTimeID == company.Flags.AlertID);
+
             var _company = new Company
             {
                 CompanyName = company.CompanyName,
@@ -45,6 +47,8 @@ namespace DigitalPIR.Server.Controllers
                 IsActive = true,
                 Flags = mapper.Map<CompanyDataFlags>(company.Flags)
             };
+
+            _company.Flags.DocumentationAlert = alert;
 
             context.Add(_company);
 

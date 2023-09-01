@@ -10,6 +10,7 @@ namespace DigitalPIR.Server.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int UserID { get; set; }
 
+        [Required]
         public Guid ID { get; set; }
 
         [Required]

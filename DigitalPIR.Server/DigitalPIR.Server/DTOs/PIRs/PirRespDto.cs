@@ -8,6 +8,8 @@ namespace DigitalPIR.Server.DTOs
 
         public string? ControlNumber { get; set; }
 
+        public CompanyPirResp Company { get; set; }
+
         public int Status { get; set; }
 
         public UsrPirResp MadeBy { get; set; }
@@ -31,6 +33,18 @@ namespace DigitalPIR.Server.DTOs
     {
         public int UserID { get; set; }
         public string DisplayName { get; set; }
+    }
+
+    public class CompanyPirResp
+    {
+        public CompanyFlagsResp Flags { get; set; }
+    }
+
+    public class CompanyFlagsResp
+    {
+        public string DocumentationName { get; set; }
+
+        public int AlertID { get; set; }
     }
 
     public class SuppPirResp

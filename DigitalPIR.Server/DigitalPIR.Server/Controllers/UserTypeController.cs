@@ -23,6 +23,20 @@ namespace DigitalPIR.Server.Controllers
             .Select(s => new UserTypeDto{
                 UserTypeID = s.UserTypeID,
                 Description = s.Description,
+                isPermited = s.isPermited,
+                IsActive = s.IsActive
+            }).ToListAsync();
+        }
+
+        [HttpGet("Permited")]
+        public async Task<ActionResult<List<UserTypeDto>>> Permited()
+        {
+            return await context.UserTypes.Where(p => p.IsActive == true && p.isPermited == true)
+            .Select(s => new UserTypeDto
+            {
+                UserTypeID = s.UserTypeID,
+                Description = s.Description,
+                isPermited = s.isPermited,
                 IsActive = s.IsActive
             }).ToListAsync();
         }

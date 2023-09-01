@@ -88,12 +88,21 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("All")]
         public async Task<ActionResult<NGtktPaginationDto>> GetAll(int page, double entries, string? filter, DateTime? start, DateTime? end)
         {
-            var Total = _context.NGTickets.Count(p => p.IsActive == true);
+            int Total;
 
             List<NgTktDto> tickets;
 
             if (filter != null)
             {
+                Total = _context.NGTickets.
+                    Where(p => p.IsActive == true)
+                    .Where(p => start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
+                    .Where(p => end == null || (p.JudgeDate <= end || p.MovePartsDate <= end))
+                    .Where(p => p.Part.IndexOf(filter) > -1
+                    || p.Model.IndexOf(filter) > -1
+                    || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
+                    || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1)).Count();
+
                 tickets = await _context.NGTickets.
                     Where(p => p.IsActive == true)
                     .Where(p=> start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
@@ -120,6 +129,10 @@ namespace DigitalPIR.Server.Controllers
             }
             else
             {
+                Total = _context.NGTickets
+                    .Where(p => p.IsActive == true)
+                    .Where(p => start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
+                    .Where(p => end == null || (p.JudgeDate <= end || p.MovePartsDate <= end)).Count();
                 tickets = await _context.NGTickets
                     .Where(p => p.IsActive == true)
                     .Where(p => start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
@@ -152,12 +165,22 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("AllReady")]
         public async Task<ActionResult<NGtktPaginationDto>> GetAllReady(int page, double entries, string? filter, DateTime? start, DateTime? end)
         {
-            var Total = _context.NGTickets.Count(p => p.IsActive == true && p.Status == 2); //0 draft - 1 sent - 2 move
+            int Total; //0 draft - 1 sent - 2 move
 
             List<NgTktDto> tickets;
 
             if (filter != null)
             {
+                Total = _context.NGTickets.
+                    Where(p => p.IsActive == true)
+                    .Where(p => p.Status == 2)
+                    .Where(p => start == null || p.MovePartsDate >= start)
+                    .Where(p => end == null || p.MovePartsDate <= end)
+                    .Where(p => p.Part.IndexOf(filter) > -1
+                    || p.Model.IndexOf(filter) > -1
+                    || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
+                    || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1)).Count();
+
                 tickets = await _context.NGTickets.
                     Where(p => p.IsActive == true)
                     .Where(p=>p.Status == 2)
@@ -186,6 +209,11 @@ namespace DigitalPIR.Server.Controllers
             }
             else
             {
+                Total = _context.NGTickets
+                    .Where(p => p.IsActive == true)
+                    .Where(p => p.Status == 2)
+                    .Where(p => start == null || p.MovePartsDate >= start)
+                    .Where(p => end == null || p.MovePartsDate <= end).Count();
                 tickets = await _context.NGTickets
                     .Where(p => p.IsActive == true)
                     .Where(p=>p.Status == 2)
