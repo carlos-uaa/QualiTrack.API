@@ -41,6 +41,7 @@ namespace DigitalPIR.Server.Models
 
         public int? RelationID { get; set; }
 
+        public bool isPermited { get; set; }
         [Required]
         public bool IsActive { get; set; }
 
@@ -53,8 +54,7 @@ namespace DigitalPIR.Server.Models
         public bool CanAnalyzeStaff { get; set; }
         public bool CanUpdateTally { get; set; }
         public bool CanAnalyzeSupplier { get; set; }
-        public bool CanUploadPS { get; set; }
-        public bool CanUploadCdCp { get; set; }
+        public bool CanUploadPartDocumentation { get; set; }
         public bool CanMarkAsSendParts { get; set; }
         public bool CanMarkAsPirComplete { get; set; }
         public bool CanMarkAsEscalation { get; set; }

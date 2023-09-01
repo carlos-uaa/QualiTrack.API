@@ -21,22 +21,39 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<PartsResponseDto>>> Get(int page, double entries, string? filter, int? splrID)
+        public async Task<ActionResult<List<PartsResponseDto>>> Get(int page, double entries, string? filter, int? splrID, int? cmpId)
         {
             //entries ??= 10f;
             //page ??= 1;
 
             //var pageCount = Math.Ceiling( context.PartsMaster.Count(p=>p.IsActive == true) / entries);
-            var Total = context.PartsMaster.Count(p => p.IsActive == true);
+            int Total;
 
             List<PartMaster> parts;
 
             if (filter != null)
             {
+                Total = context.PartsMaster.Include(c => c.Company).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
+                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
+                    .Where(p => p.IsActive == true)
+                    .Where(p => splrID == null || p.SupplierInfo.SupplierID == splrID)
+                    .Where(p => cmpId == null || p.Company.CompanyID == cmpId)
+                    .Where(p => p.PartNumber.IndexOf(filter) > -1
+                    || p.PartDescription.IndexOf(filter) > -1
+                    || p.Plant.Code.IndexOf(filter) > -1
+                    || p.SupplierInfo.SupplierName.IndexOf(filter) > -1
+                    || p.Model.Description.IndexOf(filter) > -1
+                    || p.Company.CompanyName.IndexOf(filter) > -1
+                    || p.CompasStaff.DisplayName.IndexOf(filter) > -1
+                    || p.MotherCompanyStaff.DisplayName.IndexOf(filter) > -1
+                    || p.SupplierInfo.CountryCode.IndexOf(filter) > -1
+                    || p.SupplierInfo.SupplierNumber.IndexOf(filter) > -1).Select(p=>p.PartNumber).Count();
+
                 parts = await context.PartsMaster.Include(c => c.Company).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
                     .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
                     .Where(p => p.IsActive == true)
                     .Where(p=> splrID == null || p.SupplierInfo.SupplierID == splrID)
+                    .Where(p => cmpId == null || p.Company.CompanyID == cmpId)
                     .Where(p => p.PartNumber.IndexOf(filter) > -1
                     || p.PartDescription.IndexOf(filter) > -1
                     || p.Plant.Code.IndexOf(filter) > -1
@@ -54,10 +71,17 @@ namespace DigitalPIR.Server.Controllers
             }
             else
             {
+                Total = context.PartsMaster.Include(c => c.Company).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
+                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
+                    .Where(p => p.IsActive == true)
+                    .Where(p => splrID == null || p.SupplierInfo.SupplierID == splrID)
+                    .Where(p => cmpId == null || p.Company.CompanyID == cmpId).Count();
+
                 parts = await context.PartsMaster.Include(c => c.Company).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
                     .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
                     .Where(p => p.IsActive == true)
                     .Where(p => splrID == null || p.SupplierInfo.SupplierID == splrID)
+                    .Where(p => cmpId == null || p.Company.CompanyID == cmpId)
                     .Skip((page - 1) * (int)entries)
                     .Take((int)entries)
                     .AsNoTracking()

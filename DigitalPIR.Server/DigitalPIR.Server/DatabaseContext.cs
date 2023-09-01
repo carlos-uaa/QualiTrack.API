@@ -9,7 +9,7 @@ namespace DigitalPIR.Server
         public DatabaseContext(DbContextOptions<DatabaseContext> options)
             : base(options)
         {
-
+            this.Database.SetCommandTimeout(Int32.MaxValue);
         }
 
         public DbSet<Company> Companies { get; set; }
@@ -474,6 +474,14 @@ namespace DigitalPIR.Server
                     e.HasOne(p => p.Company)
                     .WithMany()
                     .OnDelete(DeleteBehavior.Cascade);
+                }
+            );
+
+            modelBuilder.Entity<CompanyDataFlags>(
+                e=>{
+                    e.HasOne(p => p.DocumentationAlert).WithOne()
+                    .HasForeignKey<CompanyDataFlags>(p => p.AlertID)
+                    .OnDelete(DeleteBehavior.SetNull);
                 }
             );
 

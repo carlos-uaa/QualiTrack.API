@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
+using DigitalPIR.Server.Models.PIR_Models;
 
 namespace DigitalPIR.Server.Models
 {
@@ -18,5 +19,9 @@ namespace DigitalPIR.Server.Models
         public bool UsesPIRExtraOptions { get; set; }
         public bool UsesReviewdPartsOrder { get; set; }
         public bool ShowsAdministrativeCharge { get; set; }
+        public string DocumentationName { get; set; }
+
+        public int? AlertID { get; set; }
+        public AlertTimeLimit? DocumentationAlert { get; set; }
     }
 }

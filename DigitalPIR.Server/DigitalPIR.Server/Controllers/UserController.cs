@@ -27,7 +27,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<Users>>> GetUsers()
         {
-            return await context.Users.Include(c => c.UserType).Where(p=>p.IsActive == true).ToListAsync();
+            return await context.Users.Include(c=>c.UserType).Include(c => c.UserType).Where(p=>p.IsActive == true).ToListAsync();
             //return await context.Users.ToListAsync();
         }
 
