@@ -16,6 +16,8 @@ using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Users = DigitalPIR.Server.Models.Users;
 using NuGet.Protocol.Events;
+using System.Net.Http.Headers;
+using MimeKit;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -26,11 +28,14 @@ namespace DigitalPIR.Server.Controllers
         private readonly DatabaseContext _context;
         private readonly IMapper mapper;
         private readonly IWebHostEnvironment _environment;
-        public PIRsController(DatabaseContext context, IMapper mapper, IWebHostEnvironment environment)
+        private readonly HttpClient http;
+
+        public PIRsController(DatabaseContext context, IMapper mapper, IWebHostEnvironment environment, HttpClient http)
         {
             _context = context;
             this.mapper = mapper;
             _environment = environment;
+            this.http = http;
         }
 
         // GET: PIRs
@@ -520,12 +525,6 @@ namespace DigitalPIR.Server.Controllers
             times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1);
 
             PIR _pir = mapper.Map<PIR>(request.pir);
-            string host = Request.Host.ToString();
-            string protocol;
-            if (Request.IsHttps) { protocol = "https://"; } else { protocol = "http://"; }
-            string directory = System.IO.Path.Combine("Resources", _pir.ControlNumber);
-            string dbPath = $"{protocol}{host}/Resources/{_pir.ControlNumber}";
-            string basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
 
             _pir.Company = await _context.Companies.Include(c => c.Flags).FirstOrDefaultAsync(c => c.CompanyID == request.pir.CompanyID);
             _pir.CompanyStaff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.CompanyStaffUserID);
@@ -565,6 +564,18 @@ namespace DigitalPIR.Server.Controllers
 
             _pir.ControlNumber = request.pir.ControlNumber + consecutive;
 
+            #region Local
+            //string host = Request.Host.ToString();
+            //string protocol;
+            //if (Request.IsHttps) { protocol = "https://"; } else { protocol = "http://"; }
+            //string dbPath = $"{protocol}{host}/Resources/{_pir.ControlNumber}";
+            //string basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
+            #endregion
+            #region remote
+            string directory = System.IO.Path.Combine("Resources", _pir.ControlNumber);
+            string dbPath = $"{http.BaseAddress.OriginalString}Resources/{_pir.ControlNumber}";
+            string basePath = Path.Combine("wwwroot", directory);
+            #endregion
 
             foreach (var item in revieweds)
             {
@@ -574,27 +585,48 @@ namespace DigitalPIR.Server.Controllers
                 _pir.Parts.Add(part);
             }
 
-            try
-            {
-                if (!Directory.Exists(basePath))
-                    Directory.CreateDirectory(basePath);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError,ex);
-                // handle them here
-            }
+            #region local
+            //try
+            //{
+            //    if (!Directory.Exists(basePath))
+            //        Directory.CreateDirectory(basePath);
+            //}
+            //catch (Exception ex)
+            //{
+            //    return StatusCode(StatusCodes.Status500InternalServerError,ex);
+            //    // handle them here
+            //}
+            #endregion
 
             if (request.Files != null)
             {
                 foreach (var file in request.Files)
                 {
                     string dbFilePath = System.IO.Path.Combine(dbPath, file.FileName);
-                    string filePath = System.IO.Path.Combine(basePath, file.FileName);
-                    using (var fileStream = new FileStream(filePath, FileMode.Create))
-                    {
-                        file.CopyTo(fileStream);
-                    }
+
+                    #region local
+                    //string filePath = System.IO.Path.Combine(basePath, file.FileName);
+                    //using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    //{
+                    //    file.CopyTo(fileStream);
+                    //}
+                    #endregion
+
+                    #region remote
+                    using var content = new MultipartFormDataContent();
+                    var fileContent = new StreamContent(file.OpenReadStream());
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+                    content.Add(content: new StringContent(basePath), name: "dir");
+                    content.Add(
+                        content: fileContent,
+                        name: "file",
+                        fileName: file.FileName
+                    );
+                    
+                    var response = await http.PostAsync("ServerFiles/Save", content);
+                    #endregion
+
                     string contentType = "";
                     if (file.ContentType.StartsWith("image/"))
                     {
@@ -653,6 +685,8 @@ namespace DigitalPIR.Server.Controllers
             pir.Judgement = request.pir.Judgement;
             pir.LastMoveDate = DateTime.Now;
 
+            string oldDir = string.Empty;
+
             if (request.pir.Status != 3 && request.pir.ControlNumber.Length < 9 )
             {
                 string year;
@@ -681,8 +715,11 @@ namespace DigitalPIR.Server.Controllers
                     }
                 }
 
+                oldDir = Path.Combine("wwwroot","Resources",pir.ControlNumber);
+
                 pir.Status = request.pir.Status;
                 pir.ControlNumber = request.pir.ControlNumber + consecutive;
+
             }
             else
             {
@@ -697,12 +734,39 @@ namespace DigitalPIR.Server.Controllers
 
             //pir.Parts = tp; pir.Resources = tr; pir.PIRID = tid;
 
-            string host = Request.Host.ToString();
-            string protocol;
-            if (Request.IsHttps) { protocol = "https://"; } else { protocol = "http://"; }
+            #region Local
+            //string host = Request.Host.ToString();
+            //string protocol;
+            //if (Request.IsHttps) { protocol = "https://"; } else { protocol = "http://"; }
+            //string dbPath = $"{protocol}{host}/Resources/{_pir.ControlNumber}";
+            //string basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
+            //if (!string.IsNullOrEmpty(oldDir))
+            //{
+            //    oldDir = Path.Combine(_environment.ContentRootPath, oldDir);
+            //    foreach(var item in pir.Resources)
+            //    {
+            //        System.IO.File.Move(Path.Combine(oldDir,item.Name), Path.Combine(basePath,item.Name));
+            //    }
+            //}
+            #endregion
+            #region remote
             string directory = System.IO.Path.Combine("Resources", pir.ControlNumber);
-            string dbPath = $"{protocol}{host}/Resources/{pir.ControlNumber}";
-            string basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
+            string dbPath = $"{http.BaseAddress.OriginalString}Resources/{pir.ControlNumber}";
+            string basePath = Path.Combine("wwwroot", directory);
+            if (!string.IsNullOrEmpty(oldDir))
+            {
+                var content = new MultipartFormDataContent();
+                content.Add(content: new StringContent(oldDir), name: "old");
+                content.Add(content: new StringContent(basePath), name: "nw");
+                foreach (var item in pir.Resources)
+                {
+                    pir.Resources.Where(p => p.Id == item.Id).FirstOrDefault().Uri = Path.Combine(dbPath, item.Name);
+                    content.Add(content: new StringContent(item.Name),name: "names");
+                }
+
+                await http.PostAsync("ServerFiles/Move",content);
+            }
+            #endregion
 
             pir.Company = await _context.Companies.Include(c => c.Flags).FirstOrDefaultAsync(c => c.CompanyID == request.pir.CompanyID);
             pir.CompanyStaff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.CompanyStaffUserID);
@@ -771,24 +835,45 @@ namespace DigitalPIR.Server.Controllers
 
             if (request.Files != null)
             {
-                try
-                {
-                    if (!Directory.Exists(basePath))
-                        Directory.CreateDirectory(basePath);
-                }
-                catch (Exception ex)
-                {
-                    return StatusCode(StatusCodes.Status500InternalServerError, ex);
-                    // handle them here
-                }
+                #region local
+                //try
+                //{
+                //    if (!Directory.Exists(basePath))
+                //        Directory.CreateDirectory(basePath);
+                //}
+                //catch (Exception ex)
+                //{
+                //    return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                //    // handle them here
+                //}
+                #endregion
+
                 foreach (var file in request.Files)
                 {
                     string dbFilePath = System.IO.Path.Combine(dbPath, file.FileName);
-                    string filePath = System.IO.Path.Combine(basePath, file.FileName);
-                    using (var fileStream = new FileStream(filePath, FileMode.Create))
-                    {
-                        file.CopyTo(fileStream);
-                    }
+                    #region local
+                    //string filePath = System.IO.Path.Combine(basePath, file.FileName);
+                    //using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    //{
+                    //    file.CopyTo(fileStream);
+                    //}
+                    #endregion
+
+                    #region remote
+                    using var content = new MultipartFormDataContent();
+                    var fileContent = new StreamContent(file.OpenReadStream());
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+                    content.Add(content: new StringContent(basePath), name: "dir");
+                    content.Add(
+                        content: fileContent,
+                        name: "file",
+                        fileName: file.FileName
+                    );
+
+                    var response = await http.PostAsync("ServerFiles/Save", content);
+                    #endregion
+
                     string contentType = "";
                     if (file.ContentType.StartsWith("image/"))
                     {
