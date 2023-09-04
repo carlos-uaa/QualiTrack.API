@@ -14,11 +14,59 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpPost("Save")]
-        public async Task<ActionResult> SaveFile(string dir, IFormFile file)
+        public async Task<ActionResult> SaveFile([FromForm] string dir, IFormFile file)
         {
-            var fullPath = Path.Combine(env.ContentRootPath, dir);
+            dir = Path.Combine(env.ContentRootPath, dir);
+            try
+            {
+                if (!Directory.Exists(dir))
+                    Directory.CreateDirectory(dir);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                // handle them here
+            }
+
+            var fullPath = Path.Combine(dir, file.FileName);
             await using FileStream fs = new(fullPath, FileMode.Create);
             await file.CopyToAsync(fs);
+            return Ok();
+        }
+
+        [HttpPost("Move")]
+        public async Task<ActionResult> MoveFiles([FromForm] string old, [FromForm] string nw, [FromForm] string[] names)
+        {
+            old = Path.Combine(env.ContentRootPath, old);
+            nw = Path.Combine(env.ContentRootPath, nw);
+
+            try
+            {
+                if (!Directory.Exists(nw))
+                    Directory.CreateDirectory(nw);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                // handle them here
+            }
+
+            foreach (var name in names)
+            {
+                var fold = Path.Combine(old, name);
+                var fnew = Path.Combine(nw, name);
+
+                try
+                {
+                    System.IO.File.Move(fold, fnew);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex.ToString());
+                }
+
+            }
+
             return Ok();
         }
 
