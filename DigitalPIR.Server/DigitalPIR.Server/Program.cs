@@ -30,7 +30,7 @@ else
 }
 
 //builder.Services.AddScoped(sp=> new HttpClient { BaseAddress = new Uri("http://172.31.1.225:10017/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
-builder.Services.AddScoped(sp=> new HttpClient { BaseAddress = new Uri("https://localhost:10017/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
+//builder.Services.AddScoped(sp=> new HttpClient { BaseAddress = new Uri("https://localhost:10017/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
 
 builder.Services.AddControllers().AddJsonOptions(x =>
                 x.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
