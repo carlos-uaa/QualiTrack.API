@@ -17,7 +17,7 @@ namespace DigitalPIR.Server.Controllers
             this._emailConfiguration = emailConfiguration;
         }
 
-        [HttpPost("SendEmail")]
+        [HttpGet("SendEmail")]
         public async Task<ActionResult> SendEmail(string correo)
         {
             var emailMessage = new MimeMessage();
@@ -35,12 +35,12 @@ namespace DigitalPIR.Server.Controllers
                 client.Disconnect(true);
                 client.Dispose();
 
-                return Ok();
+                return Ok("Mensaje Correcto");
 
             }
             catch (Exception ex)
             {
-                throw;
+                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
             }
 
         }
