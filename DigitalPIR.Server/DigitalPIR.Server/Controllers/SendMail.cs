@@ -17,7 +17,7 @@ namespace DigitalPIR.Server.Controllers
             this._emailConfiguration = emailConfiguration;
         }
 
-        [HttpGet("SendEmail/{correo}")]
+        [HttpPost("SendEmail")]
         public async Task<ActionResult> SendEmail(string correo)
         {
             var emailMessage = new MimeMessage();

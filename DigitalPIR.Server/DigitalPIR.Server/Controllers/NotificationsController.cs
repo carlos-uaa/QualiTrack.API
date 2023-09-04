@@ -40,6 +40,85 @@ namespace DigitalPIR.Server.Controllers
            return await context.Notifications.Where(x => x.Staff.UserID == userID).Include(p=>p.Staff).ToListAsync();
         }
 
+        [HttpGet("LimitsPIR")]
+        public async Task<ActionResult<int>> CheckLimitDates()
+        {
+            Models.Users staff = new Models.Users();
+            int notified = 0;
+            Notification _noti = new Notification();
+
+            string NotiMessage = "A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system";
+
+            string FollowStatus = "";
+
+            try
+            {
+                foreach (var pir in context.PIR.Where(p => p.OutOfLimitNotified == false)
+                        .Include(p => p.MadeBy))
+                {
+                    if (pir.FollowUpStatus == 4)
+                    {
+                        _noti = new Notification
+                        {
+                            MadeBy = "System",
+                            TargetRelation = pir.PIRID,
+                            NotificationType = "LimitDate",
+                            Message = $"The PIR exceeded the deadline to return the material",
+                            Staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == pir.MadeBy.UserID),
+                            IsAccepted = false,
+                            EntryDate = DateTime.Now
+                        };
+                    }
+                    else
+                    {
+                        switch (pir.FollowUpStatus)
+                        {
+                            case 0: FollowStatus = "Created"; break;
+                            case 1: FollowStatus = "Revision (COMPAS)"; break;
+                            case 2: FollowStatus = $"Creation of PS Documentation"; break;
+                            case 3: FollowStatus = $"Sent to {pir.Supplier.SupplierName}"; break;
+                            case 4: FollowStatus = "Ready to send Parts"; break;
+                            case 5: FollowStatus = "Sent parts"; break;
+                            case 6: FollowStatus = "Completed"; break;
+                            case 7: FollowStatus = "Sent to Revision(COMPAS)"; break;
+                            case 8: FollowStatus = "Returned"; break;
+                            case 9: FollowStatus = "Rejected"; break;
+                            case 10: FollowStatus = "Creation of CDCP Documentation"; break;
+                        }
+
+                        _noti = new Notification
+                        {
+                            MadeBy = "System",
+                            TargetRelation = pir.PIRID,
+                            NotificationType = "LimitDate",
+                            Message = $"The PIR exceeded the deadline in the status {FollowStatus}",
+                            Staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == pir.MadeBy.UserID),
+                            IsAccepted = false,
+                            EntryDate = DateTime.Now
+                        };
+                    }
+
+                    context.Notifications.Add(_noti);
+                    await context.SaveChangesAsync();
+
+                    pir.OutOfLimitNotified = true;
+
+                    context.PIR.Entry(pir).State = EntityState.Modified;
+                    await context.SaveChangesAsync();
+                    notified++;
+                }
+            }
+            catch (Exception ex)
+            {
+                return -1;
+            }
+
+            var emailMessage = new MimeMessage();
+            var client = new SmtpClient();
+            
+            return notified;
+        }
+
         [HttpPost]
         public async Task<ActionResult> Post(NotificationsDTO notification)
         {
