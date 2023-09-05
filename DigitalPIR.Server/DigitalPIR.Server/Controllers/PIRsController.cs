@@ -28,14 +28,14 @@ namespace DigitalPIR.Server.Controllers
         private readonly DatabaseContext _context;
         private readonly IMapper mapper;
         private readonly IWebHostEnvironment _environment;
-        private readonly HttpClient http;
+        //private readonly HttpClient http;
 
-        public PIRsController(DatabaseContext context, IMapper mapper, IWebHostEnvironment environment, HttpClient http)
+        public PIRsController(DatabaseContext context, IMapper mapper, IWebHostEnvironment environment/*, HttpClient http*/)
         {
             _context = context;
             this.mapper = mapper;
             _environment = environment;
-            this.http = http;
+            //this.http = http;
         }
 
         // GET: PIRs

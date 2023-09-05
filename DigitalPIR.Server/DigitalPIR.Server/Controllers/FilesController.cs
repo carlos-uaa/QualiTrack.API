@@ -22,7 +22,7 @@ namespace DigitalPIR.Server.Controllers
     public class FilesController : ControllerBase
     {
         private readonly DatabaseContext context;
-        private readonly HttpClient client;
+        //private readonly HttpClient client;
         private readonly IMapper mapper;
 
         private readonly IWebHostEnvironment _env;
@@ -40,14 +40,15 @@ namespace DigitalPIR.Server.Controllers
         private List<Plants> AllPlants;
         private List<Supplier> AllSuppliers;
 
-        public FilesController(DatabaseContext context, IMapper mapper, IWebHostEnvironment env, HttpClient client)
+        public FilesController(DatabaseContext context, IMapper mapper, IWebHostEnvironment env/*, HttpClient client*/)
         {
             this.context = context;
             this.mapper = mapper;
             _env = env;
-            this.client = client;
+            //this.client = client;
         }
 
+        [EnableCors]
         [HttpPost]
         public async Task<ActionResult<string[]>> UploadFiles([FromForm] PostDataDto request)
         {
@@ -445,24 +446,24 @@ namespace DigitalPIR.Server.Controllers
 
                 //For Local storage
                 #region local
-                //var path = Path.Combine(_env.ContentRootPath, $"uploads\\{dir}", FileInfo.StorageFileName);
+                var path = Path.Combine(_env.ContentRootPath, $"uploads\\{dir}", FileInfo.StorageFileName);
 
-                //var memory = new MemoryStream();
-                //using (var stream = new FileStream(path, FileMode.Open))
-                //{
-                //    await stream.CopyToAsync(memory);
-                //}
-                //memory.Position = 0;
-                //return File(memory, FileInfo.ContentType, Path.GetFileName(path));
+                var memory = new MemoryStream();
+                using (var stream = new FileStream(path, FileMode.Open))
+                {
+                    await stream.CopyToAsync(memory);
+                }
+                memory.Position = 0;
+                return File(memory, FileInfo.ContentType, Path.GetFileName(path));
                 #endregion
 
                 //For remote storage
                 #region remote
-                var path = Path.Combine("uploads", dir, FileInfo.StorageFileName);
-                var dwnfile = await client.GetAsync($"ServerFiles/Download?dir={path}&&type={FileInfo.ContentType}");
-                var response = await dwnfile.Content.ReadAsStreamAsync();
+                //var path = Path.Combine("uploads", dir, FileInfo.StorageFileName);
+                //var dwnfile = await client.GetAsync($"ServerFiles/Download?dir={path}&&type={FileInfo.ContentType}");
+                //var response = await dwnfile.Content.ReadAsStreamAsync();
 
-                return File(response, FileInfo.ContentType);
+                //return File(response, FileInfo.ContentType);
                 #endregion
             }
             return NotFound("Error File download");

@@ -7,7 +7,7 @@ using MailKit.Net.Smtp;
 namespace DigitalPIR.Server.Controllers
 {
     [ApiController]
-    [Route("controller")]
+    [Route("[controller]")]
     public class SendMail : ControllerBase
     {
         private readonly EmailConfiguration _emailConfiguration;
@@ -60,7 +60,7 @@ namespace DigitalPIR.Server.Controllers
 
         }
 
-        [HttpGet("SendEmailPost")]
+        [HttpPost("SendEmailPost")]
         public async Task<ActionResult> SendEmailPost(string correo)
         {
             var emailMessage = new MimeMessage();
