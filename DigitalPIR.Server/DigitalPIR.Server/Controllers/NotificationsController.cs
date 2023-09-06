@@ -109,23 +109,23 @@ namespace DigitalPIR.Server.Controllers
                                 EntryDate = DateTime.Now
                             };
 
-                            //try
-                            //{
+                            try
+                            {
 
-                            //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                            //    emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
-                            //    emailMessage.Subject = "DigitalPIR@no-reply.com";
-                            //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
-                            //    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                            //    client.Send(emailMessage);
-                            //    client.Disconnect(true);
-                            //    client.Dispose();
+                                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                                emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+                                emailMessage.Subject = "DigitalPIR@no-reply.com";
+                                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
+                                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                                client.Send(emailMessage);
+                                client.Disconnect(true);
+                                client.Dispose();
 
-                            //}
-                            //catch (Exception ex)
-                            //{
-                            //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
-                            //}
+                            }
+                            catch (Exception ex)
+                            {
+                                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                            }
                         }
                         else
                         {
@@ -156,23 +156,23 @@ namespace DigitalPIR.Server.Controllers
 
                             };
 
-                            //try
-                            //{
+                            try
+                            {
 
-                            //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                            //    emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
-                            //    emailMessage.Subject = "DigitalPIR@no-reply.com";
-                            //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
-                            //    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                            //    client.Send(emailMessage);
-                            //    client.Disconnect(true);
-                            //    client.Dispose();
+                                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                                emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
+                                emailMessage.Subject = "DigitalPIR@no-reply.com";
+                                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
+                                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                                client.Send(emailMessage);
+                                client.Disconnect(true);
+                                client.Dispose();
 
-                            //}
-                            //catch (Exception ex)
-                            //{
-                            //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
-                            //}
+                            }
+                            catch (Exception ex)
+                            {
+                                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                            }
                         }
 
                         context.Notifications.Add(_noti);
@@ -231,7 +231,10 @@ namespace DigitalPIR.Server.Controllers
 
                 case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system"; break;
 
-                case "MotherCOmpanyAware": NotiMessage = $"The Mother Company Staff is aware about the PIR"; break;
+                case "MotherCOmpanyAware":
+                    PIR relation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    NotiMessage = $"The Mother Company Staff is aware about the PIR {relation.ControlNumber}"; 
+                    break;
 
                 case "TicketAccepted":
                     NGTicket ticket = await context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == _noti.TargetRelation);
@@ -246,23 +249,23 @@ namespace DigitalPIR.Server.Controllers
                 default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}"; break;
             }
 
-            //try
-            //{
+            try
+            {
 
-            //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-            //    emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
-            //    emailMessage.Subject = "DigitalPIR@no-reply.com";
-            //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
-            //    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-            //    client.Send(emailMessage);
-            //    client.Disconnect(true);
-            //    client.Dispose();
+                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
+                emailMessage.Subject = "DigitalPIR@no-reply.com";
+                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
+                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                client.Send(emailMessage);
+                client.Disconnect(true);
+                client.Dispose();
 
-            //}
-            //catch (Exception ex)
-            //{
-            //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
-            //}
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
 
             context.Add(_noti);
             await context.SaveChangesAsync();
@@ -312,26 +315,41 @@ namespace DigitalPIR.Server.Controllers
 
                 case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system"; break;
 
+                case "MotherCOmpanyAware":
+                    PIR relation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    NotiMessage = $"The Mother Company Staff is aware about the PIR {relation.ControlNumber}";
+                    break;
+
+                case "TicketAccepted":
+                    NGTicket ticket = await context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == _noti.TargetRelation);
+                    NotiMessage = $"The NG Ticket related to the part {ticket.Part} (by {ticket.MadeBy.DisplayName}) was ACCEPTED by the staff {_noti.MadeBy} on DigitalPIR system";
+                    break;
+
+                case "TicketRejection":
+                    NGTicket ticketRej = await context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == _noti.TargetRelation);
+                    NotiMessage = $"The NG Ticket related to the part {ticketRej.Part} (by {ticketRej.MadeBy.DisplayName}) was REJECTED by the staff {_noti.MadeBy} on DigitalPIR system";
+                    break;
+
                 default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}"; break;
             }
 
-            //try
-            //{
+            try
+            {
 
-            //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-            //    emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
-            //    emailMessage.Subject = "DigitalPIR@no-reply.com";
-            //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
-            //    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-            //    client.Send(emailMessage);
-            //    client.Disconnect(true);
-            //    client.Dispose();
+                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+                emailMessage.Subject = "DigitalPIR@no-reply.com";
+                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
+                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                client.Send(emailMessage);
+                client.Disconnect(true);
+                client.Dispose();
 
-            //}
-            //catch (Exception ex)
-            //{
-            //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
-            //}
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+            }
 
             context.Add(_noti);
             await context.SaveChangesAsync();
