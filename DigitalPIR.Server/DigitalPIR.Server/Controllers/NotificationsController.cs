@@ -51,6 +51,9 @@ namespace DigitalPIR.Server.Controllers
 
             string FollowStatus = "";
 
+            var emailMessage = new MimeMessage();
+            var client = new SmtpClient();
+
             try
             {
                 foreach (var pir in context.PIR.Where(p => p.OutOfLimitNotified == false)
@@ -63,11 +66,29 @@ namespace DigitalPIR.Server.Controllers
                             MadeBy = "System",
                             TargetRelation = pir.PIRID,
                             NotificationType = "LimitDate",
-                            Message = $"The PIR exceeded the deadline to return the material",
+                            Message = $"The PIR {pir.ControlNumber} exceeded the deadline to return the material",
                             Staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == pir.MadeBy.UserID),
                             IsAccepted = false,
                             EntryDate = DateTime.Now
                         };
+
+                        //try
+                        //{
+
+                        //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                        //    emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+                        //    emailMessage.Subject = "DigitalPIR@no-reply.com";
+                        //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
+                        //    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                        //    client.Send(emailMessage);
+                        //    client.Disconnect(true);
+                        //    client.Dispose();
+
+                        //}
+                        //catch (Exception ex)
+                        //{
+                        //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                        //}
                     }
                     else
                     {
@@ -91,11 +112,30 @@ namespace DigitalPIR.Server.Controllers
                             MadeBy = "System",
                             TargetRelation = pir.PIRID,
                             NotificationType = "LimitDate",
-                            Message = $"The PIR exceeded the deadline in the status {FollowStatus}",
+                            Message = $"The PIR {pir.ControlNumber} exceeded the deadline in the status {FollowStatus}",
                             Staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == pir.MadeBy.UserID),
                             IsAccepted = false,
                             EntryDate = DateTime.Now
+
                         };
+
+                        //try
+                        //{
+
+                        //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                        //    emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
+                        //    emailMessage.Subject = "DigitalPIR@no-reply.com";
+                        //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
+                        //    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                        //    client.Send(emailMessage);
+                        //    client.Disconnect(true);
+                        //    client.Dispose();
+
+                        //}
+                        //catch (Exception ex)
+                        //{
+                        //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                        //}
                     }
 
                     context.Notifications.Add(_noti);
@@ -112,9 +152,6 @@ namespace DigitalPIR.Server.Controllers
             {
                 return -1;
             }
-
-            var emailMessage = new MimeMessage();
-            var client = new SmtpClient();
             
             return notified;
         }
@@ -176,21 +213,23 @@ namespace DigitalPIR.Server.Controllers
                 default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}"; break;
             }
 
-            try
-            {
-                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
-                emailMessage.Subject = _noti.NotificationType;
-                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = NotiMessage };
-                client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
-                client.Send(emailMessage);
-                client.Disconnect(true);
-                client.Dispose();
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
-            }
+            //try
+            //{
+
+            //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+            //    emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
+            //    emailMessage.Subject = "DigitalPIR@no-reply.com";
+            //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
+            //    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+            //    client.Send(emailMessage);
+            //    client.Disconnect(true);
+            //    client.Dispose();
+
+            //}
+            //catch (Exception ex)
+            //{
+            //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+            //}
 
             context.Add(_noti);
             await context.SaveChangesAsync();
@@ -220,40 +259,40 @@ namespace DigitalPIR.Server.Controllers
                 EntryDate = notification.EntryDate
             };
 
-            //var emailMessage = new MimeMessage();
-            //var client = new SmtpClient();
+            var emailMessage = new MimeMessage();
+            var client = new SmtpClient();
 
-            //switch (_noti.NotificationType)
-            //{
-            //    case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system"; break;
+            switch (_noti.NotificationType)
+            {
+                case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system"; break;
 
-            //    case "PIR": NotiMessage = $"A new PIR was created and related to you, you can check more in the DigitalPIR system"; break;
+                case "PIR": NotiMessage = $"A new PIR was created and related to you, you can check more in the DigitalPIR system"; break;
 
-            //    case "RevisionError": NotiMessage = $"While a revision an error was found in a PIR which is related to you: {_noti.Message}, you can check more in the DigitalPIR system"; break;
+                case "RevisionError": NotiMessage = $"While a revision an error was found in a PIR which is related to you: {_noti.Message}, you can check more in the DigitalPIR system"; break;
 
-            //    case "RejectedPIR": NotiMessage = $"A PIR related to you was rejected: {_noti.Message}, you can check more in the DigitalPIR system"; break;
+                case "RejectedPIR": NotiMessage = $"A PIR related to you was rejected: {_noti.Message}, you can check more in the DigitalPIR system"; break;
 
-            //    case "LimitDate": NotiMessage = $"A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system"; break;
+                case "LimitDate": NotiMessage = $"A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system"; break;
 
-            //    case "ForRevision": NotiMessage = $"You were selected to make the revision of a PIR, you can check this in the DigitalPIR system"; break;
+                case "ForRevision": NotiMessage = $"You were selected to make the revision of a PIR, you can check this in the DigitalPIR system"; break;
 
-            //    case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system"; break;
+                case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system"; break;
 
-            //    default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}"; break;
-            //}
+                default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}"; break;
+            }
 
             //try
             //{
+
             //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
             //    emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
-            //    emailMessage.Subject = _noti.NotificationType;
-            //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = NotiMessage };
-            //    client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
-            //    //client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port);
-            //    //client.Authenticate(_emailConfiguration.UserName, _emailConfiguration.Password);
+            //    emailMessage.Subject = "DigitalPIR@no-reply.com";
+            //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
+            //    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
             //    client.Send(emailMessage);
             //    client.Disconnect(true);
             //    client.Dispose();
+
             //}
             //catch (Exception ex)
             //{
