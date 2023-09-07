@@ -9,6 +9,7 @@ using DocumentFormat.OpenXml.InkML;
 using MimeKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
+using DigitalPIR.Server.Models.PIR_Models;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -47,96 +48,165 @@ namespace DigitalPIR.Server.Controllers
             int notified = 0;
             Notification _noti = new Notification();
 
+            AlertTimeLimit times = new AlertTimeLimit();
+            int timingStatus = 0;
+
+
             string NotiMessage = "A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system";
 
             string FollowStatus = "";
 
+            var emailMessage = new MimeMessage();
+            var client = new SmtpClient();
+
             try
             {
-                foreach (var pir in context.PIR.Where(p => p.OutOfLimitNotified == false)
+                foreach (var pir in context.PIR.Where(p => p.OutOfLimitNotified == false && p.Status == 3)
                         .Include(p => p.MadeBy))
                 {
-                    if (pir.FollowUpStatus == 4)
+                    switch (pir.FollowUpStatus)
                     {
-                        _noti = new Notification
-                        {
-                            MadeBy = "System",
-                            TargetRelation = pir.PIRID,
-                            NotificationType = "LimitDate",
-                            Message = $"The PIR exceeded the deadline to return the material",
-                            Staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == pir.MadeBy.UserID),
-                            IsAccepted = false,
-                            EntryDate = DateTime.Now
-                        };
+                        case 0: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1); break;
+                        case 1: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 2); break;
+                        case 2: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 7); break;
+                        case 3:
+                            if (pir.Supplier.CountryCode.IndexOf("Mex") > -1)
+                                times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 3);
+                            else
+                                times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 4);
+                            break;
+                        case 4:
+                            switch (pir.ScrapAt)
+                            {
+                                case 3: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 16); break;
+                                case 4: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 17); break;
+                                case 5: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 18); break;
+                                case 6: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 19); break;
+                                case 7: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 20); break;
+                                case 8: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 21); break;
+                                case 9: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 22); break;
+                            }
+                            break;
+                        case 5:
+                            times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 23); break;
+                        case 7: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 2); break;
+                        case 8: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1); break;
+                        case 10: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 8); break;
                     }
-                    else
+
+                    if ((DateTime.Now - pir.LastMoveDate).TotalHours >= times.Overdue)
                     {
-                        switch (pir.FollowUpStatus)
+                        if (pir.FollowUpStatus == 4)
                         {
-                            case 0: FollowStatus = "Created"; break;
-                            case 1: FollowStatus = "Revision (COMPAS)"; break;
-                            case 2: FollowStatus = $"Creation of PS Documentation"; break;
-                            case 3: FollowStatus = $"Sent to {pir.Supplier.SupplierName}"; break;
-                            case 4: FollowStatus = "Ready to send Parts"; break;
-                            case 5: FollowStatus = "Sent parts"; break;
-                            case 6: FollowStatus = "Completed"; break;
-                            case 7: FollowStatus = "Sent to Revision(COMPAS)"; break;
-                            case 8: FollowStatus = "Returned"; break;
-                            case 9: FollowStatus = "Rejected"; break;
-                            case 10: FollowStatus = "Creation of CDCP Documentation"; break;
+                            _noti = new Notification
+                            {
+                                MadeBy = "System",
+                                TargetRelation = pir.PIRID,
+                                NotificationType = "LimitDate",
+                                Message = $"The PIR {pir.ControlNumber} exceeded the deadline to return the material",
+                                Staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == pir.MadeBy.UserID),
+                                IsAccepted = false,
+                                EntryDate = DateTime.Now
+                            };
+
+                            try
+                            {
+
+                                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                                emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+                                emailMessage.Subject = "DigitalPIR@no-reply.com";
+                                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
+                                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                                client.Send(emailMessage);
+                                client.Disconnect(true);
+                                client.Dispose();
+
+                            }
+                            catch (Exception ex)
+                            {
+                                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                            }
+                        }
+                        else
+                        {
+                            switch (pir.FollowUpStatus)
+                            {
+                                case 0: FollowStatus = "Created"; break;
+                                case 1: FollowStatus = "Revision (COMPAS)"; break;
+                                case 2: FollowStatus = $"Creation of PS Documentation"; break;
+                                case 3: FollowStatus = $"Sent to {pir.Supplier.SupplierName}"; break;
+                                case 4: FollowStatus = "Ready to send Parts"; break;
+                                case 5: FollowStatus = "Sent parts"; break;
+                                case 6: FollowStatus = "Completed"; break;
+                                case 7: FollowStatus = "Sent to Revision(COMPAS)"; break;
+                                case 8: FollowStatus = "Returned"; break;
+                                case 9: FollowStatus = "Rejected"; break;
+                                case 10: FollowStatus = "Creation of CDCP Documentation"; break;
+                            }
+
+                            _noti = new Notification
+                            {
+                                MadeBy = "System",
+                                TargetRelation = pir.PIRID,
+                                NotificationType = "LimitDate",
+                                Message = $"The PIR {pir.ControlNumber} exceeded the deadline in the status {FollowStatus}",
+                                Staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == pir.MadeBy.UserID),
+                                IsAccepted = false,
+                                EntryDate = DateTime.Now
+
+                            };
+
+                            try
+                            {
+
+                                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                                emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
+                                emailMessage.Subject = "DigitalPIR@no-reply.com";
+                                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
+                                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                                client.Send(emailMessage);
+                                client.Disconnect(true);
+                                client.Dispose();
+
+                            }
+                            catch (Exception ex)
+                            {
+                                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                            }
                         }
 
-                        _noti = new Notification
-                        {
-                            MadeBy = "System",
-                            TargetRelation = pir.PIRID,
-                            NotificationType = "LimitDate",
-                            Message = $"The PIR exceeded the deadline in the status {FollowStatus}",
-                            Staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == pir.MadeBy.UserID),
-                            IsAccepted = false,
-                            EntryDate = DateTime.Now
-                        };
+                        context.Notifications.Add(_noti);
+                        await context.SaveChangesAsync();
+
+                        pir.OutOfLimitNotified = true;
+
+                        context.PIR.Entry(pir).State = EntityState.Modified;
+                        await context.SaveChangesAsync();
+                        notified++;
                     }
-
-                    context.Notifications.Add(_noti);
-                    await context.SaveChangesAsync();
-
-                    pir.OutOfLimitNotified = true;
-
-                    context.PIR.Entry(pir).State = EntityState.Modified;
-                    await context.SaveChangesAsync();
-                    notified++;
                 }
             }
             catch (Exception ex)
             {
                 return -1;
             }
-
-            var emailMessage = new MimeMessage();
-            var client = new SmtpClient();
             
             return notified;
         }
 
         [HttpPost]
-        public async Task<ActionResult> Post(NotificationsDTO notification)
+        public async Task<Notification> Post(NotificationsDTO notification)
         {
             Models.Users staff = new Models.Users();
 
             string NotiMessage = "";
-
-            staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == notification.StaffId);
-
-            if (staff == null)
-                return NotFound();
 
             var _noti = new Notification
             {
                 MadeBy = notification.MadeBy,
                 TargetRelation = notification.TargetRelation,
                 NotificationType = notification.NotificationType,
-                Staff = staff,
+                Staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == notification.StaffId),
                 IsAccepted = notification.IsAccepted,
                 EntryDate = notification.EntryDate
             };
@@ -161,7 +231,10 @@ namespace DigitalPIR.Server.Controllers
 
                 case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system"; break;
 
-                case "MotherCOmpanyAware": NotiMessage = $"The Mother Company Staff is aware about the PIR"; break;
+                case "MotherCOmpanyAware":
+                    PIR relation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    NotiMessage = $"The Mother Company Staff is aware about the PIR {relation.ControlNumber}"; 
+                    break;
 
                 case "TicketAccepted":
                     NGTicket ticket = await context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == _noti.TargetRelation);
@@ -178,23 +251,26 @@ namespace DigitalPIR.Server.Controllers
 
             try
             {
+
                 emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
-                emailMessage.Subject = _noti.NotificationType;
-                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = NotiMessage };
-                client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
+                emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
+                emailMessage.Subject = "DigitalPIR@no-reply.com";
+                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
+                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
                 client.Send(emailMessage);
                 client.Disconnect(true);
                 client.Dispose();
+
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                throw;
             }
 
             context.Add(_noti);
             await context.SaveChangesAsync();
-            return new CreatedAtRouteResult("getNotification", new { notificationId = _noti.NotificationID }, _noti);
+            var ret = (Notification)new CreatedAtRouteResult("getNotification", new { notificationId = _noti.NotificationID }, _noti).Value; ;
+            return ret;
         }
 
         [HttpPost("WithMessage")]
@@ -220,45 +296,60 @@ namespace DigitalPIR.Server.Controllers
                 EntryDate = notification.EntryDate
             };
 
-            //var emailMessage = new MimeMessage();
-            //var client = new SmtpClient();
+            var emailMessage = new MimeMessage();
+            var client = new SmtpClient();
 
-            //switch (_noti.NotificationType)
-            //{
-            //    case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system"; break;
+            switch (_noti.NotificationType)
+            {
+                case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system"; break;
 
-            //    case "PIR": NotiMessage = $"A new PIR was created and related to you, you can check more in the DigitalPIR system"; break;
+                case "PIR": NotiMessage = $"A new PIR was created and related to you, you can check more in the DigitalPIR system"; break;
 
-            //    case "RevisionError": NotiMessage = $"While a revision an error was found in a PIR which is related to you: {_noti.Message}, you can check more in the DigitalPIR system"; break;
+                case "RevisionError": NotiMessage = $"While a revision an error was found in a PIR which is related to you: {_noti.Message}, you can check more in the DigitalPIR system"; break;
 
-            //    case "RejectedPIR": NotiMessage = $"A PIR related to you was rejected: {_noti.Message}, you can check more in the DigitalPIR system"; break;
+                case "RejectedPIR": NotiMessage = $"A PIR related to you was rejected: {_noti.Message}, you can check more in the DigitalPIR system"; break;
 
-            //    case "LimitDate": NotiMessage = $"A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system"; break;
+                case "LimitDate": NotiMessage = $"A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system"; break;
 
-            //    case "ForRevision": NotiMessage = $"You were selected to make the revision of a PIR, you can check this in the DigitalPIR system"; break;
+                case "ForRevision": NotiMessage = $"You were selected to make the revision of a PIR, you can check this in the DigitalPIR system"; break;
 
-            //    case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system"; break;
+                case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system"; break;
 
-            //    default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}"; break;
-            //}
+                case "MotherCOmpanyAware":
+                    PIR relation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    NotiMessage = $"The Mother Company Staff is aware about the PIR {relation.ControlNumber}";
+                    break;
 
-            //try
-            //{
-            //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-            //    emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
-            //    emailMessage.Subject = _noti.NotificationType;
-            //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = NotiMessage };
-            //    client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
-            //    //client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port);
-            //    //client.Authenticate(_emailConfiguration.UserName, _emailConfiguration.Password);
-            //    client.Send(emailMessage);
-            //    client.Disconnect(true);
-            //    client.Dispose();
-            //}
-            //catch (Exception ex)
-            //{
-            //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
-            //}
+                case "TicketAccepted":
+                    NGTicket ticket = await context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == _noti.TargetRelation);
+                    NotiMessage = $"The NG Ticket related to the part {ticket.Part} (by {ticket.MadeBy.DisplayName}) was ACCEPTED by the staff {_noti.MadeBy} on DigitalPIR system";
+                    break;
+
+                case "TicketRejection":
+                    NGTicket ticketRej = await context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == _noti.TargetRelation);
+                    NotiMessage = $"The NG Ticket related to the part {ticketRej.Part} (by {ticketRej.MadeBy.DisplayName}) was REJECTED by the staff {_noti.MadeBy} on DigitalPIR system";
+                    break;
+
+                default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}"; break;
+            }
+
+            try
+            {
+
+                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+                emailMessage.Subject = "DigitalPIR@no-reply.com";
+                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
+                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                client.Send(emailMessage);
+                client.Disconnect(true);
+                client.Dispose();
+
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+            }
 
             context.Add(_noti);
             await context.SaveChangesAsync();
