@@ -61,7 +61,7 @@ namespace DigitalPIR.Server.Controllers
 
             try
             {
-                foreach (var pir in context.PIR.Where(p => p.OutOfLimitNotified == false)
+                foreach (var pir in context.PIR.Where(p => p.OutOfLimitNotified == false && p.Status == 3)
                         .Include(p => p.MadeBy))
                 {
                     switch (pir.FollowUpStatus)
