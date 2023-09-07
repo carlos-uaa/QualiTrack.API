@@ -34,6 +34,27 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
+        [HttpPost("SaveTrusted")]
+        public async Task<ActionResult> SaveFileTrusted([FromForm] string dir,[FromForm] string trusted, IFormFile file)
+        {
+            dir = Path.Combine(env.ContentRootPath, dir);
+            try
+            {
+                if (!Directory.Exists(dir))
+                    Directory.CreateDirectory(dir);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                // handle them here
+            }
+
+            var fullPath = Path.Combine(dir, trusted);
+            await using FileStream fs = new(fullPath, FileMode.Create);
+            await file.CopyToAsync(fs);
+            return Ok();
+        }
+
         [HttpPost("Move")]
         public async Task<ActionResult> MoveFiles([FromForm] string old, [FromForm] string nw, [FromForm] string[] names)
         {
@@ -82,6 +103,75 @@ namespace DigitalPIR.Server.Controllers
             }
             memory.Position = 0;
             return File(memory, type, Path.GetFileName(path));
+        }
+
+        [HttpGet("DeleteFile")]
+        public async Task<ActionResult> DeleteFile(string dir,string name)
+        {
+            dir = Path.Combine(env.ContentRootPath,dir);
+            if (Directory.Exists(dir))
+            {
+                var file = Path.Combine(dir, name);
+                if (System.IO.File.Exists(file))
+                {
+                    System.IO.File.Delete(file);
+                }
+                if(Directory.GetFiles(dir).Any())
+                { Directory.Delete(dir); }
+            }
+            return Ok();
+        }
+
+        [HttpGet("DirectoryExist")]
+        public async Task<ActionResult<bool>> Existance(string dir)
+        {
+            return Directory.Exists(Path.Combine(env.ContentRootPath, dir));
+        }
+
+        [HttpGet("CreateDirectory")]
+        public async Task<ActionResult> CreateDirectory(string dir)
+        {
+            try
+            {
+                if (!Directory.Exists(dir))
+                    Directory.CreateDirectory(dir);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                // handle them here
+            }
+            return Ok();
+        }
+
+        [HttpGet("RenameDirectory")]
+        public async Task<ActionResult> RenameDirectory(string dir, string newdir)
+        {
+            dir = Path.Combine (env.ContentRootPath, dir);
+            newdir = Path.Combine(env.ContentRootPath, newdir);
+            if (Directory.Exists(dir))
+            {
+                Directory.Move(dir, newdir);
+            }
+            return Ok();
+        }
+
+        [HttpGet("DeleteDirectory")]
+        public async Task<ActionResult> DeleteDirectory(string dir)
+        {
+            if (Directory.Exists(dir))
+            {
+                var files = Directory.GetFiles(dir);
+                foreach (var file in files)
+                {
+                    if (System.IO.File.Exists(file))
+                    {
+                        System.IO.File.Delete(file);
+                    }
+                }
+                Directory.Delete(dir);
+            }
+            return Ok();
         }
     }
 }
