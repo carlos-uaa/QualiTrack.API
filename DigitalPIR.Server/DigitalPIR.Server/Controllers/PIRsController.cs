@@ -936,6 +936,10 @@ namespace DigitalPIR.Server.Controllers
         {
             var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
             pir.Status = request.state;
+            if((request.state == 1 || request.state == 2) && string.IsNullOrEmpty(request.CtrlNmbr))
+            {
+                pir.PreviousPIR = request.CtrlNmbr;
+            }
 
             _context.Entry(pir).State = EntityState.Modified;
             await _context.SaveChangesAsync();
@@ -1280,6 +1284,7 @@ namespace DigitalPIR.Server.Controllers
         public int PIRID { get; set; }
         public int state { get; set; }
         public int UserID { get; set; }
+        public string? CtrlNmbr { get; set; }
     }
 
     public class PatchLimitDate

@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using DocumentFormat.OpenXml.Office2010.ExcelAc;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.StaticFiles;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -11,6 +13,30 @@ namespace DigitalPIR.Server.Controllers
         public ServerFilesController(IWebHostEnvironment env)
         {
             this.env = env;
+        }
+
+        [HttpPost("Recover")]
+        public async Task<ActionResult> RecoverMedia([FromForm] string dir, [FromForm] string name)
+        {
+            dir = Path.Combine(env.ContentRootPath, "wwwroot", dir);
+            if (Directory.Exists(dir))
+            {
+                var full = Path.Combine(dir, name);
+                var file = System.IO.File.OpenRead(full);
+                var memory = new MemoryStream();
+                await file.CopyToAsync(memory);
+                memory.Position = 0;
+
+                var provider = new FileExtensionContentTypeProvider();
+
+                if (!provider.TryGetContentType(full, out string contentType))
+                {
+                    contentType = "application/octet-stream";
+                }
+
+                return File(memory, contentType, name);
+            }
+            return StatusCode(StatusCodes.Status404NotFound);
         }
 
         [HttpPost("Save")]

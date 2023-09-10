@@ -12,6 +12,8 @@ using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
+using MimeKit;
+using Newtonsoft.Json;
 using System;
 using System.Net;
 using System.Net.Http.Headers;
@@ -60,7 +62,7 @@ namespace DigitalPIR.Server.Controllers
             string[] uploadedFiles = new string[request.Files.Count];
             List<PartsDto> dtTable;
 
-            this.AllUsers = await context.Users.Where(p=>p.IsActive).AsNoTracking().ToListAsync();
+            this.AllUsers = await context.Users.Where(p => p.IsActive).AsNoTracking().ToListAsync();
             this.AllModels = await context.VehicleModels.Where(p => p.IsActive).AsNoTracking().ToListAsync();
             this.AllPlants = await context.Plants.Where(p => p.IsActive).AsNoTracking().ToListAsync();
             this.AllSuppliers = await context.Suppliers.Where(p => p.IsActive).AsNoTracking().ToListAsync();
@@ -183,9 +185,9 @@ namespace DigitalPIR.Server.Controllers
             }
 
             PIR pir = await context.PIR.Where(p => p.PIRID == pirId).FirstOrDefaultAsync();
-            if(pir != null)
+            if (pir != null)
             {
-                if(pir.Attachments != null)
+                if (pir.Attachments != null)
                 {
                     pir.Attachments.Add(uploadResult);
                 }
@@ -285,7 +287,7 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult> UploadedSupplier(IFormFile file)
         {
             List<SupplierDto> dtTable;
-            if(file != null)
+            if (file != null)
             {
                 dtTable = await GetDataFromSupplierExcel(file);
 
@@ -298,7 +300,7 @@ namespace DigitalPIR.Server.Controllers
                     supplier.Contacts.Description = row.Contacts.Description;
 
                     supplier.Contacts.Contacts = new List<Models.Users>();
-                    foreach(var user in row.Contacts.Contacts)
+                    foreach (var user in row.Contacts.Contacts)
                     {
                         var usr = await context.Users.FirstOrDefaultAsync(p => p.UserID == user);
                         if (usr != null)
@@ -317,13 +319,14 @@ namespace DigitalPIR.Server.Controllers
         [HttpPost("Upload8D")]
         public async Task<ActionResult<_8D>> Upload8Ds([FromForm] Post8D _8d)
         {
-            var pir = await context.PIR
+            var pir = await context.PIR.Include(p => p.Plan).ThenInclude(p => p.InitialFile)
+                .Include(p => p.Plan).ThenInclude(p => p.FinalFile)
                 .Select(s => new PIR
-                    {
-                        PIRID = s.PIRID,
-                        ControlNumber = s.ControlNumber,
-                        Plan = s.Plan
-                    })
+                {
+                    PIRID = s.PIRID,
+                    ControlNumber = s.ControlNumber,
+                    Plan = s.Plan
+                })
                  .FirstOrDefaultAsync(m => m.PIRID == _8d.pirId);
             if (pir == null)
             {
@@ -393,11 +396,11 @@ namespace DigitalPIR.Server.Controllers
             //    pir.Plan.File.ContentType = uploadResult.ContentType;
             //    pir.Plan.File.UploadDate = uploadResult.UploadDate;
 
-                
+
 
             //    if (Directory.Exists(path))
             //    {
-                    
+
             //        if (System.IO.File.Exists(FFpath))
             //        {
             //            System.IO.File.Delete(FFpath);
@@ -406,6 +409,7 @@ namespace DigitalPIR.Server.Controllers
             //            Directory.Delete(path);
             //    }
             //}
+
 
             if (_8d.ChangeState)
             {
@@ -424,7 +428,7 @@ namespace DigitalPIR.Server.Controllers
             else
             {
                 string FFpath = string.Empty;
-                switch (pir.Plan.status-1)
+                switch (pir.Plan.status - 1)
                 {
                     case 0:
                         #region local
@@ -471,7 +475,7 @@ namespace DigitalPIR.Server.Controllers
                 #endregion
             }
 
-            context.PIR.Entry(pir).Reference(x=>x.Plan).IsModified = true;
+            context.PIR.Entry(pir).Reference(x => x.Plan).IsModified = true;
             context.Update(pir.Plan);
 
             await context.SaveChangesAsync();
@@ -509,9 +513,9 @@ namespace DigitalPIR.Server.Controllers
             if (FileInfo is not null)
             {
                 var dir = "attachents";
-                if(type != null)
+                if (type != null)
                 {
-                    if(relation != null)
+                    if (relation != null)
                     {
                         switch (type)
                         {
@@ -559,6 +563,38 @@ namespace DigitalPIR.Server.Controllers
                 #endregion
             }
             return NotFound("Error File download");
+        }
+
+        [HttpGet("Recover/{relation}")]
+        public async Task<ActionResult> GetResources(int relation, int type, string filename)
+        {
+            string path=string.Empty;
+            List<ResourceUri> res = new List<ResourceUri>();
+            switch (type)
+            {
+                case 0:
+                    var pir = await context.PIR.Include(p=>p.Resources).FirstOrDefaultAsync(p=>p.PIRID == relation);
+                    res = (List<ResourceUri>)pir.Resources;
+                    path = Path.Combine("Resources",pir.ControlNumber); 
+                    break;
+                case 1:
+                    var tkt = await context.NGTickets.Include(p => p.Evidence).FirstOrDefaultAsync(p => p.TicketID == relation);
+                    res.Add(tkt.Evidence);
+                    path = Path.Combine("NgTicketsMedia", tkt.Part + tkt.JudgeDate.Value.ToString("'_'yyyyMMdd'_'HHmm"));
+                    break;
+            }
+
+            var content = new MultipartFormDataContent();
+            content.Add(content: new StringContent(path), name: "dir");
+            content.Add(content: new StringContent(filename), name: "name");
+            var response = await client.PostAsync("ServerFiles/Recover", content);
+            //var headers = response.Content.Headers;
+            var Rcontent = await response.Content.ReadAsStreamAsync();
+            //using MemoryStream ms = new();
+            //await Rcontent.CopyToAsync(ms);
+            //string MediaUri = $"data:{headers.ContentType.MediaType};base64,{Convert.ToBase64String(ms.ToArray())}";
+            //media.Add(MediaUri);
+            return File(Rcontent,response.Content.Headers.ContentType.MediaType, filename);
         }
 
 

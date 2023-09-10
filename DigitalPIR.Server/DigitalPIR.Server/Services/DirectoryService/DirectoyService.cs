@@ -30,10 +30,10 @@ namespace DigitalPIR.Server.Services.DirectoryService
 
                 foreach (string dir in directories)
                 {
-                    path = Path.Combine(path, dir);
-                    if (!Directory.Exists(path))
+                    var subpath = Path.Combine(path, dir);
+                    if (!Directory.Exists(subpath))
                     {
-                        Directory.CreateDirectory(path);
+                        Directory.CreateDirectory(subpath);
                     }
                 }
 
