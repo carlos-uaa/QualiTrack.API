@@ -383,7 +383,7 @@ namespace DigitalPIR.Server.Controllers
             string pnumber = pir.Parts != null ? pir.Parts.FirstOrDefault().PartInfo.PartNumber : string.Empty;
             string pname = pir.Parts != null ? pir.Parts.FirstOrDefault().PartInfo.PartDescription : string.Empty;
             string NGparts = pir.Parts != null ? pir.Parts.FirstOrDefault().Tally.Rejected.ToString() : string.Empty;
-            string staff = pir.Staff != null && pir.Staff.UserPrincipalName != null ? pir.Staff.UserPrincipalName : string.Empty;
+            string staff = pir.Staff != null && pir.Staff.UserPrincipalName != null ? pir.Staff.DisplayName : string.Empty;
 
             string data = $"Date: {date} \nLocation: {area} \nStaff: {staff} \nPart Number: {pnumber} \nPart name: {pname} \nNG Quantity: {NGparts}";
 
