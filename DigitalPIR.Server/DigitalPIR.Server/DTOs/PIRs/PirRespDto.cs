@@ -37,6 +37,7 @@ namespace DigitalPIR.Server.DTOs
 
     public class CompanyPirResp
     {
+        public int CompanyID { get; set; }
         public CompanyFlagsResp Flags { get; set; }
     }
 

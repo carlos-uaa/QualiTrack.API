@@ -61,37 +61,38 @@ namespace DigitalPIR.Server.Controllers
 
             try
             {
-                foreach (var pir in context.PIR.Where(p => p.OutOfLimitNotified == false && p.Status == 3)
-                        .Include(p => p.MadeBy))
+                var pirs = await context.PIR.Include(p => p.MadeBy).Include(p=>p.Company).ThenInclude(c=>c.Flags).Where(p => p.OutOfLimitNotified == false && p.Status == 3 && p.IsActive == true).ToListAsync();
+                var AlertTimeLimits = await context.AlertTimeLimits.ToListAsync();
+                foreach (var pir in pirs)
                 {
                     switch (pir.FollowUpStatus)
                     {
-                        case 0: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1); break;
-                        case 1: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 2); break;
-                        case 2: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 7); break;
+                        case 0: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
+                        case 1: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
+                        case 2: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == pir.Company.Flags.AlertID); break;
                         case 3:
                             if (pir.Supplier.CountryCode.IndexOf("Mex") > -1)
-                                times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 3);
+                                times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 3);
                             else
-                                times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 4);
+                                times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 4);
                             break;
                         case 4:
                             switch (pir.ScrapAt)
                             {
-                                case 3: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 16); break;
-                                case 4: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 17); break;
-                                case 5: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 18); break;
-                                case 6: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 19); break;
-                                case 7: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 20); break;
-                                case 8: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 21); break;
-                                case 9: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 22); break;
+                                case 3: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 16); break;
+                                case 4: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 17); break;
+                                case 5: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 18); break;
+                                case 6: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 19); break;
+                                case 7: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 20); break;
+                                case 8: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 21); break;
+                                case 9: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 22); break;
                             }
                             break;
                         case 5:
-                            times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 23); break;
-                        case 7: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 2); break;
-                        case 8: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1); break;
-                        case 10: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 8); break;
+                            times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 23); break;
+                        case 7: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
+                        case 8: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
+                        case 10: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 8); break;
                     }
 
                     if ((DateTime.Now - pir.LastMoveDate).TotalHours >= times.Overdue)
@@ -109,23 +110,23 @@ namespace DigitalPIR.Server.Controllers
                                 EntryDate = DateTime.Now
                             };
 
-                            try
-                            {
+                            //try
+                            //{
 
-                                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                                emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
-                                emailMessage.Subject = "DigitalPIR@no-reply.com";
-                                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
-                                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                                client.Send(emailMessage);
-                                client.Disconnect(true);
-                                client.Dispose();
+                            //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                            //    emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+                            //    emailMessage.Subject = "DigitalPIR@no-reply.com";
+                            //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
+                            //    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                            //    client.Send(emailMessage);
+                            //    client.Disconnect(true);
+                            //    client.Dispose();
 
-                            }
-                            catch (Exception ex)
-                            {
-                                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
-                            }
+                            //}
+                            //catch (Exception ex)
+                            //{
+                            //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                            //}
                         }
                         else
                         {
@@ -156,23 +157,23 @@ namespace DigitalPIR.Server.Controllers
 
                             };
 
-                            try
-                            {
+                            //try
+                            //{
 
-                                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                                emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
-                                emailMessage.Subject = "DigitalPIR@no-reply.com";
-                                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
-                                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                                client.Send(emailMessage);
-                                client.Disconnect(true);
-                                client.Dispose();
+                            //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                            //    emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
+                            //    emailMessage.Subject = "DigitalPIR@no-reply.com";
+                            //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
+                            //    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                            //    client.Send(emailMessage);
+                            //    client.Disconnect(true);
+                            //    client.Dispose();
 
-                            }
-                            catch (Exception ex)
-                            {
-                                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
-                            }
+                            //}
+                            //catch (Exception ex)
+                            //{
+                            //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                            //}
                         }
 
                         context.Notifications.Add(_noti);
@@ -188,6 +189,7 @@ namespace DigitalPIR.Server.Controllers
             }
             catch (Exception ex)
             {
+                Console.WriteLine(ex);
                 return -1;
             }
             
@@ -249,23 +251,23 @@ namespace DigitalPIR.Server.Controllers
                 default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}"; break;
             }
 
-            try
-            {
+            //try
+            //{
 
-                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
-                emailMessage.Subject = "DigitalPIR@no-reply.com";
-                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
-                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                client.Send(emailMessage);
-                client.Disconnect(true);
-                client.Dispose();
+            //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+            //    emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
+            //    emailMessage.Subject = "DigitalPIR@no-reply.com";
+            //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
+            //    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+            //    client.Send(emailMessage);
+            //    client.Disconnect(true);
+            //    client.Dispose();
 
-            }
-            catch (Exception ex)
-            {
-                throw;
-            }
+            //}
+            //catch (Exception ex)
+            //{
+            //    throw;
+            //}
 
             context.Add(_noti);
             await context.SaveChangesAsync();
@@ -333,23 +335,23 @@ namespace DigitalPIR.Server.Controllers
                 default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}"; break;
             }
 
-            try
-            {
+            //try
+            //{
 
-                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
-                emailMessage.Subject = "DigitalPIR@no-reply.com";
-                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
-                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                client.Send(emailMessage);
-                client.Disconnect(true);
-                client.Dispose();
+            //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+            //    emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+            //    emailMessage.Subject = "DigitalPIR@no-reply.com";
+            //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
+            //    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+            //    client.Send(emailMessage);
+            //    client.Disconnect(true);
+            //    client.Dispose();
 
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
-            }
+            //}
+            //catch (Exception ex)
+            //{
+            //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+            //}
 
             context.Add(_noti);
             await context.SaveChangesAsync();

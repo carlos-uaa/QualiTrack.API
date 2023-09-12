@@ -70,7 +70,7 @@ namespace DigitalPIR.Server.Controllers
                 {
                     PIRID = s.PIRID,
                     ControlNumber = s.ControlNumber,
-                    Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
+                    Company = new CompanyPirResp { CompanyID = s.Company.CompanyID, Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
                     Status = s.Status,
                     ScrapAt = s.ScrapAt,
                     Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
@@ -99,7 +99,6 @@ namespace DigitalPIR.Server.Controllers
                 return await _context.PIR.Include(p=>p.Company)
                                         .Where(e => e.IsActive == true)
                                         .Where(p => p.Company.CompanyID == cpID)
-                                        .Skip(0)
                                         .Take(15)
                                         .Select(p=>p.ControlNumber)
                                         .ToListAsync();
@@ -108,7 +107,6 @@ namespace DigitalPIR.Server.Controllers
                                         .Where(e => e.IsActive == true)
                                         .Where(p => p.Company.CompanyID == cpID)
                                         .Where(e => e.ControlNumber.IndexOf(filter) > -1)
-                                        .Skip(0)
                                         .Take(15)
                                         .Select(p=>p.ControlNumber)
                                         .ToListAsync();
@@ -138,7 +136,7 @@ namespace DigitalPIR.Server.Controllers
                     {
                         PIRID = s.PIRID,
                         ControlNumber = s.ControlNumber,
-                        Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
+                        Company = new CompanyPirResp { CompanyID = s.Company.CompanyID, Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
                         Status = s.Status,
                         ScrapAt = s.ScrapAt,
                         Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
@@ -187,7 +185,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             PIRID = s.PIRID,
                             ControlNumber = s.ControlNumber,
-                            Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
+                            Company = new CompanyPirResp { CompanyID = s.Company.CompanyID, Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
                             Status = s.Status,
                             ScrapAt = s.ScrapAt,
                             Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
@@ -231,7 +229,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             PIRID = s.PIRID,
                             ControlNumber = s.ControlNumber,
-                            Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
+                            Company = new CompanyPirResp { CompanyID = s.Company.CompanyID, Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
                             Status = s.Status,
                             ScrapAt = s.ScrapAt,
                             Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
@@ -249,47 +247,50 @@ namespace DigitalPIR.Server.Controllers
                     templist.AddRange(temp3);
                     break;
                 default:
-                    var temp1 = await _context.PIR
-                        .Where(p => p.IsActive == true)
-                        .Where(p => start == null || (p.Date >= start))
-                        .Where(p => end == null || (p.Date <= end))
-                        .Where(p => (usr.UserType.PirExtras.CanAnalyzeStaff && p.Staff.UserID == id) || !usr.UserType.PirExtras.CanAnalyzeStaff)
-                        .Where(p => StsFilter == 4 || StsFilter == p.Status)
-                        .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts)
-                        .Where(p =>
-                            (WCPBS == 0)
-                            || (WCPBS == 1 && p.FollowUpStatus >= 1)
-                            || (WCPBS == 3 && ((p.FollowUpStatus >= 3 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
-                            || (WCPBS == 2 && ((p.FollowUpStatus > 3 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
-                            || (WCPBS == 10 && (p.FollowUpStatus >= 4 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7))
-                            || (WCPBS == 4 && p.FollowUpStatus >= 4 && p.FollowUpStatus <= 6)
-                            || (WCPBS == 5 && p.FollowUpStatus >= 5 && p.FollowUpStatus <= 6)
-                            || (WCPBS == 6 && p.FollowUpStatus == 6)
-                         )
-                        .Where(p => filter == null
-                        || p.ControlNumber.IndexOf(filter) > -1
-                        || p.MadeBy.DisplayName.IndexOf(filter) > -1
-                        )
-                        .Select(s => new PirRespDto
-                        {
-                            PIRID = s.PIRID,
-                            ControlNumber = s.ControlNumber,
-                            Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
-                            Status = s.Status,
-                            ScrapAt = s.ScrapAt,
-                            Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
-                            FollowUpStatus = s.FollowUpStatus,
-                            MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
-                            Staff = new UsrPirResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName },
-                            Date = s.Date,
-                            LimitDate = s.LimitDate,
-                            LastMoveDate = s.LastMoveDate,
-                            _3rdLevelEscalation = s._3rdLevelEscalation,
-                            _3rdLevelEscalationDate = s._3rdLevelEscalationDate
-                        }).ToListAsync();
+                    if (usr.UserType.Position != 2)
+                    {
+                        var temp1 = await _context.PIR
+                            .Where(p => p.IsActive == true)
+                            .Where(p => start == null || (p.Date >= start))
+                            .Where(p => end == null || (p.Date <= end))
+                            .Where(p => (usr.UserType.PirExtras.CanAnalyzeStaff && p.Staff.UserID == id) || !usr.UserType.PirExtras.CanAnalyzeStaff)
+                            .Where(p => StsFilter == 4 || StsFilter == p.Status)
+                            .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts)
+                            .Where(p =>
+                                (WCPBS == 0)
+                                || (WCPBS == 1 && p.FollowUpStatus >= 1)
+                                || (WCPBS == 3 && ((p.FollowUpStatus >= 3 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
+                                || (WCPBS == 2 && ((p.FollowUpStatus > 3 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
+                                || (WCPBS == 10 && (p.FollowUpStatus >= 4 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7))
+                                || (WCPBS == 4 && p.FollowUpStatus >= 4 && p.FollowUpStatus <= 6)
+                                || (WCPBS == 5 && p.FollowUpStatus >= 5 && p.FollowUpStatus <= 6)
+                                || (WCPBS == 6 && p.FollowUpStatus == 6)
+                             )
+                            .Where(p => filter == null
+                            || p.ControlNumber.IndexOf(filter) > -1
+                            || p.MadeBy.DisplayName.IndexOf(filter) > -1
+                            )
+                            .Select(s => new PirRespDto
+                            {
+                                PIRID = s.PIRID,
+                                ControlNumber = s.ControlNumber,
+                                Company = new CompanyPirResp { CompanyID = s.Company.CompanyID, Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
+                                Status = s.Status,
+                                ScrapAt = s.ScrapAt,
+                                Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
+                                FollowUpStatus = s.FollowUpStatus,
+                                MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
+                                Staff = new UsrPirResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName },
+                                Date = s.Date,
+                                LimitDate = s.LimitDate,
+                                LastMoveDate = s.LastMoveDate,
+                                _3rdLevelEscalation = s._3rdLevelEscalation,
+                                _3rdLevelEscalationDate = s._3rdLevelEscalationDate
+                            }).ToListAsync();
 
-                    Total += temp1.Count;
-                    templist.AddRange(temp1);
+                        Total += temp1.Count;
+                        templist.AddRange(temp1);
+                    }
                     break;
             }
             templist = templist.Skip((page - 1) * (int)entries).Take((int)entries).ToList();
@@ -319,7 +320,7 @@ namespace DigitalPIR.Server.Controllers
                 {
                     PIRID = s.PIRID,
                     ControlNumber = s.ControlNumber,
-                    Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
+                    Company = new CompanyPirResp { CompanyID = s.Company.CompanyID, Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
                     Status = s.Status,
                     ScrapAt = s.ScrapAt,
                     Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
@@ -936,7 +937,7 @@ namespace DigitalPIR.Server.Controllers
         {
             var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
             pir.Status = request.state;
-            if((request.state == 1 || request.state == 2) && string.IsNullOrEmpty(request.CtrlNmbr))
+            if((request.state == 1 || request.state == 2) && !string.IsNullOrEmpty(request.CtrlNmbr))
             {
                 pir.PreviousPIR = request.CtrlNmbr;
             }
