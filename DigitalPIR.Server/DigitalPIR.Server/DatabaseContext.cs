@@ -479,8 +479,8 @@ namespace DigitalPIR.Server
 
             modelBuilder.Entity<CompanyDataFlags>(
                 e=>{
-                    e.HasOne(p => p.DocumentationAlert).WithOne()
-                    .HasForeignKey<CompanyDataFlags>(p => p.AlertID)
+                    e.HasOne(p => p.DocumentationAlert).WithMany()
+                    .HasForeignKey(p=> p.AlertID)
                     .OnDelete(DeleteBehavior.SetNull);
                 }
             );

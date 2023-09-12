@@ -69,37 +69,38 @@ namespace DigitalPIR.Server.Controllers
 
             try
             {
-                foreach (var pir in context.PIR.Where(p => p.OutOfLimitNotified == false && p.Status == 3)
-                        .Include(p => p.MadeBy))
+                var pirs = await context.PIR.Include(p => p.MadeBy).Include(p=>p.Company).ThenInclude(c=>c.Flags).Where(p => p.OutOfLimitNotified == false && p.Status == 3 && p.IsActive == true).ToListAsync();
+                var AlertTimeLimits = await context.AlertTimeLimits.ToListAsync();
+                foreach (var pir in pirs)
                 {
                     switch (pir.FollowUpStatus)
                     {
-                        case 0: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1); break;
-                        case 1: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 2); break;
-                        case 2: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 7); break;
+                        case 0: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
+                        case 1: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
+                        case 2: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == pir.Company.Flags.AlertID); break;
                         case 3:
                             if (pir.Supplier.CountryCode.IndexOf("Mex") > -1)
-                                times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 3);
+                                times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 3);
                             else
-                                times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 4);
+                                times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 4);
                             break;
                         case 4:
                             switch (pir.ScrapAt)
                             {
-                                case 3: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 16); break;
-                                case 4: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 17); break;
-                                case 5: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 18); break;
-                                case 6: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 19); break;
-                                case 7: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 20); break;
-                                case 8: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 21); break;
-                                case 9: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 22); break;
+                                case 3: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 16); break;
+                                case 4: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 17); break;
+                                case 5: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 18); break;
+                                case 6: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 19); break;
+                                case 7: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 20); break;
+                                case 8: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 21); break;
+                                case 9: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 22); break;
                             }
                             break;
                         case 5:
-                            times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 23); break;
-                        case 7: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 2); break;
-                        case 8: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1); break;
-                        case 10: times = await context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 8); break;
+                            times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 23); break;
+                        case 7: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
+                        case 8: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
+                        case 10: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 8); break;
                     }
 
                     if ((DateTime.Now - pir.LastMoveDate).TotalHours >= times.Overdue)
@@ -196,6 +197,7 @@ namespace DigitalPIR.Server.Controllers
             }
             catch (Exception ex)
             {
+                Console.WriteLine(ex);
                 return -1;
             }
             

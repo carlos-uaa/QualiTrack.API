@@ -18,6 +18,8 @@ using Users = DigitalPIR.Server.Models.Users;
 using NuGet.Protocol.Events;
 using System.Net.Http.Headers;
 using MimeKit;
+using System.Net;
+using Azure;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -28,14 +30,14 @@ namespace DigitalPIR.Server.Controllers
         private readonly DatabaseContext _context;
         private readonly IMapper mapper;
         private readonly IWebHostEnvironment _environment;
-        //private readonly HttpClient http;
+        private readonly HttpClient http;
 
-        public PIRsController(DatabaseContext context, IMapper mapper, IWebHostEnvironment environment/*, HttpClient http*/)
+        public PIRsController(DatabaseContext context, IMapper mapper, IWebHostEnvironment environment, HttpClient http)
         {
             _context = context;
             this.mapper = mapper;
             _environment = environment;
-            //this.http = http;
+            this.http = http;
         }
 
         // GET: PIRs
@@ -68,7 +70,7 @@ namespace DigitalPIR.Server.Controllers
                 {
                     PIRID = s.PIRID,
                     ControlNumber = s.ControlNumber,
-                    Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
+                    Company = new CompanyPirResp { CompanyID = s.Company.CompanyID, Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
                     Status = s.Status,
                     ScrapAt = s.ScrapAt,
                     Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
@@ -97,7 +99,6 @@ namespace DigitalPIR.Server.Controllers
                 return await _context.PIR.Include(p=>p.Company)
                                         .Where(e => e.IsActive == true)
                                         .Where(p => p.Company.CompanyID == cpID)
-                                        .Skip(0)
                                         .Take(15)
                                         .Select(p=>p.ControlNumber)
                                         .ToListAsync();
@@ -106,7 +107,6 @@ namespace DigitalPIR.Server.Controllers
                                         .Where(e => e.IsActive == true)
                                         .Where(p => p.Company.CompanyID == cpID)
                                         .Where(e => e.ControlNumber.IndexOf(filter) > -1)
-                                        .Skip(0)
                                         .Take(15)
                                         .Select(p=>p.ControlNumber)
                                         .ToListAsync();
@@ -136,7 +136,7 @@ namespace DigitalPIR.Server.Controllers
                     {
                         PIRID = s.PIRID,
                         ControlNumber = s.ControlNumber,
-                        Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
+                        Company = new CompanyPirResp { CompanyID = s.Company.CompanyID, Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
                         Status = s.Status,
                         ScrapAt = s.ScrapAt,
                         Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
@@ -185,7 +185,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             PIRID = s.PIRID,
                             ControlNumber = s.ControlNumber,
-                            Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
+                            Company = new CompanyPirResp { CompanyID = s.Company.CompanyID, Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
                             Status = s.Status,
                             ScrapAt = s.ScrapAt,
                             Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
@@ -229,7 +229,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             PIRID = s.PIRID,
                             ControlNumber = s.ControlNumber,
-                            Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
+                            Company = new CompanyPirResp { CompanyID = s.Company.CompanyID, Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
                             Status = s.Status,
                             ScrapAt = s.ScrapAt,
                             Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
@@ -247,47 +247,50 @@ namespace DigitalPIR.Server.Controllers
                     templist.AddRange(temp3);
                     break;
                 default:
-                    var temp1 = await _context.PIR
-                        .Where(p => p.IsActive == true)
-                        .Where(p => start == null || (p.Date >= start))
-                        .Where(p => end == null || (p.Date <= end))
-                        .Where(p => (usr.UserType.PirExtras.CanAnalyzeStaff && p.Staff.UserID == id) || !usr.UserType.PirExtras.CanAnalyzeStaff)
-                        .Where(p => StsFilter == 4 || StsFilter == p.Status)
-                        .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts)
-                        .Where(p =>
-                            (WCPBS == 0)
-                            || (WCPBS == 1 && p.FollowUpStatus >= 1)
-                            || (WCPBS == 3 && ((p.FollowUpStatus >= 3 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
-                            || (WCPBS == 2 && ((p.FollowUpStatus > 3 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
-                            || (WCPBS == 10 && (p.FollowUpStatus >= 4 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7))
-                            || (WCPBS == 4 && p.FollowUpStatus >= 4 && p.FollowUpStatus <= 6)
-                            || (WCPBS == 5 && p.FollowUpStatus >= 5 && p.FollowUpStatus <= 6)
-                            || (WCPBS == 6 && p.FollowUpStatus == 6)
-                         )
-                        .Where(p => filter == null
-                        || p.ControlNumber.IndexOf(filter) > -1
-                        || p.MadeBy.DisplayName.IndexOf(filter) > -1
-                        )
-                        .Select(s => new PirRespDto
-                        {
-                            PIRID = s.PIRID,
-                            ControlNumber = s.ControlNumber,
-                            Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
-                            Status = s.Status,
-                            ScrapAt = s.ScrapAt,
-                            Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
-                            FollowUpStatus = s.FollowUpStatus,
-                            MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
-                            Staff = new UsrPirResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName },
-                            Date = s.Date,
-                            LimitDate = s.LimitDate,
-                            LastMoveDate = s.LastMoveDate,
-                            _3rdLevelEscalation = s._3rdLevelEscalation,
-                            _3rdLevelEscalationDate = s._3rdLevelEscalationDate
-                        }).ToListAsync();
+                    if (usr.UserType.Position != 2)
+                    {
+                        var temp1 = await _context.PIR
+                            .Where(p => p.IsActive == true)
+                            .Where(p => start == null || (p.Date >= start))
+                            .Where(p => end == null || (p.Date <= end))
+                            .Where(p => (usr.UserType.PirExtras.CanAnalyzeStaff && p.Staff.UserID == id) || !usr.UserType.PirExtras.CanAnalyzeStaff)
+                            .Where(p => StsFilter == 4 || StsFilter == p.Status)
+                            .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts)
+                            .Where(p =>
+                                (WCPBS == 0)
+                                || (WCPBS == 1 && p.FollowUpStatus >= 1)
+                                || (WCPBS == 3 && ((p.FollowUpStatus >= 3 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
+                                || (WCPBS == 2 && ((p.FollowUpStatus > 3 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7) || p.FollowUpStatus == 2))
+                                || (WCPBS == 10 && (p.FollowUpStatus >= 4 && p.FollowUpStatus != 9 && p.FollowUpStatus != 8 && p.FollowUpStatus != 7))
+                                || (WCPBS == 4 && p.FollowUpStatus >= 4 && p.FollowUpStatus <= 6)
+                                || (WCPBS == 5 && p.FollowUpStatus >= 5 && p.FollowUpStatus <= 6)
+                                || (WCPBS == 6 && p.FollowUpStatus == 6)
+                             )
+                            .Where(p => filter == null
+                            || p.ControlNumber.IndexOf(filter) > -1
+                            || p.MadeBy.DisplayName.IndexOf(filter) > -1
+                            )
+                            .Select(s => new PirRespDto
+                            {
+                                PIRID = s.PIRID,
+                                ControlNumber = s.ControlNumber,
+                                Company = new CompanyPirResp { CompanyID = s.Company.CompanyID, Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
+                                Status = s.Status,
+                                ScrapAt = s.ScrapAt,
+                                Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
+                                FollowUpStatus = s.FollowUpStatus,
+                                MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
+                                Staff = new UsrPirResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName },
+                                Date = s.Date,
+                                LimitDate = s.LimitDate,
+                                LastMoveDate = s.LastMoveDate,
+                                _3rdLevelEscalation = s._3rdLevelEscalation,
+                                _3rdLevelEscalationDate = s._3rdLevelEscalationDate
+                            }).ToListAsync();
 
-                    Total += temp1.Count;
-                    templist.AddRange(temp1);
+                        Total += temp1.Count;
+                        templist.AddRange(temp1);
+                    }
                     break;
             }
             templist = templist.Skip((page - 1) * (int)entries).Take((int)entries).ToList();
@@ -317,7 +320,7 @@ namespace DigitalPIR.Server.Controllers
                 {
                     PIRID = s.PIRID,
                     ControlNumber = s.ControlNumber,
-                    Company = new CompanyPirResp { Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
+                    Company = new CompanyPirResp { CompanyID = s.Company.CompanyID, Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
                     Status = s.Status,
                     ScrapAt = s.ScrapAt,
                     Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
@@ -565,17 +568,17 @@ namespace DigitalPIR.Server.Controllers
             _pir.ControlNumber = request.pir.ControlNumber + consecutive;
 
             #region Local
-            string directory = System.IO.Path.Combine("Resources", _pir.ControlNumber);
-            string host = Request.Host.ToString();
-            string protocol;
-            if (Request.IsHttps) { protocol = "https://"; } else { protocol = "http://"; }
-            string dbPath = $"{protocol}{host}/Resources/{_pir.ControlNumber}";
-            string basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
+            //string directory = System.IO.Path.Combine("Resources", _pir.ControlNumber);
+            //string host = Request.Host.ToString();
+            //string protocol;
+            //if (Request.IsHttps) { protocol = "https://"; } else { protocol = "http://"; }
+            //string dbPath = $"{protocol}{host}/Resources/{_pir.ControlNumber}";
+            //string basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
             #endregion
             #region remote
-            //string directory = System.IO.Path.Combine("Resources", _pir.ControlNumber);
-            //string dbPath = $"{http.BaseAddress.OriginalString}Resources/{_pir.ControlNumber}";
-            //string basePath = Path.Combine("wwwroot", directory);
+            string directory = System.IO.Path.Combine("Resources", _pir.ControlNumber);
+            string dbPath = $"{http.BaseAddress.OriginalString}Resources/{_pir.ControlNumber}";
+            string basePath = Path.Combine("wwwroot", directory);
             #endregion
 
             foreach (var item in revieweds)
@@ -587,16 +590,16 @@ namespace DigitalPIR.Server.Controllers
             }
 
             #region local
-            try
-            {
-                if (!Directory.Exists(basePath))
-                    Directory.CreateDirectory(basePath);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex);
-                // handle them here
-            }
+            //try
+            //{
+            //    if (!Directory.Exists(basePath))
+            //        Directory.CreateDirectory(basePath);
+            //}
+            //catch (Exception ex)
+            //{
+            //    return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            //    // handle them here
+            //}
             #endregion
 
             if (request.Files != null)
@@ -606,26 +609,30 @@ namespace DigitalPIR.Server.Controllers
                     string dbFilePath = System.IO.Path.Combine(dbPath, file.FileName);
 
                     #region local
-                    string filePath = System.IO.Path.Combine(basePath, file.FileName);
-                    using (var fileStream = new FileStream(filePath, FileMode.Create))
-                    {
-                        file.CopyTo(fileStream);
-                    }
+                    //string filePath = System.IO.Path.Combine(basePath, file.FileName);
+                    //using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    //{
+                    //    file.CopyTo(fileStream);
+                    //}
                     #endregion
 
                     #region remote
-                    //using var content = new MultipartFormDataContent();
-                    //var fileContent = new StreamContent(file.OpenReadStream());
-                    //fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+                    using var content = new MultipartFormDataContent();
+                    var fileContent = new StreamContent(file.OpenReadStream());
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
 
-                    //content.Add(content: new StringContent(basePath), name: "dir");
-                    //content.Add(
-                    //    content: fileContent,
-                    //    name: "file",
-                    //    fileName: file.FileName
-                    //);
-                    
-                    //var response = await http.PostAsync("ServerFiles/Save", content);
+                    content.Add(content: new StringContent(basePath), name: "dir");
+                    content.Add(
+                        content: fileContent,
+                        name: "file",
+                        fileName: file.FileName
+                    );
+
+                    var response = await http.PostAsync("ServerFiles/Save", content);
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        return StatusCode(((int)HttpStatusCode.InternalServerError), "Problem uploading files");
+                    }
                     #endregion
 
                     string contentType = "";
@@ -736,48 +743,52 @@ namespace DigitalPIR.Server.Controllers
             //pir.Parts = tp; pir.Resources = tr; pir.PIRID = tid;
 
             #region Local
-            string directory = System.IO.Path.Combine("Resources", pir.ControlNumber);
-            string host = Request.Host.ToString();
-            string protocol;
-            if (Request.IsHttps) { protocol = "https://"; } else { protocol = "http://"; }
-            string dbPath = $"{protocol}{host}/Resources/{pir.ControlNumber}";
-            string basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
-            if (!string.IsNullOrEmpty(oldDir))
-            {
-                oldDir = Path.Combine(_environment.ContentRootPath, oldDir);
-                try
-                {
-                    if (!Directory.Exists(basePath))
-                        Directory.CreateDirectory(basePath);
-                }
-                catch (Exception ex)
-                {
-                    return StatusCode(StatusCodes.Status500InternalServerError, ex);
-                    // handle them here
-                }
-                foreach (var item in pir.Resources)
-                {
-                    System.IO.File.Move(Path.Combine(oldDir, item.Name), Path.Combine(basePath, item.Name));
-                }
-            }
-            #endregion
-            #region remote
             //string directory = System.IO.Path.Combine("Resources", pir.ControlNumber);
-            //string dbPath = $"{http.BaseAddress.OriginalString}Resources/{pir.ControlNumber}";
-            //string basePath = Path.Combine("wwwroot", directory);
+            //string host = Request.Host.ToString();
+            //string protocol;
+            //if (Request.IsHttps) { protocol = "https://"; } else { protocol = "http://"; }
+            //string dbPath = $"{protocol}{host}/Resources/{pir.ControlNumber}";
+            //string basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
             //if (!string.IsNullOrEmpty(oldDir))
             //{
-            //    var content = new MultipartFormDataContent();
-            //    content.Add(content: new StringContent(oldDir), name: "old");
-            //    content.Add(content: new StringContent(basePath), name: "nw");
+            //    oldDir = Path.Combine(_environment.ContentRootPath, oldDir);
+            //    try
+            //    {
+            //        if (!Directory.Exists(basePath))
+            //            Directory.CreateDirectory(basePath);
+            //    }
+            //    catch (Exception ex)
+            //    {
+            //        return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            //        // handle them here
+            //    }
             //    foreach (var item in pir.Resources)
             //    {
-            //        pir.Resources.Where(p => p.Id == item.Id).FirstOrDefault().Uri = Path.Combine(dbPath, item.Name);
-            //        content.Add(content: new StringContent(item.Name),name: "names");
+            //        System.IO.File.Move(Path.Combine(oldDir, item.Name), Path.Combine(basePath, item.Name));
             //    }
-
-            //    await http.PostAsync("ServerFiles/Move",content);
             //}
+            #endregion
+            #region remote
+            string directory = System.IO.Path.Combine("Resources", pir.ControlNumber);
+            string dbPath = $"{http.BaseAddress.OriginalString}Resources/{pir.ControlNumber}";
+            string basePath = Path.Combine("wwwroot", directory);
+            if (!string.IsNullOrEmpty(oldDir))
+            {
+                var content = new MultipartFormDataContent();
+                content.Add(content: new StringContent(oldDir), name: "old");
+                content.Add(content: new StringContent(basePath), name: "nw");
+                foreach (var item in pir.Resources)
+                {
+                    pir.Resources.Where(p => p.Id == item.Id).FirstOrDefault().Uri = Path.Combine(dbPath, item.Name);
+                    content.Add(content: new StringContent(item.Name), name: "names");
+                }
+
+                var response = await http.PostAsync("ServerFiles/Move", content);
+                if (!response.IsSuccessStatusCode)
+                {
+                    return StatusCode(((int)HttpStatusCode.InternalServerError), "Problem moving existing files");
+                }
+            }
             #endregion
 
             pir.Company = await _context.Companies.Include(c => c.Flags).FirstOrDefaultAsync(c => c.CompanyID == request.pir.CompanyID);
@@ -848,42 +859,46 @@ namespace DigitalPIR.Server.Controllers
             if (request.Files != null)
             {
                 #region local
-                try
-                {
-                    if (!Directory.Exists(basePath))
-                        Directory.CreateDirectory(basePath);
-                }
-                catch (Exception ex)
-                {
-                    return StatusCode(StatusCodes.Status500InternalServerError, ex);
-                    // handle them here
-                }
+                //try
+                //{
+                //    if (!Directory.Exists(basePath))
+                //        Directory.CreateDirectory(basePath);
+                //}
+                //catch (Exception ex)
+                //{
+                //    return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                //    // handle them here
+                //}
                 #endregion
 
                 foreach (var file in request.Files)
                 {
                     string dbFilePath = System.IO.Path.Combine(dbPath, file.FileName);
                     #region local
-                    string filePath = System.IO.Path.Combine(basePath, file.FileName);
-                    using (var fileStream = new FileStream(filePath, FileMode.Create))
-                    {
-                        file.CopyTo(fileStream);
-                    }
+                    //string filePath = System.IO.Path.Combine(basePath, file.FileName);
+                    //using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    //{
+                    //    file.CopyTo(fileStream);
+                    //}
                     #endregion
 
                     #region remote
-                    //using var content = new MultipartFormDataContent();
-                    //var fileContent = new StreamContent(file.OpenReadStream());
-                    //fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+                    using var content = new MultipartFormDataContent();
+                    var fileContent = new StreamContent(file.OpenReadStream());
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
 
-                    //content.Add(content: new StringContent(basePath), name: "dir");
-                    //content.Add(
-                    //    content: fileContent,
-                    //    name: "file",
-                    //    fileName: file.FileName
-                    //);
+                    content.Add(content: new StringContent(basePath), name: "dir");
+                    content.Add(
+                        content: fileContent,
+                        name: "file",
+                        fileName: file.FileName
+                    );
 
-                    //var response = await http.PostAsync("ServerFiles/Save", content);
+                    var response = await http.PostAsync("ServerFiles/Save", content);
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        return StatusCode(((int)HttpStatusCode.InternalServerError), "Problem uploading files");
+                    }
                     #endregion
 
                     string contentType = "";
@@ -922,6 +937,10 @@ namespace DigitalPIR.Server.Controllers
         {
             var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
             pir.Status = request.state;
+            if((request.state == 1 || request.state == 2) && !string.IsNullOrEmpty(request.CtrlNmbr))
+            {
+                pir.PreviousPIR = request.CtrlNmbr;
+            }
 
             _context.Entry(pir).State = EntityState.Modified;
             await _context.SaveChangesAsync();
@@ -1135,19 +1154,35 @@ namespace DigitalPIR.Server.Controllers
         {
             var pir = await _context.PIR.Include(e => e.Resources).FirstOrDefaultAsync(p => p.PIRID == id);
 
-            var basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", "Resources", pir.ControlNumber??string.Empty);
-            if (Directory.Exists(basePath))
+            #region local
+            //var basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", "Resources", pir.ControlNumber);
+            #endregion
+            #region remote
+            var basePath = System.IO.Path.Combine("wwwroot", "Resources", pir.ControlNumber);
+            #endregion
+
+            #region local
+            //if (Directory.Exists(basePath))
+            //{
+            //    var files = Directory.GetFiles(basePath);
+            //    foreach (var file in files)
+            //    {
+            //        if (System.IO.File.Exists(file))
+            //        {
+            //            System.IO.File.Delete(file);
+            //        }
+            //    }
+            //    Directory.Delete(basePath);
+            //}
+            #endregion
+
+            #region remote
+            var response = await http.GetAsync($"ServerFiles/DeleteDirectory?dir={basePath}");
+            if (!response.IsSuccessStatusCode)
             {
-                var files = Directory.GetFiles(basePath);
-                foreach (var file in files)
-                {
-                    if (System.IO.File.Exists(file))
-                    {
-                        System.IO.File.Delete(file);
-                    }
-                }
-                Directory.Delete(basePath);
+                return StatusCode(((int)HttpStatusCode.InternalServerError), "Problem Removing files");
             }
+            #endregion
 
             await _context.PIR_ActionHistories.Where(a => a.Pir.PIRID == id).ExecuteDeleteAsync();
             //var actions = await _context.PIR_ActionHistories.Where(a => a.Pir.PIRID == id).ToListAsync();
@@ -1250,6 +1285,7 @@ namespace DigitalPIR.Server.Controllers
         public int PIRID { get; set; }
         public int state { get; set; }
         public int UserID { get; set; }
+        public string? CtrlNmbr { get; set; }
     }
 
     public class PatchLimitDate
