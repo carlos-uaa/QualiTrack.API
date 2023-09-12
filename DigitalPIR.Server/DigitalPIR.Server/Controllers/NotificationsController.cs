@@ -308,7 +308,7 @@ namespace DigitalPIR.Server.Controllers
                 "S.A.P.I. de C.V. is responsible for, is processed and handled in accordance with the provisions and principles of the Data Protection Act and its Regulations. COMPAS will take all necessary " +
                 "measures to protect personal information in the terms established by the Act. \r\nFor more information about the treatment and rights that you may exercise, you can request our complete " +
                 "Privacy Notice to the email: Data.Privacy@compas-mx.com ";
-
+    
             var _noti = new Notification
             {
                 MadeBy = notification.MadeBy,
