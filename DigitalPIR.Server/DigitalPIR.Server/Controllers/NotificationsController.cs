@@ -52,7 +52,15 @@ namespace DigitalPIR.Server.Controllers
             int timingStatus = 0;
 
 
-            string NotiMessage = "A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system";
+            string NotiMessage = "A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system \n" +
+                "Please log in into: 10.91.117.12/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact to: cristian.laravargas@compas-mx.com \r\n\r\n" +
+                "AVISO DE PRIVACIDAD: \r\nLos datos personales de los cuales Cooperation Manufacturing Plant Aguascalientes, S.A.P.I. de C.V. es responsable son procesados y manejados de conformidad " +
+                "con las disposiciones y principios aplicables de la Ley Federal de Protección de Datos Personales en Posesión de Particulares y su Reglamento. COMPAS tomará todas las medidas necesarias " +
+                "para proteger la información personal en los términos de dicha Ley. \r\nPara mayor información acerca del tratamiento y de los derechos que puede hacer valer, usted puede acceder al Aviso " +
+                "de Privacidad completo solicitándolo al correo electrónico: Data.Privacy@compas-mx.com  \r\n \r\nPRIVACY NOTICE: \r\nThe personal data of which Cooperation Manufacturing Plant Aguascalientes, " +
+                "S.A.P.I. de C.V. is responsible for, is processed and handled in accordance with the provisions and principles of the Data Protection Act and its Regulations. COMPAS will take all necessary " +
+                "measures to protect personal information in the terms established by the Act. \r\nFor more information about the treatment and rights that you may exercise, you can request our complete " +
+                "Privacy Notice to the email: Data.Privacy@compas-mx.com ";
 
             string FollowStatus = "";
 
@@ -202,6 +210,14 @@ namespace DigitalPIR.Server.Controllers
             Models.Users staff = new Models.Users();
 
             string NotiMessage = "";
+            string messageForPlant = "\nPlease log in into: 10.91.117.12/DigitalPIR\r\nIf you are external from COMPAS, log in into: https://ec2amaz-s74pd8m.compas-mexico.com:10016/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact to: cristian.laravargas@compas-mx.com \r\n\r\n" +
+                "AVISO DE PRIVACIDAD: \r\nLos datos personales de los cuales Cooperation Manufacturing Plant Aguascalientes, S.A.P.I. de C.V. es responsable son procesados y manejados de conformidad " +
+                "con las disposiciones y principios aplicables de la Ley Federal de Protección de Datos Personales en Posesión de Particulares y su Reglamento. COMPAS tomará todas las medidas necesarias " +
+                "para proteger la información personal en los términos de dicha Ley. \r\nPara mayor información acerca del tratamiento y de los derechos que puede hacer valer, usted puede acceder al Aviso " +
+                "de Privacidad completo solicitándolo al correo electrónico: Data.Privacy@compas-mx.com  \r\n \r\nPRIVACY NOTICE: \r\nThe personal data of which Cooperation Manufacturing Plant Aguascalientes, " +
+                "S.A.P.I. de C.V. is responsible for, is processed and handled in accordance with the provisions and principles of the Data Protection Act and its Regulations. COMPAS will take all necessary " +
+                "measures to protect personal information in the terms established by the Act. \r\nFor more information about the treatment and rights that you may exercise, you can request our complete " +
+                "Privacy Notice to the email: Data.Privacy@compas-mx.com ";
 
             var _noti = new Notification
             {
@@ -219,36 +235,36 @@ namespace DigitalPIR.Server.Controllers
 
             switch (_noti.NotificationType)
             {
-                case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system"; break;
+                case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "PIR": NotiMessage = $"A new PIR was created and related to you, you can check more in the DigitalPIR system"; break;
+                case "PIR": NotiMessage = $"A new PIR was created and related to you, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "RevisionError": NotiMessage = $"While a revision an error was found in a PIR which is related to you: {_noti.Message}, you can check more in the DigitalPIR system"; break;
+                case "RevisionError": NotiMessage = $"While a revision an error was found in a PIR which is related to you: {_noti.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "RejectedPIR": NotiMessage = $"A PIR related to you was rejected: {_noti.Message}, you can check more in the DigitalPIR system"; break;
+                case "RejectedPIR": NotiMessage = $"A PIR related to you was rejected: {_noti.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "LimitDate": NotiMessage = $"A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system"; break;
+                case "LimitDate": NotiMessage = $"A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "ForRevision": NotiMessage = $"You were selected to make the revision of a PIR, you can check this in the DigitalPIR system"; break;
+                case "ForRevision": NotiMessage = $"You were selected to make the revision of a PIR, you can check this in the DigitalPIR system" + messageForPlant; break;
 
-                case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system"; break;
+                case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system" + messageForPlant; break;
 
                 case "MotherCOmpanyAware":
                     PIR relation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
-                    NotiMessage = $"The Mother Company Staff is aware about the PIR {relation.ControlNumber}"; 
+                    NotiMessage = $"The Mother Company Staff is aware about the PIR {relation.ControlNumber}" + messageForPlant; 
                     break;
 
                 case "TicketAccepted":
                     NGTicket ticket = await context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == _noti.TargetRelation);
-                    NotiMessage = $"The NG Ticket related to the part {ticket.Part} (by {ticket.MadeBy.DisplayName}) was ACCEPTED by the staff {_noti.MadeBy} on DigitalPIR system"; 
+                    NotiMessage = $"The NG Ticket related to the part {ticket.Part} (by {ticket.MadeBy.DisplayName}) was ACCEPTED by the staff {_noti.MadeBy} on DigitalPIR system" + messageForPlant; 
                     break;
                 
                 case "TicketRejection":
                     NGTicket ticketRej = await context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == _noti.TargetRelation);
-                    NotiMessage = $"The NG Ticket related to the part {ticketRej.Part} (by {ticketRej.MadeBy.DisplayName}) was REJECTED by the staff {_noti.MadeBy} on DigitalPIR system";
+                    NotiMessage = $"The NG Ticket related to the part {ticketRej.Part} (by {ticketRej.MadeBy.DisplayName}) was REJECTED by the staff {_noti.MadeBy} on DigitalPIR system" + messageForPlant;
                     break;
 
-                default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}"; break;
+                default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}" + messageForPlant; break;
             }
 
             //try
@@ -287,52 +303,62 @@ namespace DigitalPIR.Server.Controllers
             if (staff == null)
                 return NotFound();
 
+            string messageForPlant = "\nPlease log in into: 10.91.117.12/DigitalPIR\r\nIf you are external from COMPAS, log in into: https://ec2amaz-s74pd8m.compas-mexico.com:10016/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact to: cristian.laravargas@compas-mx.com \r\n\r\n" +
+                "AVISO DE PRIVACIDAD: \r\nLos datos personales de los cuales Cooperation Manufacturing Plant Aguascalientes, S.A.P.I. de C.V. es responsable son procesados y manejados de conformidad " +
+                "con las disposiciones y principios aplicables de la Ley Federal de Protección de Datos Personales en Posesión de Particulares y su Reglamento. COMPAS tomará todas las medidas necesarias " +
+                "para proteger la información personal en los términos de dicha Ley. \r\nPara mayor información acerca del tratamiento y de los derechos que puede hacer valer, usted puede acceder al Aviso " +
+                "de Privacidad completo solicitándolo al correo electrónico: Data.Privacy@compas-mx.com  \r\n \r\nPRIVACY NOTICE: \r\nThe personal data of which Cooperation Manufacturing Plant Aguascalientes, " +
+                "S.A.P.I. de C.V. is responsible for, is processed and handled in accordance with the provisions and principles of the Data Protection Act and its Regulations. COMPAS will take all necessary " +
+                "measures to protect personal information in the terms established by the Act. \r\nFor more information about the treatment and rights that you may exercise, you can request our complete " +
+                "Privacy Notice to the email: Data.Privacy@compas-mx.com ";
+    
             var _noti = new Notification
             {
                 MadeBy = notification.MadeBy,
                 TargetRelation = notification.TargetRelation,
                 NotificationType = notification.NotificationType,
-                Message = notification.Message,
-                Staff = staff,
+                Message =notification.Message,
+                Staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == notification.StaffId),
                 IsAccepted = notification.IsAccepted,
                 EntryDate = notification.EntryDate
             };
+
 
             var emailMessage = new MimeMessage();
             var client = new SmtpClient();
 
             switch (_noti.NotificationType)
             {
-                case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system"; break;
+                case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "PIR": NotiMessage = $"A new PIR was created and related to you, you can check more in the DigitalPIR system"; break;
+                case "PIR": NotiMessage = $"A new PIR was created and related to you, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "RevisionError": NotiMessage = $"While a revision an error was found in a PIR which is related to you: {_noti.Message}, you can check more in the DigitalPIR system"; break;
+                case "RevisionError": NotiMessage = $"While a revision an error was found in a PIR which is related to you: {_noti.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "RejectedPIR": NotiMessage = $"A PIR related to you was rejected: {_noti.Message}, you can check more in the DigitalPIR system"; break;
+                case "RejectedPIR": NotiMessage = $"A PIR related to you was rejected: {_noti.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "LimitDate": NotiMessage = $"A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system"; break;
+                case "LimitDate": NotiMessage = $"A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "ForRevision": NotiMessage = $"You were selected to make the revision of a PIR, you can check this in the DigitalPIR system"; break;
+                case "ForRevision": NotiMessage = $"You were selected to make the revision of a PIR, you can check this in the DigitalPIR system" + messageForPlant; break;
 
-                case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system"; break;
+                case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system" + messageForPlant; break;
 
                 case "MotherCOmpanyAware":
                     PIR relation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
-                    NotiMessage = $"The Mother Company Staff is aware about the PIR {relation.ControlNumber}";
+                    NotiMessage = $"The Mother Company Staff is aware about the PIR {relation.ControlNumber}" + messageForPlant;
                     break;
 
                 case "TicketAccepted":
                     NGTicket ticket = await context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == _noti.TargetRelation);
-                    NotiMessage = $"The NG Ticket related to the part {ticket.Part} (by {ticket.MadeBy.DisplayName}) was ACCEPTED by the staff {_noti.MadeBy} on DigitalPIR system";
+                    NotiMessage = $"The NG Ticket related to the part {ticket.Part} (by {ticket.MadeBy.DisplayName}) was ACCEPTED by the staff {_noti.MadeBy} on DigitalPIR system" + messageForPlant;
                     break;
 
                 case "TicketRejection":
                     NGTicket ticketRej = await context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == _noti.TargetRelation);
-                    NotiMessage = $"The NG Ticket related to the part {ticketRej.Part} (by {ticketRej.MadeBy.DisplayName}) was REJECTED by the staff {_noti.MadeBy} on DigitalPIR system";
+                    NotiMessage = $"The NG Ticket related to the part {ticketRej.Part} (by {ticketRej.MadeBy.DisplayName}) was REJECTED by the staff {_noti.MadeBy} on DigitalPIR system" + messageForPlant;
                     break;
 
-                default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}"; break;
+                default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}" + messageForPlant; break;
             }
 
             try
