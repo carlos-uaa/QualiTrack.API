@@ -457,10 +457,29 @@ namespace DigitalPIR.Server.Controllers
             return timingStatus;
         }
 
-        [HttpGet("ActionHistory")]
-        public async Task<ActionResult<List<PIR_ActionHistory>>> GetHistory()
+        [HttpGet("PIR_History/{id}")]
+        public async Task<ActionResult<List<PIR_ActionHistory>>> GetHistory(int id)
         {
-            return await _context.PIR_ActionHistories.Include(a => a.Pir).Include(a => a.EditedBy).ThenInclude(t => t.UserType).ToListAsync();
+            return await _context.PIR_ActionHistories.Where(a => a.Pir.PIRID == id).Include(a => a.Pir).Include(a => a.EditedBy).ThenInclude(t => t.UserType).ToListAsync();
+        }
+
+        [HttpGet("PIR_HistoryForSuppliers/{id}")]
+        public async Task<ActionResult<List<PIR_ActionHistory>>> GetSuppliersPIR_History(int id)
+        {
+            List<PIR_ActionHistory> HistoryTenp = new List<PIR_ActionHistory>();
+            List<PIR_ActionHistory> FinalHistory = new List<PIR_ActionHistory>();
+
+            HistoryTenp = await _context.PIR_ActionHistories.Where(a => a.Pir.PIRID == id).Include(a => a.Pir).Include(a => a.EditedBy).ThenInclude(t => t.UserType).ToListAsync();
+
+            foreach (PIR_ActionHistory history in HistoryTenp)
+            {
+                if (history.ActionType != 0 && history.ActionType != 1 && history.ActionType != 2 && history.ActionType != 9)
+                {
+                    FinalHistory.Add(history);
+                }
+            }
+
+            return FinalHistory;
         }
 
         [HttpGet("ActionHistory/{id}", Name = "getAction")]
