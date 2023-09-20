@@ -22,9 +22,11 @@ namespace DigitalPIR.Server.Controllers
             if (Directory.Exists(dir))
             {
                 var full = Path.Combine(dir, name);
-                var file = System.IO.File.OpenRead(full);
                 var memory = new MemoryStream();
-                await file.CopyToAsync(memory);
+                using (var file = System.IO.File.OpenRead(full))
+                {
+                    await file.CopyToAsync(memory);
+                }
                 memory.Position = 0;
 
                 var provider = new FileExtensionContentTypeProvider();
@@ -55,13 +57,16 @@ namespace DigitalPIR.Server.Controllers
             }
 
             var fullPath = Path.Combine(dir, file.FileName);
-            await using FileStream fs = new(fullPath, FileMode.Create);
-            await file.CopyToAsync(fs);
+            //await using FileStream fs = new(fullPath, FileMode.Create);
+            using (FileStream fs = new(fullPath, FileMode.Create))
+            {
+                await file.CopyToAsync(fs);
+            }
             return Ok();
         }
 
         [HttpPost("SaveTrusted")]
-        public async Task<ActionResult> SaveFileTrusted([FromForm] string dir,[FromForm] string trusted, IFormFile file)
+        public async Task<ActionResult> SaveFileTrusted([FromForm] string dir, [FromForm] string trusted, IFormFile file)
         {
             dir = Path.Combine(env.ContentRootPath, dir);
             try
@@ -76,8 +81,10 @@ namespace DigitalPIR.Server.Controllers
             }
 
             var fullPath = Path.Combine(dir, trusted);
-            await using FileStream fs = new(fullPath, FileMode.Create);
-            await file.CopyToAsync(fs);
+            using (FileStream fs = new(fullPath, FileMode.Create))
+            {
+                await file.CopyToAsync(fs);
+            }
             return Ok();
         }
 
@@ -132,9 +139,9 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpGet("DeleteFile")]
-        public async Task<ActionResult> DeleteFile(string dir,string name)
+        public async Task<ActionResult> DeleteFile(string dir, string name)
         {
-            dir = Path.Combine(env.ContentRootPath,dir);
+            dir = Path.Combine(env.ContentRootPath, dir);
             if (Directory.Exists(dir))
             {
                 var file = Path.Combine(dir, name);
@@ -142,7 +149,7 @@ namespace DigitalPIR.Server.Controllers
                 {
                     System.IO.File.Delete(file);
                 }
-                if(Directory.GetFiles(dir).Any())
+                if (Directory.GetFiles(dir).Any())
                 { Directory.Delete(dir); }
             }
             return Ok();
@@ -173,7 +180,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("RenameDirectory")]
         public async Task<ActionResult> RenameDirectory(string dir, string newdir)
         {
-            dir = Path.Combine (env.ContentRootPath, dir);
+            dir = Path.Combine(env.ContentRootPath, dir);
             newdir = Path.Combine(env.ContentRootPath, newdir);
             if (Directory.Exists(dir))
             {

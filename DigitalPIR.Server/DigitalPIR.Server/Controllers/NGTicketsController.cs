@@ -18,6 +18,8 @@ using System.Net.Http.Headers;
 using Newtonsoft.Json;
 using Azure;
 using DocumentFormat.OpenXml.Math;
+using System.Linq.Expressions;
+using DigitalPIR.Server.Services.Extensions;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -38,8 +40,9 @@ namespace DigitalPIR.Server.Controllers
 
         // GET: NGTickets
         [HttpGet]
-        public async Task<ActionResult<NGtktPaginationDto>> Index(int uid, int page, double entries, string? filter, DateTime? start, DateTime? end)
+        public async Task<ActionResult<NGtktPaginationDto>> Index(int uid, int page, double entries, int? sortO, string? sortL, string? filter, DateTime? start, DateTime? end)
         {
+            Expression<Func<NGTicket, object>>? keySelectorExp = BuildKeySelector<NGTicket>(sortL);
             List<NgTktDto> tickets = new List<NgTktDto>();
             int Total;
 
@@ -69,6 +72,7 @@ namespace DigitalPIR.Server.Controllers
                 || p.Model.IndexOf(filter) > -1
                 || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
                 || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1))
+                .OrderByDynamic(keySelectorExp, sortO)
                 .Skip((page - 1) * (int)entries)
                 .Take((int)entries)
                 .Select(s => new NgTktDto
@@ -93,8 +97,9 @@ namespace DigitalPIR.Server.Controllers
 
         // GET: NGTickets/Details/5
         [HttpGet("All")]
-        public async Task<ActionResult<NGtktPaginationDto>> GetAll(int page, double entries, string? filter, DateTime? start, DateTime? end)
+        public async Task<ActionResult<NGtktPaginationDto>> GetAll(int page, double entries, int? sortO, string? sortL, string? filter, DateTime? start, DateTime? end)
         {
+            Expression<Func<NGTicket, object>>? keySelectorExp = BuildKeySelector<NGTicket>(sortL);
             int Total;
 
             List<NgTktDto> tickets;
@@ -118,6 +123,7 @@ namespace DigitalPIR.Server.Controllers
                     || p.Model.IndexOf(filter) > -1
                     || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
                     || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1))
+                    .OrderByDynamic(keySelectorExp, sortO)
                     .Skip((page - 1) * (int)entries)
                     .Take((int)entries)
                     .Select(s => new NgTktDto {
@@ -144,6 +150,7 @@ namespace DigitalPIR.Server.Controllers
                     .Where(p => p.IsActive == true)
                     .Where(p => start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
                     .Where(p => end == null || (p.JudgeDate <= end || p.MovePartsDate <= end))
+                    .OrderByDynamic(keySelectorExp, sortO)
                     .Skip((page - 1) * (int)entries)
                     .Take((int)entries)
                     .Select(s => new NgTktDto
@@ -170,10 +177,10 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpGet("AllReady")]
-        public async Task<ActionResult<NGtktPaginationDto>> GetAllReady(int page, double entries, string? filter, DateTime? start, DateTime? end)
+        public async Task<ActionResult<NGtktPaginationDto>> GetAllReady(int page, double entries, int? sortO, string? sortL, string? filter, DateTime? start, DateTime? end)
         {
             int Total; //0 draft - 1 sent - 2 move
-
+            Expression<Func<NGTicket, object>>? keySelectorExp = BuildKeySelector<NGTicket>(sortL);
             List<NgTktDto> tickets;
 
             if (filter != null)
@@ -197,6 +204,7 @@ namespace DigitalPIR.Server.Controllers
                     || p.Model.IndexOf(filter) > -1
                     || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
                     || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1))
+                    .OrderByDynamic(keySelectorExp, sortO)
                     .Skip((page - 1) * (int)entries)
                     .Take((int)entries)
                     .Select(s => new NgTktDto
@@ -226,6 +234,7 @@ namespace DigitalPIR.Server.Controllers
                     .Where(p=>p.Status == 2)
                     .Where(p => start == null || p.MovePartsDate >= start)
                     .Where(p => end == null || p.MovePartsDate <= end)
+                    .OrderByDynamic(keySelectorExp, sortO)
                     .Skip((page - 1) * (int)entries)
                     .Take((int)entries)
                     .Select(s => new NgTktDto
@@ -948,6 +957,42 @@ namespace DigitalPIR.Server.Controllers
         private bool NGTicketExists(int id)
         {
           return (_context.NGTickets?.Any(e => e.TicketID == id)).GetValueOrDefault();
+        }
+
+        protected static Expression<Func<T, object>>? BuildKeySelector<T>(string label)
+        {
+            var paramExp = Expression.Parameter(typeof(T));
+
+            MemberExpression? propExp;
+            MemberExpression? innerPropExp;
+            UnaryExpression? convertedExp;
+            Expression<Func<T, object>>? keySelectorExp = null;
+
+            switch (label)
+            {
+                case "pn_field":
+                    propExp = Expression.PropertyOrField(paramExp, "Part");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                case "md_field":
+
+                    propExp = Expression.PropertyOrField(paramExp, "Model");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                case "jt_field":
+                    propExp = Expression.PropertyOrField(paramExp, "Judgement");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                case "st_field":
+                    propExp = Expression.PropertyOrField(paramExp, "Status");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+            }
+            return keySelectorExp;
         }
     }
 

@@ -20,6 +20,9 @@ using System.Net.Http.Headers;
 using MimeKit;
 using System.Net;
 using Azure;
+using System.Linq.Expressions;
+using Org.BouncyCastle.Utilities;
+using DigitalPIR.Server.Services.Extensions;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -42,9 +45,13 @@ namespace DigitalPIR.Server.Controllers
 
         // GET: PIRs
         [HttpGet]
-        public async Task<ActionResult<PirPaginationDto>> Get(int page, double entries, int StsFilter, int? FollowSts, string? filter, DateTime? start, DateTime? end)
+        public async Task<ActionResult<PirPaginationDto>> Get(int page, double entries, int StsFilter, int? FollowSts, int? sortO, string? sortL, string? filter, DateTime? start, DateTime? end)
         {
-            List<PirRespDto> pirs;
+
+            Expression<Func<PIR, object>>? keySelectorExp = BuildKeySelector<PIR>(sortL);
+
+
+            List<PirRespDto> pirs = new List<PirRespDto>();
             int Total = await _context.PIR.Where(p=>p.IsActive).Where(p => start == null || (p.Date >= start))
                 .Where(p => end == null || (p.Date <= end))
                 .Where(p => StsFilter == 4 || StsFilter == p.Status)
@@ -53,37 +60,37 @@ namespace DigitalPIR.Server.Controllers
                 || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
                 )
                 .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts).CountAsync();
-
             pirs = await _context.PIR
-                .Where(p => p.IsActive == true)
-                .Where(p => start == null || (p.Date >= start))
-                .Where(p => end == null || (p.Date <= end))
-                .Where(p => StsFilter == 4 || StsFilter == p.Status)
-                .Where(p => filter == null
-                || p.ControlNumber.IndexOf(filter) > -1
-                || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
-                )
-                .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts)
-                .Skip((page - 1) * (int)entries)
-                .Take((int)entries)
-                .Select(s => new PirRespDto
-                {
-                    PIRID = s.PIRID,
-                    ControlNumber = s.ControlNumber,
-                    Company = new CompanyPirResp { CompanyID = s.Company.CompanyID, Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
-                    Status = s.Status,
-                    ScrapAt = s.ScrapAt,
-                    Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
-                    FollowUpStatus = s.FollowUpStatus,
-                    MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
-                    Staff = new UsrPirResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName },
-                    Date = s.Date,
-                    LimitDate = s.LimitDate,
-                    LastMoveDate = s.LastMoveDate,
-                    _3rdLevelEscalation = s._3rdLevelEscalation,
-                    _3rdLevelEscalationDate = s._3rdLevelEscalationDate
-                }).ToListAsync();
-
+                        .Where(p => p.IsActive == true)
+                        .Where(p => start == null || (p.Date >= start))
+                        .Where(p => end == null || (p.Date <= end))
+                        .Where(p => StsFilter == 4 || StsFilter == p.Status)
+                        .Where(p => filter == null
+                        || p.ControlNumber.IndexOf(filter) > -1
+                        || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
+                        )
+                        .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts)
+                        .OrderByDynamic(keySelectorExp, sortO)
+                        .Skip((page - 1) * (int)entries)
+                        .Take((int)entries)
+                        .Select(s => new PirRespDto
+                        {
+                            PIRID = s.PIRID,
+                            ControlNumber = s.ControlNumber,
+                            Company = new CompanyPirResp { CompanyID = s.Company.CompanyID, Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
+                            Status = s.Status,
+                            ScrapAt = s.ScrapAt,
+                            Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
+                            FollowUpStatus = s.FollowUpStatus,
+                            MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
+                            Staff = new UsrPirResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName },
+                            Date = s.Date,
+                            LimitDate = s.LimitDate,
+                            LastMoveDate = s.LastMoveDate,
+                            _3rdLevelEscalation = s._3rdLevelEscalation,
+                            _3rdLevelEscalationDate = s._3rdLevelEscalationDate
+                        }).ToListAsync();
+            
             return Ok(new PirPaginationDto
             {
                 Pirs = pirs,
@@ -113,9 +120,11 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpGet("ToUser/{id}", Name = "GetByUser")]
-        public async Task<ActionResult<PirPaginationDto>> GetByUser(int id, int page, double entries, int StsFilter, int? FollowSts, int? supId, string? filter, DateTime? start, DateTime? end)
+        public async Task<ActionResult<PirPaginationDto>> GetByUser(int id, int page, double entries, int StsFilter, int? sortO, string? sortL, int? FollowSts, int? supId, string? filter, DateTime? start, DateTime? end)
         {
             var usr = await _context.Users.Include(p => p.UserType).ThenInclude(p => p.PirPermits).FirstOrDefaultAsync(p=>p.UserID == id);
+
+            Expression<Func<PirRespDto, object>> keySelectorExp = BuildKeySelector<PirRespDto>(sortL);
 
             int Total = 0;
 
@@ -293,7 +302,9 @@ namespace DigitalPIR.Server.Controllers
                     }
                     break;
             }
-            templist = templist.Skip((page - 1) * (int)entries).Take((int)entries).ToList();
+
+            templist = templist.AsQueryable().OrderByDynamic(keySelectorExp, sortO).Skip((page - 1) * (int)entries).Take((int)entries).ToList();
+
             return Ok(new PirPaginationDto
             {
                 Pirs = templist,
@@ -302,37 +313,42 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpGet("Inactives")]
-        public async Task<ActionResult<PirPaginationDto>> GetInactives(int page, double entries, int StsFilter, int? supId, string? filter, DateTime? start, DateTime? end)
+        public async Task<ActionResult<PirPaginationDto>> GetInactives(int page, double entries, int StsFilter, int? sortO, string? sortL, int? supId, string? filter, DateTime? start, DateTime? end)
         {
+            Expression<Func<PIR, object>>? keySelectorExp = BuildKeySelector<PIR>(sortL);
+            List<PirRespDto> templist = new List<PirRespDto>();
+
             int  Total = _context.PIR.Where(p => p.IsActive == false).Where(p => start == null || (p.Date >= start)).Where(p => end == null || (p.Date <= end)).Where(p => filter == null || p.ControlNumber.IndexOf(filter) > -1 || p.MadeBy.DisplayName.IndexOf(filter) > -1).Where(p => StsFilter == 4 || StsFilter == p.Status).Count();
-            var templist = await _context.PIR
-                .Where(p => p.IsActive == false)
-                .Where(p => start == null || (p.Date >= start))
-                .Where(p => end == null || (p.Date <= end))
-                .Where(p => StsFilter == 4 || StsFilter == p.Status)
-                .Where(p => filter == null
-                || p.ControlNumber.IndexOf(filter) > -1
-                || p.MadeBy.DisplayName.IndexOf(filter) > -1
-                )
-                .Skip((page - 1) * (int)entries)
-                .Take((int)entries)
-                .Select(s => new PirRespDto
-                {
-                    PIRID = s.PIRID,
-                    ControlNumber = s.ControlNumber,
-                    Company = new CompanyPirResp { CompanyID = s.Company.CompanyID, Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
-                    Status = s.Status,
-                    ScrapAt = s.ScrapAt,
-                    Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
-                    FollowUpStatus = s.FollowUpStatus,
-                    MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
-                    Staff = new UsrPirResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName },
-                    Date = s.Date,
-                    LimitDate = s.LimitDate,
-                    LastMoveDate = s.LastMoveDate,
-                    _3rdLevelEscalation = s._3rdLevelEscalation,
-                    _3rdLevelEscalationDate = s._3rdLevelEscalationDate
-                }).ToListAsync();
+
+            templist = await _context.PIR
+                        .Where(p => p.IsActive == false)
+                        .Where(p => start == null || (p.Date >= start))
+                        .Where(p => end == null || (p.Date <= end))
+                        .Where(p => StsFilter == 4 || StsFilter == p.Status)
+                        .Where(p => filter == null
+                        || p.ControlNumber.IndexOf(filter) > -1
+                        || p.MadeBy.DisplayName.IndexOf(filter) > -1
+                        )
+                        .OrderByDynamic(keySelectorExp, sortO)
+                        .Skip((page - 1) * (int)entries)
+                        .Take((int)entries)
+                        .Select(s => new PirRespDto
+                        {
+                            PIRID = s.PIRID,
+                            ControlNumber = s.ControlNumber,
+                            Company = new CompanyPirResp { CompanyID = s.Company.CompanyID, Flags = new CompanyFlagsResp { AlertID = s.Company.Flags.AlertID.Value, DocumentationName = s.Company.Flags.DocumentationName } },
+                            Status = s.Status,
+                            ScrapAt = s.ScrapAt,
+                            Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
+                            FollowUpStatus = s.FollowUpStatus,
+                            MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
+                            Staff = new UsrPirResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName },
+                            Date = s.Date,
+                            LimitDate = s.LimitDate,
+                            LastMoveDate = s.LastMoveDate,
+                            _3rdLevelEscalation = s._3rdLevelEscalation,
+                            _3rdLevelEscalationDate = s._3rdLevelEscalationDate
+                        }).ToListAsync();
 
             return Ok(new PirPaginationDto
             {
@@ -1282,6 +1298,56 @@ namespace DigitalPIR.Server.Controllers
             await _context.SaveChangesAsync();
 
             return Ok();
+        }
+
+        protected static Expression<Func<T, object>>? BuildKeySelector<T>(string label)
+        {
+            var paramExp = Expression.Parameter(typeof(T));
+
+            MemberExpression? propExp;
+            UnaryExpression? convertedExp;
+            Expression<Func<T, object>>? keySelectorExp = null;
+
+            switch (label)
+            {
+                case "cn_field":
+                    propExp = Expression.PropertyOrField(paramExp, "ControlNumber");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                case "st_field":
+                    propExp = Expression.PropertyOrField(paramExp, "Status");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                case "mb_field":
+                    propExp = Expression.PropertyOrField(paramExp, "MadeBy");
+                    var innerPropExp = Expression.PropertyOrField(propExp, "DisplayName");
+                    convertedExp = Expression.Convert(innerPropExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                case "dt_field":
+                    propExp = Expression.PropertyOrField(paramExp, "Date");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                case "fu_field":
+                    propExp = Expression.PropertyOrField(paramExp, "FollowUpStatus");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                case "cd_field":
+                    propExp = Expression.PropertyOrField(paramExp, "Date");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                case "ad_field":
+                    propExp = Expression.PropertyOrField(paramExp, "LastMoveDate");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+            }
+            return keySelectorExp;
         }
     }
 

@@ -1,9 +1,12 @@
 ﻿using AutoMapper;
 using DigitalPIR.Server.DTOs;
 using DigitalPIR.Server.Models;
+using DigitalPIR.Server.Models.PIR_Models;
+using DigitalPIR.Server.Services.Extensions;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -21,12 +24,13 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<PartsResponseDto>>> Get(int page, double entries, string? filter, int? splrID, int? cmpId)
+        public async Task<ActionResult<List<PartsResponseDto>>> Get(int page, double entries, int? sortO, string? sortL, string? filter, int? splrID, int? cmpId)
         {
             //entries ??= 10f;
             //page ??= 1;
 
             //var pageCount = Math.Ceiling( context.PartsMaster.Count(p=>p.IsActive == true) / entries);
+            Expression<Func<PartMaster, object>>? keySelectorExp = BuildKeySelector<PartMaster>(sortL);
             int Total;
 
             List<PartMaster> parts;
@@ -64,6 +68,7 @@ namespace DigitalPIR.Server.Controllers
                     || p.MotherCompanyStaff.DisplayName.IndexOf(filter) > -1 
                     || p.SupplierInfo.CountryCode.IndexOf(filter) > -1 
                     || p.SupplierInfo.SupplierNumber.IndexOf(filter) > -1)
+                    .OrderByDynamic(keySelectorExp, sortO)
                     .Skip((page - 1) * (int)entries)
                     .Take((int)entries)
                     .AsNoTracking()
@@ -82,6 +87,7 @@ namespace DigitalPIR.Server.Controllers
                     .Where(p => p.IsActive == true)
                     .Where(p => splrID == null || p.SupplierInfo.SupplierID == splrID)
                     .Where(p => cmpId == null || p.Company.CompanyID == cmpId)
+                    .OrderByDynamic(keySelectorExp, sortO)
                     .Skip((page - 1) * (int)entries)
                     .Take((int)entries)
                     .AsNoTracking()
@@ -245,6 +251,49 @@ namespace DigitalPIR.Server.Controllers
             item.IsActive = false;
             await context.SaveChangesAsync();
             return Ok();
+        }
+
+        protected static Expression<Func<T, object>>? BuildKeySelector<T>(string label)
+        {
+            var paramExp = Expression.Parameter(typeof(T));
+
+            MemberExpression? propExp;
+            MemberExpression? innerPropExp;
+            UnaryExpression? convertedExp;
+            Expression<Func<T, object>>? keySelectorExp = null;
+
+            switch (label)
+            {
+                case "pn_field":
+                    propExp = Expression.PropertyOrField(paramExp, "PartNumber");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                case "cp_field":
+                    propExp = Expression.PropertyOrField(paramExp, "Company");
+                    innerPropExp = Expression.PropertyOrField(propExp, "CompanyName");
+                    convertedExp = Expression.Convert(innerPropExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                case "md_field":
+                    propExp = Expression.PropertyOrField(paramExp, "Model");
+                    innerPropExp = Expression.PropertyOrField(propExp, "Code");
+                    convertedExp = Expression.Convert(innerPropExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                case "na_field":
+                    propExp = Expression.PropertyOrField(paramExp, "PartDescription");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                case "sp_field":
+                    propExp = Expression.PropertyOrField(paramExp, "SupplierInfo");
+                    innerPropExp = Expression.PropertyOrField(propExp, "SupplierName");
+                    convertedExp = Expression.Convert(innerPropExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+            }
+            return keySelectorExp;
         }
     }
 

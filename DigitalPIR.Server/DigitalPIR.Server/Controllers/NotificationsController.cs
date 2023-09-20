@@ -118,23 +118,26 @@ namespace DigitalPIR.Server.Controllers
                                 EntryDate = DateTime.Now
                             };
 
-                            try
-                            {
+                            //if (await ValidateEmail(_noti.Staff.Email))
+                            //{
+                            //    //try
+                            //    //{
 
-                                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                                emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
-                                emailMessage.Subject = "DigitalPIR@no-reply.com";
-                                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
-                                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                                client.Send(emailMessage);
-                                client.Disconnect(true);
-                                client.Dispose();
+                            //    //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                            //    //    emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+                            //    //    emailMessage.Subject = "DigitalPIR@no-reply.com";
+                            //    //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
+                            //    //    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                            //    //    client.Send(emailMessage);
+                            //    //    client.Disconnect(true);
+                            //    //    client.Dispose();
 
-                            }
-                            catch (Exception ex)
-                            {
-                                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
-                            }
+                            //    //}
+                            //    //catch (Exception ex)
+                            //    //{
+                            //    //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                            //    //}
+                            //}
                         }
                         else
                         {
@@ -165,23 +168,26 @@ namespace DigitalPIR.Server.Controllers
 
                             };
 
-                            try
-                            {
+                            //if (await ValidateEmail(_noti.Staff.Email))
+                            //{
+                            //    //try
+                            //    //{
 
-                                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                                emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
-                                emailMessage.Subject = "DigitalPIR@no-reply.com";
-                                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
-                                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                                client.Send(emailMessage);
-                                client.Disconnect(true);
-                                client.Dispose();
+                            //    //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                            //    //    emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
+                            //    //    emailMessage.Subject = "DigitalPIR@no-reply.com";
+                            //    //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
+                            //    //    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                            //    //    client.Send(emailMessage);
+                            //    //    client.Disconnect(true);
+                            //    //    client.Dispose();
 
-                            }
-                            catch (Exception ex)
-                            {
-                                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
-                            }
+                            //    //}
+                            //    //catch (Exception ex)
+                            //    //{
+                            //    //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                            //    //}
+                            //}
                         }
 
                         context.Notifications.Add(_noti);
@@ -192,6 +198,27 @@ namespace DigitalPIR.Server.Controllers
                         context.PIR.Entry(pir).State = EntityState.Modified;
                         await context.SaveChangesAsync();
                         notified++;
+
+                        if (await ValidateEmail(_noti.Staff.Email))
+                        {
+                            //try
+                            //{
+
+                                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                                emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+                                emailMessage.Subject = "DigitalPIR@no-reply.com";
+                                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
+                                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                                client.Send(emailMessage);
+                                client.Disconnect(true);
+                                client.Dispose();
+
+                            //}
+                            //catch (Exception ex)
+                            //{
+                            //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                            //}
+                        }
                     }
                 }
             }
@@ -267,26 +294,34 @@ namespace DigitalPIR.Server.Controllers
                 default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}" + messageForPlant; break;
             }
 
-            //try
-            //{
-
-            //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-            //    emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
-            //    emailMessage.Subject = "DigitalPIR@no-reply.com";
-            //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
-            //    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-            //    client.Send(emailMessage);
-            //    client.Disconnect(true);
-            //    client.Dispose();
-
-            //}
-            //catch (Exception ex)
-            //{
-            //    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace} \n usuario: {_emailConfiguration.UserName},{_noti.Staff.Email}");
-            //}
-
             context.Add(_noti);
             await context.SaveChangesAsync();
+
+            if (await ValidateEmail(_noti.Staff.Email)) 
+            {
+                //try
+                //{
+
+                //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                //    emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
+                //    emailMessage.Subject = "DigitalPIR@no-reply.com";
+                //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
+                //    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                //    client.Send(emailMessage);
+                //    client.Disconnect(true);
+                //    client.Dispose();
+
+                //}
+                //catch (Exception ex)
+                //{
+                //    return StatusCode(503, $"Connection failed: {ex.Message} \n {ex.StackTrace} \n usuario: {_emailConfiguration.UserName},{_noti.Staff.Email}");
+                //}
+            }
+            else
+            {
+                return StatusCode(StatusCodes.Status418ImATeapot, "Not a valid email");
+            }
+
             var ret = (Notification)new CreatedAtRouteResult("getNotification", new { notificationId = _noti.NotificationID }, _noti).Value; ;
             return Ok(ret);
         }
@@ -361,26 +396,34 @@ namespace DigitalPIR.Server.Controllers
                 default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}" + messageForPlant; break;
             }
 
-            try
-            {
-
-                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
-                emailMessage.Subject = "DigitalPIR@no-reply.com";
-                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
-                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                client.Send(emailMessage);
-                client.Disconnect(true);
-                client.Dispose();
-
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
-            }
-
             context.Add(_noti);
             await context.SaveChangesAsync();
+
+            if (await ValidateEmail(staff.Email))
+            {
+                try
+                {
+
+                    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                    emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+                    emailMessage.Subject = "DigitalPIR@no-reply.com";
+                    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
+                    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                    client.Send(emailMessage);
+                    client.Disconnect(true);
+                    client.Dispose();
+
+                }
+                catch (Exception ex)
+                {
+                    return StatusCode(StatusCodes.Status503ServiceUnavailable, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                }
+            }
+            else
+            {
+                return StatusCode(StatusCodes.Status418ImATeapot, "Not a valid email");
+            }
+
             return Ok(_noti);
         }
 
@@ -388,6 +431,8 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult> CreateMany(LoopNotif template)
         {
             var users = new List<Models.Users>();
+            bool error = false;
+            int notsent = 0;
 
             if (template.position != null)
             {
@@ -404,7 +449,54 @@ namespace DigitalPIR.Server.Controllers
 
             if (users.Any())
             {
-                foreach(var user in users)
+                var emailMessage = new MimeMessage();
+                var client = new SmtpClient();
+                string NotiMessage;
+
+                string messageForPlant = "\nPlease log in into: 10.91.117.12/DigitalPIR\r\nIf you are external from COMPAS, log in into: https://ec2amaz-s74pd8m.compas-mexico.com:10016/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact to: cristian.laravargas@compas-mx.com \r\n\r\n" +
+                "AVISO DE PRIVACIDAD: \r\nLos datos personales de los cuales Cooperation Manufacturing Plant Aguascalientes, S.A.P.I. de C.V. es responsable son procesados y manejados de conformidad " +
+                "con las disposiciones y principios aplicables de la Ley Federal de Protección de Datos Personales en Posesión de Particulares y su Reglamento. COMPAS tomará todas las medidas necesarias " +
+                "para proteger la información personal en los términos de dicha Ley. \r\nPara mayor información acerca del tratamiento y de los derechos que puede hacer valer, usted puede acceder al Aviso " +
+                "de Privacidad completo solicitándolo al correo electrónico: Data.Privacy@compas-mx.com  \r\n \r\nPRIVACY NOTICE: \r\nThe personal data of which Cooperation Manufacturing Plant Aguascalientes, " +
+                "S.A.P.I. de C.V. is responsible for, is processed and handled in accordance with the provisions and principles of the Data Protection Act and its Regulations. COMPAS will take all necessary " +
+                "measures to protect personal information in the terms established by the Act. \r\nFor more information about the treatment and rights that you may exercise, you can request our complete " +
+                "Privacy Notice to the email: Data.Privacy@compas-mx.com ";
+
+                switch (template.notification.NotificationType)
+                {
+                    case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system" + messageForPlant; break;
+
+                    case "PIR": NotiMessage = $"A new PIR was created and related to you, you can check more in the DigitalPIR system" + messageForPlant; break;
+
+                    case "RevisionError": NotiMessage = $"While a revision an error was found in a PIR which is related to you: {template.notification.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
+
+                    case "RejectedPIR": NotiMessage = $"A PIR related to you was rejected: {template.notification.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
+
+                    case "LimitDate": NotiMessage = $"A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system" + messageForPlant; break;
+
+                    case "ForRevision": NotiMessage = $"You were selected to make the revision of a PIR, you can check this in the DigitalPIR system" + messageForPlant; break;
+
+                    case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system" + messageForPlant; break;
+
+                    case "MotherCOmpanyAware":
+                        PIR relation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
+                        NotiMessage = $"The Mother Company Staff is aware about the PIR {relation.ControlNumber}" + messageForPlant;
+                        break;
+
+                    case "TicketAccepted":
+                        NGTicket ticket = await context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == template.notification.TargetRelation);
+                        NotiMessage = $"The NG Ticket related to the part {ticket.Part} (by {ticket.MadeBy.DisplayName}) was ACCEPTED by the staff {template.notification.MadeBy} on DigitalPIR system" + (template.position == 10?" Please move the affected parts to the PQA quarantine area":string.Empty) + messageForPlant;
+                        break;
+
+                    case "TicketRejection":
+                        NGTicket ticketRej = await context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == template.notification.TargetRelation);
+                        NotiMessage = $"The NG Ticket related to the part {ticketRej.Part} (by {ticketRej.MadeBy.DisplayName}) was REJECTED by the staff {template.notification.MadeBy} on DigitalPIR system" + messageForPlant;
+                        break;
+
+                    default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {template.notification.MadeBy}" + messageForPlant; break;
+                }
+
+                foreach (var user in users)
                 {
                     var _noti = new Notification
                     {
@@ -417,13 +509,38 @@ namespace DigitalPIR.Server.Controllers
                         EntryDate = template.notification.EntryDate
                     };
                     context.Add(_noti);
+
+                    //try
+                    //{
+
+                    //    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                    //    emailMessage.To.Add(MailboxAddress.Parse(user.Email));
+                    //    emailMessage.Subject = "DigitalPIR@no-reply.com";
+                    //    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
+                    //    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                    //    client.Send(emailMessage);
+                    //    client.Disconnect(true);
+                    //    client.Dispose();
+
+                    //}
+                    //catch (Exception ex)
+                    //{
+                    //    error = true;
+                    //    notsent++;
+                    //}
                 }
                 await context.SaveChangesAsync();
             }
-            //else
-            //{
-            //    return NotFound();
-            //}
+            else
+            {
+                return NotFound();
+            }
+
+            if (error)
+            {
+
+                return notsent==users.Count? StatusCode(StatusCodes.Status409Conflict, "No user was notified trough email") : StatusCode(StatusCodes.Status418ImATeapot,"Some users where not correctly notified through email");
+            }
 
             return Ok();
         }
@@ -472,6 +589,71 @@ namespace DigitalPIR.Server.Controllers
             context.Remove(notification);
             await context.SaveChangesAsync();
             return NoContent();
+        }
+
+        [HttpPost("ValidateMany")]
+        public async Task<ActionResult> ValidateEmailes(ValidDto loop)
+        {
+            var users = new List<Models.Users>();
+            bool error = false;
+            int notgood = 0;
+
+            if (loop.position != null)
+            {
+                users = await context.Users.Include(p => p.UserType).Where(p => p.UserType.Position == loop.position).ToListAsync();
+            }
+            else if (loop.typeId != null)
+            {
+                users = await context.Users.Include(p => p.UserType).Where(p => p.UserType.UserTypeID == loop.typeId).ToListAsync();
+            }
+            else
+            {
+                return BadRequest();
+            }
+
+            if (!users.Any())
+            {
+                return NotFound();
+            }
+
+            foreach (var user in users)
+            {
+                if(!await ValidateEmail(user.Email))
+                {
+                    error = true;
+                    notgood++;
+                }
+            }
+
+            if (error)
+            {
+                return notgood == users.Count ? StatusCode(StatusCodes.Status409Conflict, "No user was notified trough email") : StatusCode(StatusCodes.Status418ImATeapot, "Some users where not correctly notified through email");
+            }
+
+            return Ok();
+        }
+
+        protected async Task<bool> ValidateEmail(string? email)
+        {
+            if (string.IsNullOrEmpty(email))
+            {
+                return false;
+            }
+            var trimmedEmail = email.Trim();
+
+            if (trimmedEmail.EndsWith("."))
+            {
+                return false;
+            }
+            try
+            {
+                var addr = new System.Net.Mail.MailAddress(email);
+                return addr.Address == trimmedEmail;
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 
