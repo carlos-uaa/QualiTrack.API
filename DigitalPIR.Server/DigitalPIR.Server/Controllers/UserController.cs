@@ -44,7 +44,8 @@ namespace DigitalPIR.Server.Controllers
                 {
                     UserID = s.UserID,
                     DisplayName = s.DisplayName,
-                    Email = s.Email
+                    Email = s.Email,
+                    JobTitle = s.JobTitle
                 })
                 .ToListAsync();
 

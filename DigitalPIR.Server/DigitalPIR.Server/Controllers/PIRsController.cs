@@ -934,15 +934,18 @@ namespace DigitalPIR.Server.Controllers
             }
 
             //PIR_EditionHistory historyEntry = new PIR_EditionHistory { Pir = pir, EditedBy };
-            _context.Add(new PIR_ActionHistory
+            if(pir.FollowUpStatus != 3)
             {
-                Pir = pir,
-                EditedBy = pir.MadeBy,
-                Type = 0,
-                ActionType = 0,
-                Message = "",
-                Date = DateTime.Now
-            });
+                _context.Add(new PIR_ActionHistory
+                {
+                    Pir = pir,
+                    EditedBy = pir.MadeBy,
+                    Type = 0,
+                    ActionType = 1,
+                    Message = "",
+                    Date = DateTime.Now
+                });
+            }
 
             _context.PIR.Entry(pir).State = EntityState.Modified;
             //_context.Update(pir);
@@ -960,6 +963,31 @@ namespace DigitalPIR.Server.Controllers
             {
                 pir.PreviousPIR = request.CtrlNmbr;
             }
+
+            _context.Entry(pir).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            return Ok();
+        }
+
+        [EnableCors]
+        [HttpPatch("ShippingInfo")]
+        public async Task<ActionResult> AddShippingInformation(OverseasSupplierInformationDto request)
+        {
+            var pir = await _context.PIR.Include(p => p.ShippingInformation).FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+
+            if(pir.ShippingInformation == null) 
+            {
+                pir.ShippingInformation = new OverseasSupplierInformation();
+            }
+
+            pir.ShippingInformation.SupplierName = request.SupplierName;
+            pir.ShippingInformation.TaxID = request.TaxID;
+            pir.ShippingInformation.Adress = request.Adress;
+            pir.ShippingInformation.FedexAccount = request.FedexAccount;
+            pir.ShippingInformation.NameOfResponsible = request.NameOfResponsible;
+            pir.ShippingInformation.Email = request.Email;
+            pir.ShippingInformation.Phone = request.Phone;
+            pir.ShippingInformation.PackInstructions = request.PackInstructions;
 
             _context.Entry(pir).State = EntityState.Modified;
             await _context.SaveChangesAsync();
