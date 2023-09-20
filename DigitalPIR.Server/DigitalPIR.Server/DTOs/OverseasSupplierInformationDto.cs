@@ -2,6 +2,7 @@
 {
     public class OverseasSupplierInformationDto
     {
+        public int? PIRID { get; set; }
         public string? SupplierName { get; set; }
         public string? TaxID { get; set; }
         public string? Adress { get; set; }
