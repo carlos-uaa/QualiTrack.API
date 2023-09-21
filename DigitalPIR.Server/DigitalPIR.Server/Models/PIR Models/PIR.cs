@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 
 namespace DigitalPIR.Server.Models.PIR_Models
 {
@@ -77,5 +78,15 @@ namespace DigitalPIR.Server.Models.PIR_Models
         public ICollection<FileUpload>? Documentation { get; set; } = new List<FileUpload>();
 
         public bool _3rdLevelEscalation { get; set; } = false;
+
+        public Transport? Transport { get; set; }
+    }
+
+    [Owned]
+    public class Transport
+    {
+        public string TransportNumber { get; set; }
+        public string ContainerNumber { get; set; }
+        public string TransportistName { get; set; }
     }
 }
