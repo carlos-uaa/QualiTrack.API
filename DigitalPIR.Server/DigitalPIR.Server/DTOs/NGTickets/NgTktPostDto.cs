@@ -16,7 +16,7 @@
         public List<IFormFile>? Attachments { get; set; }
 
         public int? MadeBy { get; set; }
-        public int? To { get; set; }
+        public List<int>? To { get; set; }
 
         public int Judgement { get; set; }
 

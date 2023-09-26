@@ -50,7 +50,7 @@ namespace DigitalPIR.Server.Controllers
                 .Include(p => p.UserType).ThenInclude(p => p.NgTicketsExtras).FirstOrDefaultAsync(p => p.UserID == uid);
 
             Total = _context.NGTickets.Where(p => p.IsActive == true)
-                .Where(p => (user.UserType.NgTicketsExtras.CanAnalyzeNgTickets && p.To.UserID == uid && p.Status != 0)
+                .Where(p => (user.UserType.NgTicketsExtras.CanAnalyzeNgTickets && p.To.Find(p=>p.UserID == uid) != null && p.Status != 0)
                 || (user.UserType.NgTicketsPermits.Create && p.MadeBy.UserID == uid))
                 .Where(p => start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
                 .Where(p => end == null || (p.JudgeDate <= end || p.MovePartsDate <= end))
@@ -58,12 +58,12 @@ namespace DigitalPIR.Server.Controllers
                 || p.Part.IndexOf(filter) > -1
                 || p.Model.IndexOf(filter) > -1
                 || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
-                || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1)).Count();
+                || (p.To != null && p.To.FindAll(p=>p.DisplayName.IndexOf(filter) > -1).Any())).Count();
 
 
             tickets = await _context.NGTickets
                 .Where(p => p.IsActive == true)
-                .Where(p => (user.UserType.NgTicketsExtras.CanAnalyzeNgTickets && p.To.UserID == uid && p.Status != 0) 
+                .Where(p => (user.UserType.NgTicketsExtras.CanAnalyzeNgTickets && p.To.Find(p => p.UserID == uid) != null && p.Status != 0) 
                 || (user.UserType.NgTicketsPermits.Create && p.MadeBy.UserID == uid ))
                 .Where(p => start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
                 .Where(p => end == null || (p.JudgeDate <= end || p.MovePartsDate <= end))
@@ -71,14 +71,14 @@ namespace DigitalPIR.Server.Controllers
                 || p.Part.IndexOf(filter) > -1
                 || p.Model.IndexOf(filter) > -1
                 || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
-                || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1))
+                || (p.To != null && p.To.FindAll(p => p.DisplayName.IndexOf(filter) > -1).Any()))
                 .OrderByDynamic(keySelectorExp, sortO)
                 .Skip((page - 1) * (int)entries)
                 .Take((int)entries)
                 .Select(s => new NgTktDto
                 {
                     TicketID = s.TicketID,
-                    To = s.To != null ? new UsrPrtStsResp { UserID = s.To.UserID, DisplayName = s.To.DisplayName } : null,
+                    To = s.To != null ? s.To.Select(t=> new UsrPrtStsResp { DisplayName=t.DisplayName, UserID = t.UserID }).ToList() : null,
                     Status = s.Status,
                     Part = s.Part,
                     Judgement = s.Judgement,
@@ -113,7 +113,7 @@ namespace DigitalPIR.Server.Controllers
                     .Where(p => p.Part.IndexOf(filter) > -1
                     || p.Model.IndexOf(filter) > -1
                     || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
-                    || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1)).Count();
+                    || (p.To != null && p.To.FindAll(p => p.DisplayName.IndexOf(filter) > -1).Any())).Count();
 
                 tickets = await _context.NGTickets.
                     Where(p => p.IsActive == true)
@@ -122,13 +122,13 @@ namespace DigitalPIR.Server.Controllers
                     .Where(p => p.Part.IndexOf(filter) > -1
                     || p.Model.IndexOf(filter) > -1
                     || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
-                    || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1))
+                    || (p.To != null && p.To.FindAll(p => p.DisplayName.IndexOf(filter) > -1).Any()))
                     .OrderByDynamic(keySelectorExp, sortO)
                     .Skip((page - 1) * (int)entries)
                     .Take((int)entries)
                     .Select(s => new NgTktDto {
                         TicketID = s.TicketID,
-                        To = s.To != null ? new UsrPrtStsResp { UserID = s.To.UserID, DisplayName = s.To.DisplayName } : null,
+                        To = s.To != null ? s.To.Select(t => new UsrPrtStsResp { DisplayName = t.DisplayName, UserID = t.UserID }).ToList() : null,
                         Status = s.Status,
                         Part = s.Part,
                         Judgement = s.Judgement,
@@ -156,7 +156,7 @@ namespace DigitalPIR.Server.Controllers
                     .Select(s => new NgTktDto
                     {
                         TicketID = s.TicketID,
-                        To = s.To != null ? new UsrPrtStsResp { UserID = s.To.UserID, DisplayName = s.To.DisplayName } : null,
+                        To = s.To != null ? s.To.Select(t => new UsrPrtStsResp { DisplayName = t.DisplayName, UserID = t.UserID }).ToList() : null,
                         Status = s.Status,
                         Part = s.Part,
                         Judgement = s.Judgement,
@@ -193,7 +193,7 @@ namespace DigitalPIR.Server.Controllers
                     .Where(p => p.Part.IndexOf(filter) > -1
                     || p.Model.IndexOf(filter) > -1
                     || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
-                    || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1)).Count();
+                    || (p.To != null && p.To.FindAll(p => p.DisplayName.IndexOf(filter) > -1).Any())).Count();
 
                 tickets = await _context.NGTickets.
                     Where(p => p.IsActive == true)
@@ -203,14 +203,14 @@ namespace DigitalPIR.Server.Controllers
                     .Where(p => p.Part.IndexOf(filter) > -1
                     || p.Model.IndexOf(filter) > -1
                     || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
-                    || (p.To != null && p.To.DisplayName.IndexOf(filter) > -1))
+                    || (p.To != null && p.To.FindAll(p => p.DisplayName.IndexOf(filter) > -1).Any()))
                     .OrderByDynamic(keySelectorExp, sortO)
                     .Skip((page - 1) * (int)entries)
                     .Take((int)entries)
                     .Select(s => new NgTktDto
                     {
                         TicketID = s.TicketID,
-                        To = s.To != null ? new UsrPrtStsResp { UserID = s.To.UserID, DisplayName = s.To.DisplayName } : null,
+                        To = s.To != null ? s.To.Select(t => new UsrPrtStsResp { DisplayName = t.DisplayName, UserID = t.UserID }).ToList() : null,
                         Status = s.Status,
                         Part = s.Part,
                         Judgement = s.Judgement,
@@ -240,7 +240,7 @@ namespace DigitalPIR.Server.Controllers
                     .Select(s => new NgTktDto
                     {
                         TicketID = s.TicketID,
-                        To = s.To != null ? new UsrPrtStsResp { UserID = s.To.UserID, DisplayName = s.To.DisplayName } : null,
+                        To = s.To != null ? s.To.Select(t => new UsrPrtStsResp { DisplayName = t.DisplayName, UserID = t.UserID }).ToList() : null,
                         Status = s.Status,
                         Part = s.Part,
                         Judgement = s.Judgement,
@@ -268,7 +268,7 @@ namespace DigitalPIR.Server.Controllers
                 return NotFound();
             }
 
-            var nGTicket = await _context.NGTickets.Include(p=>p.Evidence).Include(p=>p.File4M).Include(p=>p.Attachments)
+            var nGTicket = await _context.NGTickets.Include(p=>p.Evidence).Include(p=>p.File4M).Include(p=>p.Attachments).Include(p=>p.RejectionEvidence)
                 .Include(p=>p.To).Include(p => p.MadeBy)
                 .FirstOrDefaultAsync(m => m.TicketID == id);
 
@@ -292,7 +292,7 @@ namespace DigitalPIR.Server.Controllers
                 Model = tkt.Model,
                 JudgeDate = tkt.JudgeDate,
                 MadeBy = tkt.MadeBy != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.MadeBy) : null,
-                To = tkt.To != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.To) : null,
+                To = tkt.To != null ? await _context.Users.Where(p => tkt.To.Contains(p.UserID)).ToListAsync() : null,
             };
 
             if (tkt.Evidence != null)
@@ -499,7 +499,7 @@ namespace DigitalPIR.Server.Controllers
                     entry.Model = tkt.Model;
                     entry.JudgeDate = tkt.JudgeDate;
                     entry.MadeBy = tkt.MadeBy != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.MadeBy) : null;
-                    entry.To = tkt.To != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.To) : null;
+                    entry.To = tkt.To != null ? await _context.Users.Where(p => tkt.To.Contains(p.UserID)).ToListAsync() : null;
 
 
                     if (tkt.Evidence != null)
@@ -758,7 +758,7 @@ namespace DigitalPIR.Server.Controllers
                             var response = await http.PostAsync("ServerFiles/SaveTrusted", content);
                             if (!response.IsSuccessStatusCode)
                             {
-                                return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading attachment file {tkt.File4M.FileName}");
+                                return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading attachment file {file.FileName}");
                             }
                             #endregion
 
@@ -809,6 +809,64 @@ namespace DigitalPIR.Server.Controllers
                     {
                         case 1:
                             entry.Reason = tkt.Message;
+
+                            entry.RejectionEvidence ??= new List<FileUpload>();
+
+                            //Works for both local and remote
+                            var path = entry.Part + entry.JudgeDate.Value.ToString("'_'yyyyMMdd'_'HHmm");
+
+                            #region local
+                            //var prevPath = Path.Combine(_env.ContentRootPath, "uploads", "NgTickets", path);
+                            #endregion
+
+                            #region remote
+                            var prevPath = Path.Combine("uploads", "NgTickets", path);
+                            #endregion
+
+                            if (tkt.RejectEv != null)
+                            {
+                                foreach (var file in tkt.RejectEv)
+                                {
+                                    var attachResult = new FileUpload();
+                                    var trusted = Path.GetRandomFileName();
+                                    var untrust = file.FileName;
+
+                                    #region local
+                                    //var target = Path.Combine(path, trusted);
+
+                                    //await using FileStream stream = new(target, FileMode.Create);
+                                    //await file.CopyToAsync(stream);
+                                    #endregion
+
+                                    #region remote
+                                    using var content = new MultipartFormDataContent();
+                                    var fileContent = new StreamContent(file.OpenReadStream());
+                                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+                                    content.Add(content: new StringContent(path), name: "dir");
+                                    content.Add(content: new StringContent(trusted), name: "trusted");
+                                    content.Add(
+                                        content: fileContent,
+                                        name: "file",
+                                        fileName: file.FileName
+                                    );
+
+                                    var response = await http.PostAsync("ServerFiles/SaveTrusted", content);
+                                    if (!response.IsSuccessStatusCode)
+                                    {
+                                        return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading attachment file {file.FileName}");
+                                    }
+                                    #endregion
+
+                                    attachResult.FileName = untrust;
+                                    attachResult.StorageFileName = trusted;
+                                    attachResult.ContentType = file.ContentType;
+                                    attachResult.UploadDate = DateTime.Now;
+
+                                    entry.RejectionEvidence.Add(attachResult);
+                                }
+                            }
+
                             break;
                         case 2:
                             entry.MovePartsDate = tkt.MovePartsDate;
@@ -1009,5 +1067,6 @@ namespace DigitalPIR.Server.Controllers
         public int Status { get; set; }
         public int? Judgement { get; set; }
         public DateTime? MovePartsDate { get; set; }
+        public List<IFormFile>? RejectEv { get; set; }
     }
 }
