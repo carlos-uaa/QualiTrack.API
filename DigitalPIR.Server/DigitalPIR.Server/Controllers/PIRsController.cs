@@ -381,6 +381,7 @@ namespace DigitalPIR.Server.Controllers
                 .Include(e => e.Attachments)
                 .Include(e => e.Documentation)
                 .Include(e => e.HistoryGroup)
+                .Include(e => e.Transport)
                 .Include(e => e.Supplier.Contacts)
                 .Include(e => e.Parts)
                 .ThenInclude(e => e.PartInfo)
@@ -1004,6 +1005,26 @@ namespace DigitalPIR.Server.Controllers
             pir.ShippingInformation.Email = request.Email;
             pir.ShippingInformation.Phone = request.Phone;
             pir.ShippingInformation.PackInstructions = request.PackInstructions;
+
+            _context.Entry(pir).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            return Ok();
+        }
+
+        [EnableCors]
+        [HttpPatch("TransportInfo")]
+        public async Task<ActionResult> AddTransportInformation(TransporInfoDto request)
+        {
+            var pir = await _context.PIR.Include(p => p.Transport).FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+
+            if (pir.Transport == null)
+            {
+                pir.Transport = new Transport();
+            }
+
+            pir.Transport.TransportNumber = request.TransportNumber;
+            pir.Transport.TransportistName = request.TransportistName;
+            pir.Transport.ContainerNumber = request.ContainerNumber;
 
             _context.Entry(pir).State = EntityState.Modified;
             await _context.SaveChangesAsync();

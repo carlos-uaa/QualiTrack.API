@@ -399,30 +399,30 @@ namespace DigitalPIR.Server.Controllers
             context.Add(_noti);
             await context.SaveChangesAsync();
 
-            if (await ValidateEmail(staff.Email))
-            {
-                try
-                {
+            //if (await ValidateEmail(staff.Email))
+            //{
+            //    try
+            //    {
 
-                    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                    emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
-                    emailMessage.Subject = "DigitalPIR@no-reply.com";
-                    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
-                    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                    client.Send(emailMessage);
-                    client.Disconnect(true);
-                    client.Dispose();
+            //        emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+            //        emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+            //        emailMessage.Subject = "DigitalPIR@no-reply.com";
+            //        emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
+            //        client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+            //        client.Send(emailMessage);
+            //        client.Disconnect(true);
+            //        client.Dispose();
 
-                }
-                catch (Exception ex)
-                {
-                    return StatusCode(StatusCodes.Status503ServiceUnavailable, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
-                }
-            }
-            else
-            {
-                return StatusCode(StatusCodes.Status418ImATeapot, "Not a valid email");
-            }
+            //    }
+            //    catch (Exception ex)
+            //    {
+            //        return StatusCode(StatusCodes.Status503ServiceUnavailable, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+            //    }
+            //}
+            //else
+            //{
+            //    return StatusCode(StatusCodes.Status418ImATeapot, "Not a valid email");
+            //}
 
             return Ok(_noti);
         }
