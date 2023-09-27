@@ -11,6 +11,7 @@ namespace DigitalPIR.Server.Models
         public int ContactGroupId { get; set; }
 
         public ICollection<Users>? Contacts { get; set; }
+        public ICollection<OutsideContacts>? OutsideContacts { get; set; }
 
         public string Description { get; set; }
 

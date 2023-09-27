@@ -38,6 +38,7 @@ namespace DigitalPIR.Server
         public DbSet<NGTicket> NGTickets { get; set; }
         public DbSet<AlertTimeLimit> AlertTimeLimits { get; set; }
         public DbSet<UsersNotFound> UsersNotFound { get; set; }
+        public DbSet<OutsideContacts> OutsideContacts { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -503,6 +504,13 @@ namespace DigitalPIR.Server
                     x => x.HasOne<ContactGroup>().WithMany().OnDelete(DeleteBehavior.Cascade)
                     );
                 //.OnDelete(DeleteBehavior.SetNull);
+                e.HasMany(p => p.OutsideContacts)
+                .WithMany("ContactGroupId")
+                .UsingEntity<Dictionary<string, object>>(
+                    "OutsideContactsRelations",
+                    x => x.HasOne<OutsideContacts>().WithMany().OnDelete(DeleteBehavior.Cascade),
+                    x => x.HasOne<ContactGroup>().WithMany().OnDelete(DeleteBehavior.Cascade)
+                    );
             });
 
             modelBuilder.Entity<PIR>(e=>

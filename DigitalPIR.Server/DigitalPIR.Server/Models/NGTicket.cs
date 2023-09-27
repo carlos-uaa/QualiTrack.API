@@ -20,8 +20,10 @@ namespace DigitalPIR.Server.Models
 
         public List<FileUpload>? Attachments { get; set; }
 
+        public List<FileUpload>? RejectionEvidence { get; set; }
+
         public Users? MadeBy { get; set; }
-        public Users? To { get; set; }
+        public List<Users>? To { get; set; }
 
         public int Judgement { get; set; }
 
