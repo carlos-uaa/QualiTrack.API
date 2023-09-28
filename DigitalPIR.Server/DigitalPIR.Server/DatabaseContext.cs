@@ -48,10 +48,236 @@ namespace DigitalPIR.Server
              * The rest of the data unless it's wanted as a feature
              */
 
+            modelBuilder.Entity<PartMaster>(
+                e =>
+                {
+                    e.HasOne(p => p.MotherCompanyStaff)
+                    .WithMany()
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                    e.HasOne(p => p.CompasStaff)
+                    .WithMany()
+                    .OnDelete(DeleteBehavior.ClientSetNull);
+
+                    e.HasOne(p => p.Company)
+                    .WithMany()
+                    .OnDelete(DeleteBehavior.Cascade);
+                }
+            );
+
+            modelBuilder.Entity<CompanyDataFlags>(
+                e => {
+                    e.HasOne(p => p.DocumentationAlert).WithMany()
+                    .HasForeignKey(p => p.AlertID)
+                    .OnDelete(DeleteBehavior.SetNull);
+                }
+            );
+
+            modelBuilder.Entity<Users>(e =>
+            {
+                e.HasOne(p => p.UserType)
+                .WithMany()
+                .OnDelete(DeleteBehavior.Restrict);
+
+            });
+
+            modelBuilder.Entity<ContactGroup>(e =>
+            {
+                e.HasMany(p => p.Contacts)
+                .WithMany("ContactGroupId")
+                .UsingEntity<Dictionary<string, object>>(
+                    "ContactsRelations",
+                    x => x.HasOne<Users>().WithMany().OnDelete(DeleteBehavior.Cascade),
+                    x => x.HasOne<ContactGroup>().WithMany().OnDelete(DeleteBehavior.Cascade)
+                    );
+                //.OnDelete(DeleteBehavior.SetNull);
+                e.HasMany(p => p.OutsideContacts)
+                .WithMany("ContactGroupId")
+                .UsingEntity<Dictionary<string, object>>(
+                    "OutsideContactsRelations",
+                    x => x.HasOne<OutsideContacts>().WithMany().OnDelete(DeleteBehavior.Cascade),
+                    x => x.HasOne<ContactGroup>().WithMany().OnDelete(DeleteBehavior.Cascade)
+                    );
+            });
+
+            modelBuilder.Entity<NGTicket>(e =>
+            {
+                e.HasMany(p => p.To).WithMany("TicketID")
+                .UsingEntity<Dictionary<string, object>>(
+                    "TicketDestinatary",
+                    x => x.HasOne<Users>().WithMany().OnDelete(DeleteBehavior.Cascade),
+                    x => x.HasOne<NGTicket>().WithMany().OnDelete(DeleteBehavior.Cascade)
+                    );
+            });
+
+            modelBuilder.Entity<PIR>(e =>
+            {
+                e.HasOne(p => p.Model)
+                .WithMany()
+                .OnDelete(DeleteBehavior.NoAction);
+
+                e.HasOne(p => p.Company)
+                .WithMany()
+                .OnDelete(DeleteBehavior.Restrict);
+
+                e.HasOne(p => p.CompanyStaff).WithMany().HasForeignKey("CompanyStaffUserID");
+                e.HasOne(p => p.Staff).WithMany().HasForeignKey("StaffUserID");
+                e.HasOne(p => p.MadeBy).WithMany().HasForeignKey("MadeByUserID");
+            });
+
+            modelBuilder.Entity<PartStatus>(e =>
+            {
+                e.HasOne(p => p.Pir)
+                .WithMany()
+                .OnDelete(DeleteBehavior.Cascade);
+
+                e.HasOne(p => p.Responsible)
+                .WithMany()
+                .OnDelete(DeleteBehavior.SetNull);
+            });
+
             //Admin UserType
 
+            //modelBuilder.Entity<Permits>().HasData(
+            //    new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 1
+            //    },
+            //    new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 2
+            //    },
+            //    new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 3
+            //    },
+            //    new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 4
+            //    },
+            //    new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 5
+            //    },
+            //    new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 6
+            //    },
+            //    new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 7
+            //    },
+            //    new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 8
+            //    },
+            //    new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 9
+            //    },
+            //    new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 10
+            //    },
+            //    new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 11
+            //    },
+            //    new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 12
+            //    },
+            //    new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 13
+            //    },
+            //    new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 14
+            //    },
+            //    new Permits
+            //    {
+            //        View = true,
+            //        Create = true,
+            //        Update = true,
+            //        Deactivate = true,
+            //        Delete = true,
+            //        PermitID = 15
+            //    }
+            //);
+
             //modelBuilder.Entity<UserType>().HasData(
-            //new UserType
+            //new
             //{
             //    UserTypeID = 1,
             //    Description = "Admin",
@@ -60,145 +286,7 @@ namespace DigitalPIR.Server
             //    RelationID = null,
             //    IsActive = true,
 
-            //    PirPermits = new Permits
-            //    {
-            //        View = true,
-            //        Create = true,
-            //        Update = true,
-            //        Deactivate = true,
-            //        Delete = true,
-            //        PermitID = 1,
-            //    },
-
-            //    _8DPermits = new Permits
-            //    {
-            //        View = true,
-            //        Create = true,
-            //        Update = true,
-            //        Deactivate = true,
-            //        Delete = true,
-            //        PermitID = 2,
-            //    },
-
-            //    PartPermits = new Permits
-            //    {
-            //        View = true,
-            //        Create = true,
-            //        Update = true,
-            //        Deactivate = true,
-            //        Delete = true,
-            //        PermitID = 3,
-            //    },
-
-            //    AreasPermits = new Permits
-            //    {
-            //        View = true,
-            //        Create = true,
-            //        Update = true,
-            //        Deactivate = true,
-            //        Delete = true,
-            //        PermitID = 4,
-            //    },
-
-            //    CompaniesPermits = new Permits
-            //    {
-            //        View = true,
-            //        Create = true,
-            //        Update = true,
-            //        Deactivate = true,
-            //        Delete = true,
-            //        PermitID = 5,
-            //    },
-
-            //    ContactsPermits = new Permits
-            //    {
-            //        View = true,
-            //        Create = true,
-            //        Update = true,
-            //        Deactivate = true,
-            //        Delete = true,
-            //        PermitID = 6,
-            //    },
-
-            //    DefectsPermits = new Permits
-            //    {
-            //        View = true,
-            //        Create = true,
-            //        Update = true,
-            //        Deactivate = true,
-            //        Delete = true,
-            //        PermitID = 7,
-            //    },
-
-            //    NgTicketsPermits = new Permits
-            //    {
-            //        View = true,
-            //        Create = true,
-            //        Update = true,
-            //        Deactivate = true,
-            //        Delete = true,
-            //        PermitID = 8,
-            //    },
-
-            //    ModelsPermits = new Permits
-            //    {
-            //        View = true,
-            //        Create = true,
-            //        Update = true,
-            //        Deactivate = true,
-            //        Delete = true,
-            //        PermitID = 9,
-            //    },
-
-            //    PlantsPermits = new Permits
-            //    {
-            //        View = true,
-            //        Create = true,
-            //        Update = true,
-            //        Deactivate = true,
-            //        Delete = true,
-            //        PermitID = 10,
-            //    },
-
-            //    SupplierPermits = new Permits
-            //    {
-            //        View = true,
-            //        Create = true,
-            //        Update = true,
-            //        Deactivate = true,
-            //        Delete = true,
-            //        PermitID = 11,
-            //    },
-
-            //    UserTypesPermits = new Permits
-            //    {
-            //        View = true,
-            //        Create = true,
-            //        Update = true,
-            //        Deactivate = true,
-            //        Delete = true,
-            //        PermitID = 12,
-            //    },
-
-            //    AlertTimePermits = new Permits
-            //    {
-            //        View = true,
-            //        Create = true,
-            //        Update = true,
-            //        Deactivate = true,
-            //        Delete = true,
-            //        PermitID = 13,
-            //    },
-
-            //    LocationPermits = new Permits
-            //    {
-            //        View = true,
-            //        Create = true,
-            //        Update = true,
-            //        Deactivate = true,
-            //        Delete = true,
-            //        PermitID = 14,
-            //    },
+            //    PirPermitsPermitID = 1,
 
             //    PirExtras = new PirExtraPermits
             //    {
@@ -206,8 +294,7 @@ namespace DigitalPIR.Server
             //        CanAnalyzeStaff = true,
             //        CanUpdateTally = true,
             //        CanAnalyzeSupplier = true,
-            //        CanUploadPS = true,
-            //        CanUploadCdCp = true,
+            //        CanUploadPartDocumentation = true,
             //        CanMarkAsSendParts = true,
             //        CanMarkAsPirComplete = true,
             //        CanMarkAsEscalation = true,
@@ -459,81 +546,6 @@ namespace DigitalPIR.Server
                 IsActive = true
             });
 
-
-
-            modelBuilder.Entity<PartMaster>(
-                e =>
-                {
-                    e.HasOne(p => p.MotherCompanyStaff)
-                    .WithMany()
-                    .OnDelete(DeleteBehavior.SetNull);
-
-                    e.HasOne(p => p.CompasStaff)
-                    .WithMany()
-                    .OnDelete(DeleteBehavior.ClientSetNull);
-
-                    e.HasOne(p => p.Company)
-                    .WithMany()
-                    .OnDelete(DeleteBehavior.Cascade);
-                }
-            );
-
-            modelBuilder.Entity<CompanyDataFlags>(
-                e=>{
-                    e.HasOne(p => p.DocumentationAlert).WithMany()
-                    .HasForeignKey(p=> p.AlertID)
-                    .OnDelete(DeleteBehavior.SetNull);
-                }
-            );
-
-            modelBuilder.Entity<Users>(e =>
-            {
-                e.HasOne(p => p.UserType)
-                .WithMany()
-                .OnDelete(DeleteBehavior.Restrict);
-
-            });
-
-            modelBuilder.Entity<ContactGroup>(e=>
-            {
-                e.HasMany(p => p.Contacts)
-                .WithMany("ContactGroupId")
-                .UsingEntity<Dictionary<string, object>>(
-                    "ContactsRelations",
-                    x => x.HasOne<Users>().WithMany().OnDelete(DeleteBehavior.Cascade),
-                    x => x.HasOne<ContactGroup>().WithMany().OnDelete(DeleteBehavior.Cascade)
-                    );
-                //.OnDelete(DeleteBehavior.SetNull);
-                e.HasMany(p => p.OutsideContacts)
-                .WithMany("ContactGroupId")
-                .UsingEntity<Dictionary<string, object>>(
-                    "OutsideContactsRelations",
-                    x => x.HasOne<OutsideContacts>().WithMany().OnDelete(DeleteBehavior.Cascade),
-                    x => x.HasOne<ContactGroup>().WithMany().OnDelete(DeleteBehavior.Cascade)
-                    );
-            });
-
-            modelBuilder.Entity<PIR>(e=>
-            {
-                e.HasOne(p => p.Model)
-                .WithMany()
-                .OnDelete(DeleteBehavior.NoAction);
-
-                e.HasOne(p => p.Company)
-                .WithMany()
-                .OnDelete(DeleteBehavior.Restrict);
-            });
-
-            modelBuilder.Entity<PartStatus>(e =>
-            {
-                e.HasOne(p => p.Pir)
-                .WithMany()
-                .OnDelete(DeleteBehavior.Cascade);
-
-                e.HasOne(p => p.Responsible)
-                .WithMany()
-                .OnDelete(DeleteBehavior.SetNull);
-            });
         }
 
     }
