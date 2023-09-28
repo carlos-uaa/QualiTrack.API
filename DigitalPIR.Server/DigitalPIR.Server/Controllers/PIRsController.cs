@@ -370,7 +370,7 @@ namespace DigitalPIR.Server.Controllers
                 .Include(e => e.Category)
                 .Include(e => e.Company)
                 .Include(e => e.Company.Flags)
-                .Include(e => e.CompanyStaff)
+                .Include(e => e.CompanyStaff)  
                 .Include(e => e.Staff)
                 .Include(e => e.MadeBy)
                 .Include(e => e.Model)
