@@ -7,9 +7,11 @@ using DocumentFormat.OpenXml.ExtendedProperties;
 using DocumentFormat.OpenXml.InkML;
 using DocumentFormat.OpenXml.Office2010.Drawing;
 using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using MimeKit;
@@ -28,7 +30,7 @@ namespace DigitalPIR.Server.Controllers
     public class FilesController : ControllerBase
     {
         private readonly DatabaseContext context;
-        private readonly HttpClient client;
+        //private readonly HttpClient client;
         private readonly IMapper mapper;
 
         private readonly IWebHostEnvironment _env;
@@ -46,12 +48,12 @@ namespace DigitalPIR.Server.Controllers
         private List<Plants> AllPlants;
         private List<Supplier> AllSuppliers;
 
-        public FilesController(DatabaseContext context, IMapper mapper, IWebHostEnvironment env, HttpClient client)
+        public FilesController(DatabaseContext context, IMapper mapper, IWebHostEnvironment env/*, HttpClient client*/)
         {
             this.context = context;
             this.mapper = mapper;
             _env = env;
-            this.client = client;
+            //this.client = client;
         }
 
         [EnableCors]
@@ -143,31 +145,31 @@ namespace DigitalPIR.Server.Controllers
             trustedFileNameForStorage = Path.GetRandomFileName();
 
             #region local
-            //var path = Path.Combine(_env.ContentRootPath, "uploads\\attachents", trustedFileNameForStorage);
+            var path = Path.Combine(_env.ContentRootPath, "uploads\\attachents", trustedFileNameForStorage);
 
-            //await using FileStream fs = new(path, FileMode.Create);
-            //await file.CopyToAsync(fs);
+            await using FileStream fs = new(path, FileMode.Create);
+            await file.CopyToAsync(fs);
             #endregion
 
             #region remote
-            var path = "uploads\\attachents";
-            using var content = new MultipartFormDataContent();
-            var fileContent = new StreamContent(file.OpenReadStream());
-            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+            //var path = "uploads\\attachents";
+            //using var content = new MultipartFormDataContent();
+            //var fileContent = new StreamContent(file.OpenReadStream());
+            //fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
 
-            content.Add(content: new StringContent(path), name: "dir");
-            content.Add(content: new StringContent(trustedFileNameForStorage), name: "trusted");
-            content.Add(
-                content: fileContent,
-                name: "file",
-            fileName: file.FileName
-            );
+            //content.Add(content: new StringContent(path), name: "dir");
+            //content.Add(content: new StringContent(trustedFileNameForStorage), name: "trusted");
+            //content.Add(
+            //    content: fileContent,
+            //    name: "file",
+            //fileName: file.FileName
+            //);
 
-            var response = await client.PostAsync("ServerFiles/SaveTrusted", content);
-            if (!response.IsSuccessStatusCode)
-            {
-                return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading attachment file {file.FileName}");
-            }
+            //var response = await client.PostAsync("ServerFiles/SaveTrusted", content);
+            //if (!response.IsSuccessStatusCode)
+            //{
+            //    return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading attachment file {file.FileName}");
+            //}
             #endregion
 
             uploadResult.FileName = unstrustedFileName;
@@ -218,39 +220,39 @@ namespace DigitalPIR.Server.Controllers
                 trustedFileNameForStorage = Path.GetRandomFileName();
 
                 #region local
-                //var baseD = Path.Combine(_env.ContentRootPath, $"uploads\\documentation\\{pir.Company.Flags.DocumentationName}");
-                //if (!Directory.Exists(baseD))
-                //{
-                //    Directory.CreateDirectory(baseD);
-                //}
+                var baseD = Path.Combine(_env.ContentRootPath, $"uploads\\documentation\\{pir.Company.Flags.DocumentationName}");
+                if (!Directory.Exists(baseD))
+                {
+                    Directory.CreateDirectory(baseD);
+                }
 
-                //var path = Path.Combine(baseD, trustedFileNameForStorage);
+                var path = Path.Combine(baseD, trustedFileNameForStorage);
 
-                //await using FileStream fs = new(path, FileMode.Create);
-                //await file.CopyToAsync(fs);
+                await using FileStream fs = new(path, FileMode.Create);
+                await file.CopyToAsync(fs);
                 #endregion
 
                 #region remote
-                var baseD = $"uploads\\documentation\\{pir.Company.Flags.DocumentationName}";
-                await client.GetAsync($"ServerFiles/CreateDirectory?dir={baseD}");
-                baseD = Path.Combine(baseD, pir.ControlNumber);
-                using var content = new MultipartFormDataContent();
-                var fileContent = new StreamContent(file.OpenReadStream());
-                fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+                //var baseD = $"uploads\\documentation\\{pir.Company.Flags.DocumentationName}";
+                //await client.GetAsync($"ServerFiles/CreateDirectory?dir={baseD}");
+                //baseD = Path.Combine(baseD, pir.ControlNumber);
+                //using var content = new MultipartFormDataContent();
+                //var fileContent = new StreamContent(file.OpenReadStream());
+                //fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
 
-                content.Add(content: new StringContent(baseD), name: "dir");
-                content.Add(content: new StringContent(trustedFileNameForStorage), name: "trusted");
-                content.Add(
-                    content: fileContent,
-                    name: "file",
-                    fileName: file.FileName
-                );
+                //content.Add(content: new StringContent(baseD), name: "dir");
+                //content.Add(content: new StringContent(trustedFileNameForStorage), name: "trusted");
+                //content.Add(
+                //    content: fileContent,
+                //    name: "file",
+                //    fileName: file.FileName
+                //);
 
-                var response = await client.PostAsync("ServerFiles/SaveTrusted", content);
-                if (!response.IsSuccessStatusCode)
-                {
-                    return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading documentation file {file.FileName}");
-                }
+                //var response = await client.PostAsync("ServerFiles/SaveTrusted", content);
+                //if (!response.IsSuccessStatusCode)
+                //{
+                //    return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading documentation file {file.FileName}");
+                //}
                 #endregion
 
                 uploadResult.FileName = unstrustedFileName;
@@ -345,36 +347,36 @@ namespace DigitalPIR.Server.Controllers
             trustedFileNameForStorage = Path.GetRandomFileName();
 
             #region local
-            //var path = Path.Combine(_env.ContentRootPath, $"uploads\\8Dattachments\\{pir.ControlNumber}");
-            //if (!Directory.Exists(path))
-            //{
-            //    Directory.CreateDirectory(path);
-            //}
-            //var finalpath = Path.Combine(path, trustedFileNameForStorage);
+            var path = Path.Combine(_env.ContentRootPath, $"uploads\\8Dattachments\\{pir.ControlNumber}");
+            if (!Directory.Exists(path))
+            {
+                Directory.CreateDirectory(path);
+            }
+            var finalpath = Path.Combine(path, trustedFileNameForStorage);
 
-            //await using FileStream fs = new(finalpath, FileMode.Create);
-            //await _8d.Files.CopyToAsync(fs);
+            await using FileStream fs = new(finalpath, FileMode.Create);
+            await _8d.Files.CopyToAsync(fs);
             #endregion
 
             #region remote
-            var path = $"uploads\\8Dattachments\\{pir.ControlNumber}";
-            using var content = new MultipartFormDataContent();
-            var fileContent = new StreamContent(_8d.Files.OpenReadStream());
-            fileContent.Headers.ContentType = new MediaTypeHeaderValue(_8d.Files.ContentType);
+            //var path = $"uploads\\8Dattachments\\{pir.ControlNumber}";
+            //using var content = new MultipartFormDataContent();
+            //var fileContent = new StreamContent(_8d.Files.OpenReadStream());
+            //fileContent.Headers.ContentType = new MediaTypeHeaderValue(_8d.Files.ContentType);
 
-            content.Add(content: new StringContent(path), name: "dir");
-            content.Add(content: new StringContent(trustedFileNameForStorage), name: "trusted");
-            content.Add(
-                content: fileContent,
-                name: "file",
-                fileName: _8d.Files.FileName
-            );
+            //content.Add(content: new StringContent(path), name: "dir");
+            //content.Add(content: new StringContent(trustedFileNameForStorage), name: "trusted");
+            //content.Add(
+            //    content: fileContent,
+            //    name: "file",
+            //    fileName: _8d.Files.FileName
+            //);
 
-            var response = await client.PostAsync("ServerFiles/SaveTrusted", content);
-            if (!response.IsSuccessStatusCode)
-            {
-                return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading documentation file {_8d.Files.FileName}");
-            }
+            //var response = await client.PostAsync("ServerFiles/SaveTrusted", content);
+            //if (!response.IsSuccessStatusCode)
+            //{
+            //    return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading documentation file {_8d.Files.FileName}");
+            //}
             #endregion
 
             uploadResult.FileName = unstrustedFileName;
@@ -432,10 +434,10 @@ namespace DigitalPIR.Server.Controllers
                 {
                     case 0:
                         #region local
-                        //FFpath = Path.Combine(path, pir.Plan.InitialFile.StorageFileName);
+                        FFpath = Path.Combine(path, pir.Plan.InitialFile.StorageFileName);
                         #endregion
                         #region remote
-                        FFpath = pir.Plan.InitialFile.StorageFileName;
+                        //FFpath = pir.Plan.InitialFile.StorageFileName;
                         #endregion
 
                         pir.Plan.InitialFile.FileName = uploadResult.FileName;
@@ -445,10 +447,10 @@ namespace DigitalPIR.Server.Controllers
                         break;
                     case 1:
                         #region local
-                        //FFpath = Path.Combine(path, pir.Plan.FinalFile.StorageFileName);
+                        FFpath = Path.Combine(path, pir.Plan.FinalFile.StorageFileName);
                         #endregion
                         #region remote
-                        FFpath = pir.Plan.FinalFile.StorageFileName;
+                        //FFpath = pir.Plan.FinalFile.StorageFileName;
                         #endregion
 
                         pir.Plan.FinalFile.FileName = uploadResult.FileName;
@@ -459,19 +461,19 @@ namespace DigitalPIR.Server.Controllers
                 }
 
                 #region local
-                //if (Directory.Exists(path))
-                //{
+                if (Directory.Exists(path))
+                {
 
-                //    if (System.IO.File.Exists(FFpath))
-                //    {
-                //        System.IO.File.Delete(FFpath);
-                //    }
-                //    if (Directory.GetFiles(path).Length == 0)
-                //        Directory.Delete(path);
-                //}
+                    if (System.IO.File.Exists(FFpath))
+                    {
+                        System.IO.File.Delete(FFpath);
+                    }
+                    if (Directory.GetFiles(path).Length == 0)
+                        Directory.Delete(path);
+                }
                 #endregion
                 #region remote
-                await client.GetAsync($"ServerFiles/DeleteFile?dir={path}&&name={FFpath}");
+                //await client.GetAsync($"ServerFiles/DeleteFile?dir={path}&&name={FFpath}");
                 #endregion
             }
 
@@ -542,24 +544,24 @@ namespace DigitalPIR.Server.Controllers
 
                 //For Local storage
                 #region local
-                //var path = Path.Combine(_env.ContentRootPath, $"uploads\\{dir}", FileInfo.StorageFileName);
+                var path = Path.Combine(_env.ContentRootPath, $"uploads\\{dir}", FileInfo.StorageFileName);
 
-                //var memory = new MemoryStream();
-                //using (var stream = new FileStream(path, FileMode.Open))
-                //{
-                //    await stream.CopyToAsync(memory);
-                //}
-                //memory.Position = 0;
-                //return File(memory, FileInfo.ContentType, Path.GetFileName(path));
+                var memory = new MemoryStream();
+                using (var stream = new FileStream(path, FileMode.Open))
+                {
+                    await stream.CopyToAsync(memory);
+                }
+                memory.Position = 0;
+                return File(memory, FileInfo.ContentType, Path.GetFileName(path));
                 #endregion
 
                 //For remote storage
                 #region remote
-                var path = Path.Combine("uploads", dir, FileInfo.StorageFileName);
-                var dwnfile = await client.GetAsync($"ServerFiles/Download?dir={path}&&type={FileInfo.ContentType}");
-                var response = await dwnfile.Content.ReadAsStreamAsync();
+                //var path = Path.Combine("uploads", dir, FileInfo.StorageFileName);
+                //var dwnfile = await client.GetAsync($"ServerFiles/Download?dir={path}&&type={FileInfo.ContentType}");
+                //var response = await dwnfile.Content.ReadAsStreamAsync();
 
-                return File(response, FileInfo.ContentType);
+                //return File(response, FileInfo.ContentType);
                 #endregion
             }
             return NotFound("Error File download");
@@ -584,17 +586,43 @@ namespace DigitalPIR.Server.Controllers
                     break;
             }
 
-            var content = new MultipartFormDataContent();
-            content.Add(content: new StringContent(path), name: "dir");
-            content.Add(content: new StringContent(filename), name: "name");
-            var response = await client.PostAsync("ServerFiles/Recover", content);
-            //var headers = response.Content.Headers;
-            var Rcontent = await response.Content.ReadAsStreamAsync();
-            //using MemoryStream ms = new();
-            //await Rcontent.CopyToAsync(ms);
-            //string MediaUri = $"data:{headers.ContentType.MediaType};base64,{Convert.ToBase64String(ms.ToArray())}";
-            //media.Add(MediaUri);
-            return File(Rcontent,response.Content.Headers.ContentType.MediaType, filename);
+            #region local
+            var dir = Path.Combine(_env.ContentRootPath, "wwwroot", path);
+            if (Directory.Exists(dir))
+            {
+                var full = Path.Combine(dir, filename);
+                var memory = new MemoryStream();
+                using (var file = System.IO.File.OpenRead(full))
+                {
+                    await file.CopyToAsync(memory);
+                }
+                memory.Position = 0;
+
+                var provider = new FileExtensionContentTypeProvider();
+
+                if (!provider.TryGetContentType(full, out string contentType))
+                {
+                    contentType = "application/octet-stream";
+                }
+
+                return File(memory, contentType, filename);
+            }
+            return StatusCode(StatusCodes.Status404NotFound);
+            #endregion
+
+            #region remote
+            //var content = new MultipartFormDataContent();
+            //content.Add(content: new StringContent(path), name: "dir");
+            //content.Add(content: new StringContent(filename), name: "name");
+            //var response = await client.PostAsync("ServerFiles/Recover", content);
+            ////var headers = response.Content.Headers;
+            //var Rcontent = await response.Content.ReadAsStreamAsync();
+            ////using MemoryStream ms = new();
+            ////await Rcontent.CopyToAsync(ms);
+            ////string MediaUri = $"data:{headers.ContentType.MediaType};base64,{Convert.ToBase64String(ms.ToArray())}";
+            ////media.Add(MediaUri);
+            //return File(Rcontent,response.Content.Headers.ContentType.MediaType, filename);
+            #endregion
         }
 
 

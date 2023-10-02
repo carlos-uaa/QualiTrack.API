@@ -80,6 +80,7 @@ namespace DigitalPIR.Server.Models.PIR_Models
         public bool _3rdLevelEscalation { get; set; } = false;
 
         public Transport? Transport { get; set; }
+        public NGTicket? Ticket { get; set; }
     }
 
     [Owned]

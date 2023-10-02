@@ -23,6 +23,7 @@ namespace DigitalPIR.Server.Models
         public List<FileUpload>? RejectionEvidence { get; set; }
 
         public Users? MadeBy { get; set; }
+        public Users? Staff { get; set; }
         public List<Users>? To { get; set; }
 
         public int Judgement { get; set; }
@@ -32,6 +33,9 @@ namespace DigitalPIR.Server.Models
         public DateTime? MovePartsDate { get; set; } = DateTime.Now;
 
         public string? Reason { get; set; }
+
+        public int? PIRID { get; set; }
+        public PIR PIR { get; set; } = null;
 
         public bool IsActive { get; set; } = true;
 

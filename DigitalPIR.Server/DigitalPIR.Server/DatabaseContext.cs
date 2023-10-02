@@ -123,6 +123,8 @@ namespace DigitalPIR.Server
                 e.HasOne(p => p.CompanyStaff).WithMany().HasForeignKey("CompanyStaffUserID");
                 e.HasOne(p => p.Staff).WithMany().HasForeignKey("StaffUserID");
                 e.HasOne(p => p.MadeBy).WithMany().HasForeignKey("MadeByUserID");
+
+                e.HasOne(p => p.Ticket).WithOne(t=>t.PIR).HasForeignKey<NGTicket>(c=>c.PIRID).IsRequired(false).OnDelete(DeleteBehavior.SetNull);
             });
 
             modelBuilder.Entity<PartStatus>(e =>
