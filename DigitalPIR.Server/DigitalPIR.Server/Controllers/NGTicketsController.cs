@@ -49,8 +49,8 @@ namespace DigitalPIR.Server.Controllers
             Users user = await _context.Users.Include(p => p.UserType).ThenInclude(p => p.NgTicketsPermits)
                 .Include(p => p.UserType).ThenInclude(p => p.NgTicketsExtras).FirstOrDefaultAsync(p => p.UserID == uid);
 
-            Total = _context.NGTickets.Where(p => p.IsActive == true)
-                .Where(p => (user.UserType.NgTicketsExtras.CanAnalyzeNgTickets && p.To.Find(p=>p.UserID == uid) != null && p.Status != 0)
+            Total = _context.NGTickets.Include(p=>p.To).Include(p => p.Staff).Include(p=>p.MadeBy).Where(p => p.IsActive == true)
+                .Where(p => ((user.UserType.NgTicketsExtras.CanAnalyzeNgTickets && p.Staff.UserID == uid) || p.To.Find(p=>p.UserID == uid) != null && p.Status != 0)
                 || (user.UserType.NgTicketsPermits.Create && p.MadeBy.UserID == uid))
                 .Where(p => start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
                 .Where(p => end == null || (p.JudgeDate <= end || p.MovePartsDate <= end))
@@ -61,10 +61,9 @@ namespace DigitalPIR.Server.Controllers
                 || (p.To != null && p.To.FindAll(p=>p.DisplayName.IndexOf(filter) > -1).Any())).Count();
 
 
-            tickets = await _context.NGTickets
-                .Where(p => p.IsActive == true)
-                .Where(p => (user.UserType.NgTicketsExtras.CanAnalyzeNgTickets && p.To.Find(p => p.UserID == uid) != null && p.Status != 0) 
-                || (user.UserType.NgTicketsPermits.Create && p.MadeBy.UserID == uid ))
+            tickets = await _context.NGTickets.Include(p => p.To).Include(p => p.Staff).Include(p => p.MadeBy).Where(p => p.IsActive == true)
+                .Where(p => ((user.UserType.NgTicketsExtras.CanAnalyzeNgTickets && p.Staff.UserID == uid) || p.To.Find(p => p.UserID == uid) != null && p.Status != 0)
+                || (user.UserType.NgTicketsPermits.Create && p.MadeBy.UserID == uid))
                 .Where(p => start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
                 .Where(p => end == null || (p.JudgeDate <= end || p.MovePartsDate <= end))
                 .Where(p => filter == null
@@ -83,6 +82,7 @@ namespace DigitalPIR.Server.Controllers
                     Part = s.Part,
                     Judgement = s.Judgement,
                     MadeBy = s.MadeBy != null ? new UsrPrtStsResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName } : null,
+                    Staff = s.Staff != null ? new UsrPrtStsResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName } : null,
                     Model = s.Model,
                     JudgeDate = s.JudgeDate,
                     MovePartsDate = s.MovePartsDate
@@ -133,6 +133,7 @@ namespace DigitalPIR.Server.Controllers
                         Part = s.Part,
                         Judgement = s.Judgement,
                         MadeBy = s.MadeBy != null ? new UsrPrtStsResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName } : null,
+                        Staff = s.Staff != null ? new UsrPrtStsResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName } : null,
                         Model = s.Model,
                         JudgeDate = s.JudgeDate,
                         MovePartsDate = s.MovePartsDate
@@ -161,6 +162,7 @@ namespace DigitalPIR.Server.Controllers
                         Part = s.Part,
                         Judgement = s.Judgement,
                         MadeBy = s.MadeBy != null ? new UsrPrtStsResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName } : null,
+                        Staff = s.Staff != null ? new UsrPrtStsResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName } : null,
                         Model = s.Model,
                         JudgeDate = s.JudgeDate,
                         MovePartsDate = s.MovePartsDate
@@ -193,6 +195,7 @@ namespace DigitalPIR.Server.Controllers
                     .Where(p => p.Part.IndexOf(filter) > -1
                     || p.Model.IndexOf(filter) > -1
                     || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
+                    || (p.Staff != null && p.Staff.DisplayName.IndexOf(filter) > -1)
                     || (p.To != null && p.To.FindAll(p => p.DisplayName.IndexOf(filter) > -1).Any())).Count();
 
                 tickets = await _context.NGTickets.
@@ -203,6 +206,7 @@ namespace DigitalPIR.Server.Controllers
                     .Where(p => p.Part.IndexOf(filter) > -1
                     || p.Model.IndexOf(filter) > -1
                     || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
+                    || (p.Staff != null && p.Staff.DisplayName.IndexOf(filter) > -1)
                     || (p.To != null && p.To.FindAll(p => p.DisplayName.IndexOf(filter) > -1).Any()))
                     .OrderByDynamic(keySelectorExp, sortO)
                     .Skip((page - 1) * (int)entries)
@@ -215,6 +219,7 @@ namespace DigitalPIR.Server.Controllers
                         Part = s.Part,
                         Judgement = s.Judgement,
                         MadeBy = s.MadeBy != null ? new UsrPrtStsResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName } : null,
+                        Staff = s.Staff != null ? new UsrPrtStsResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName } : null,
                         Model = s.Model,
                         JudgeDate = s.JudgeDate,
                         MovePartsDate = s.MovePartsDate
@@ -245,6 +250,7 @@ namespace DigitalPIR.Server.Controllers
                         Part = s.Part,
                         Judgement = s.Judgement,
                         MadeBy = s.MadeBy != null ? new UsrPrtStsResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName } : null,
+                        Staff = s.Staff != null ? new UsrPrtStsResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName } : null,
                         Model = s.Model,
                         JudgeDate = s.JudgeDate,
                         MovePartsDate = s.MovePartsDate
@@ -292,6 +298,7 @@ namespace DigitalPIR.Server.Controllers
                 Model = tkt.Model,
                 JudgeDate = tkt.JudgeDate,
                 MadeBy = tkt.MadeBy != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.MadeBy) : null,
+                Staff = tkt.Staff != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.Staff) : null,
                 To = tkt.To != null ? await _context.Users.Where(p => tkt.To.Contains(p.UserID)).ToListAsync() : null,
             };
 
@@ -499,6 +506,7 @@ namespace DigitalPIR.Server.Controllers
                     entry.Model = tkt.Model;
                     entry.JudgeDate = tkt.JudgeDate;
                     entry.MadeBy = tkt.MadeBy != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.MadeBy) : null;
+                    entry.Staff = tkt.Staff != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.Staff) : null;
                     entry.To = tkt.To != null ? await _context.Users.Where(p => tkt.To.Contains(p.UserID)).ToListAsync() : null;
 
 

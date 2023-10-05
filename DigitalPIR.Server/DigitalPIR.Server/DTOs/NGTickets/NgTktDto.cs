@@ -11,6 +11,7 @@ namespace DigitalPIR.Server.DTOs
         public string? Model { get; set; }
 
         public UsrPrtStsResp? MadeBy { get; set; }
+        public UsrPrtStsResp? Staff { get; set; }
         public List<UsrPrtStsResp>? To { get; set; }
 
         public int Judgement { get; set; }
