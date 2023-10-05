@@ -901,7 +901,7 @@ namespace DigitalPIR.Server.Controllers
                                     Column.UserPrincipalName = row.Cell(1).Value.ToString();
                                 Column.DisplayName = row.Cell(2).Value.ToString();
                                 Column.JobTitle = row.Cell(3).Value.ToString();
-                                Column.Email = row.Cell(4).Value.ToString();
+                                Column.Email = getEmail(row.Cell(4).Value.ToString());
                                 Column.PhoneNumber = row.Cell(5).Value.ToString();
                                 if (!row.Cell(6).IsEmpty())
                                     Column.UserType = await context.UserTypes.FirstOrDefaultAsync(p => p.Description == row.Cell(6).Value.ToString());
@@ -909,7 +909,7 @@ namespace DigitalPIR.Server.Controllers
                                     Column.UserType = null;
                                 Column.IsActive = true;
 
-                                if(Column.UserID == 0)
+                                if(Column.UserID != 0)
                                 {
                                     context.Update(Column);
                                 }
@@ -928,7 +928,19 @@ namespace DigitalPIR.Server.Controllers
             }
         }
 
-        protected async Task<List<SupplierDto>> GetDataFromSupplierExcel(IFormFile file)
+		protected string getEmail(string input)
+		{
+			string pattern = @"\b[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+\b";
+
+			Match match = Regex.Match(input, pattern);
+			if (match.Success)
+			{
+				return match.Value;
+			}
+			return string.Empty;
+		}
+
+		protected async Task<List<SupplierDto>> GetDataFromSupplierExcel(IFormFile file)
         {
             List<SupplierDto> dtTable = new List<SupplierDto>();
             SupplierDto Columns;
@@ -992,7 +1004,7 @@ namespace DigitalPIR.Server.Controllers
             }
         }
 
-        protected async Task<List<AreasDto>> GetDataFromAreasExcel(IFormFile file)
+		protected async Task<List<AreasDto>> GetDataFromAreasExcel(IFormFile file)
         {
             List<AreasDto> dtTable = new List<AreasDto>();
             AreasDto Columns;
