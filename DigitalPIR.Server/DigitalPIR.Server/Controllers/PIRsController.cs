@@ -87,6 +87,8 @@ namespace DigitalPIR.Server.Controllers
                             Date = s.Date,
                             LimitDate = s.LimitDate,
                             LastMoveDate = s.LastMoveDate,
+                            Ticket = s.Ticket,
+                            Model = s.Model,
                             _3rdLevelEscalation = s._3rdLevelEscalation,
                             _3rdLevelEscalationDate = s._3rdLevelEscalationDate
                         }).ToListAsync();
@@ -116,6 +118,28 @@ namespace DigitalPIR.Server.Controllers
                                         .Where(e => e.ControlNumber.IndexOf(filter) > -1)
                                         .Take(15)
                                         .Select(p=>p.ControlNumber)
+                                        .ToListAsync();
+        }
+
+        [HttpGet("ControlNumbers/{cpID}")]
+        public async Task<ActionResult<List<string?>>> GetForRelate(int cpID, string? filter)
+        {
+            if (string.IsNullOrEmpty(filter))
+                return await _context.PIR.Include(p => p.Company).Include(p => p.Ticket)
+                                        .Where(e => e.IsActive == true)
+                                        .Where(p => p.Ticket == null)
+                                        .Where(p => p.Company.CompanyID == cpID)
+                                        .Take(15)
+                                        .Select(p => p.ControlNumber)
+                                        .ToListAsync();
+            else
+                return await _context.PIR.Include(p => p.Company).Include(p => p.Ticket)
+                                        .Where(e => e.IsActive == true)
+                                        .Where(p => p.Ticket == null)
+                                        .Where(p => p.Company.CompanyID == cpID)
+                                        .Where(e => e.ControlNumber.IndexOf(filter) > -1)
+                                        .Take(15)
+                                        .Select(p => p.ControlNumber)
                                         .ToListAsync();
         }
 
@@ -155,6 +179,7 @@ namespace DigitalPIR.Server.Controllers
                         Date = s.Date,
                         LimitDate = s.LimitDate,
                         LastMoveDate = s.LastMoveDate,
+                        Ticket = s.Ticket,
                         _3rdLevelEscalation = s._3rdLevelEscalation,
                         _3rdLevelEscalationDate = s._3rdLevelEscalationDate
                     })
@@ -204,6 +229,7 @@ namespace DigitalPIR.Server.Controllers
                             Date = s.Date,
                             LimitDate = s.LimitDate,
                             LastMoveDate = s.LastMoveDate,
+                            Ticket = s.Ticket,
                             _3rdLevelEscalation = s._3rdLevelEscalation,
                             _3rdLevelEscalationDate = s._3rdLevelEscalationDate
                         }).ToListAsync();
@@ -248,6 +274,7 @@ namespace DigitalPIR.Server.Controllers
                             Date = s.Date,
                             LimitDate = s.LimitDate,
                             LastMoveDate = s.LastMoveDate,
+                            Ticket = s.Ticket,
                             _3rdLevelEscalation = s._3rdLevelEscalation,
                             _3rdLevelEscalationDate = s._3rdLevelEscalationDate
                         }).ToListAsync();
@@ -293,6 +320,7 @@ namespace DigitalPIR.Server.Controllers
                                 Date = s.Date,
                                 LimitDate = s.LimitDate,
                                 LastMoveDate = s.LastMoveDate,
+                                Ticket = s.Ticket,
                                 _3rdLevelEscalation = s._3rdLevelEscalation,
                                 _3rdLevelEscalationDate = s._3rdLevelEscalationDate
                             }).ToListAsync();
@@ -346,6 +374,7 @@ namespace DigitalPIR.Server.Controllers
                             Date = s.Date,
                             LimitDate = s.LimitDate,
                             LastMoveDate = s.LastMoveDate,
+                            Ticket = s.Ticket,
                             _3rdLevelEscalation = s._3rdLevelEscalation,
                             _3rdLevelEscalationDate = s._3rdLevelEscalationDate
                         }).ToListAsync();
@@ -381,11 +410,49 @@ namespace DigitalPIR.Server.Controllers
                 .Include(e => e.Attachments)
                 .Include(e => e.Documentation)
                 .Include(e => e.HistoryGroup)
+                .Include(e => e.Ticket)
                 .Include(e => e.Transport)
                 .Include(e => e.Supplier.Contacts)
                 .Include(e => e.Parts)
                 .ThenInclude(e => e.PartInfo)
                 .FirstOrDefaultAsync(m => m.PIRID == id);
+            if (pIR == null)
+            {
+                return NotFound();
+            }
+
+            return pIR;
+        }
+        
+        [HttpGet("ControlNumber/{cnumber}")]
+        public async Task<ActionResult<PIR>> GetByControlNumber(string? cnumber)
+        {
+            if (cnumber == null || _context.PIR == null)
+            {
+                return NotFound();
+            }
+
+            var pIR = await _context.PIR
+                .Include(e => e.Category)
+                .Include(e => e.Company)
+                .Include(e => e.Company.Flags)
+                .Include(e => e.CompanyStaff)  
+                .Include(e => e.Staff)
+                .Include(e => e.MadeBy)
+                .Include(e => e.Model)
+                .Include(e => e.Resources)
+                .Include(e => e.ShippingInformation)
+                .Include(e => e.Supplier)
+                .Include(e => e.Resources)
+                .Include(e => e.Attachments)
+                .Include(e => e.Documentation)
+                .Include(e => e.HistoryGroup)
+                .Include(e => e.Ticket)
+                .Include(e => e.Transport)
+                .Include(e => e.Supplier.Contacts)
+                .Include(e => e.Parts)
+                .ThenInclude(e => e.PartInfo)
+                .FirstOrDefaultAsync(m => m.ControlNumber == cnumber);
             if (pIR == null)
             {
                 return NotFound();
@@ -1031,6 +1098,29 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
+        [HttpPatch("RelatePIR")]
+        public async Task<ActionResult> MakeRelation(AddRelation request)
+        {
+            var pir = await _context.PIR.Include(p => p.Ticket).FirstOrDefaultAsync(p => p.PIRID == request.PirID);
+            var ticket = await _context.NGTickets.Include(p => p.PIR).FirstOrDefaultAsync(p => p.TicketID == request.TicketID);
+            if (pir.Ticket == null)
+            {
+                pir.Ticket = new NGTicket();
+            }
+            if(ticket.PIR == null)
+            {
+                ticket.PIR = new PIR();
+            }
+            pir.Ticket = ticket; 
+            _context.Entry(pir).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+
+            ticket.PIR = pir;
+            _context.Entry(ticket).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            return Ok();
+        }
+
         [EnableCors]
         [HttpPatch("FollowUpStatus")]
         public async Task<ActionResult> ChangeFollowUpStatus(PatchPirState request)
@@ -1444,6 +1534,12 @@ namespace DigitalPIR.Server.Controllers
     {
         public int PIRID { get; set; }
         public int state { get; set; }
+    }
+    
+    public class AddRelation
+    {
+        public int PirID { get; set; }
+        public int TicketID { get; set; }
     }
 
     public class PirPaginationDto

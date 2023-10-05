@@ -1,4 +1,6 @@
 ﻿
+using DigitalPIR.Server.Models.PIR_Models;
+
 namespace DigitalPIR.Server.DTOs
 {
     public class NgTktDto
@@ -18,6 +20,7 @@ namespace DigitalPIR.Server.DTOs
         public int Status { get; set; }
         public DateTime? JudgeDate { get; set; } = DateTime.Now;
         public DateTime? MovePartsDate { get; set; } = DateTime.Now;
+        public PIR? PIR { get; set;}
     }
 
 }
