@@ -150,6 +150,16 @@ namespace DigitalPIR.Server.Controllers
                 .FirstOrDefaultAsync(x => x.PartID == partID);
         }
 
+        [HttpGet("byPartNumber/{partNumber}")]
+        public async Task<ActionResult<PartMaster>> GetByPartNumber(string partNumber)
+        {
+            PartMaster part = await context.PartsMaster.Include(c => c.Company).ThenInclude(c => c.Flags).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
+                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
+                .FirstOrDefaultAsync(x => x.PartNumber == partNumber);
+
+            return part;
+        }
+
         [HttpPatch("editStaff")]
         public async Task<ActionResult> UpdateEngineer([FromForm]int partID, [FromForm] int userID, [FromForm] bool type)
         {
