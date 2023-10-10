@@ -85,7 +85,8 @@ namespace DigitalPIR.Server.Controllers
                     Staff = s.Staff != null ? new UsrPrtStsResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName } : null,
                     Model = s.Model,
                     JudgeDate = s.JudgeDate,
-                    MovePartsDate = s.MovePartsDate
+                    MovePartsDate = s.MovePartsDate,
+                    PIR = s.PIR
                 }).ToListAsync();
 
             return Ok(new NGtktPaginationDto
@@ -136,7 +137,8 @@ namespace DigitalPIR.Server.Controllers
                         Staff = s.Staff != null ? new UsrPrtStsResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName } : null,
                         Model = s.Model,
                         JudgeDate = s.JudgeDate,
-                        MovePartsDate = s.MovePartsDate
+                        MovePartsDate = s.MovePartsDate,
+                        PIR = s.PIR
                     })
                     .AsNoTracking()
                     .ToListAsync();
@@ -165,7 +167,8 @@ namespace DigitalPIR.Server.Controllers
                         Staff = s.Staff != null ? new UsrPrtStsResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName } : null,
                         Model = s.Model,
                         JudgeDate = s.JudgeDate,
-                        MovePartsDate = s.MovePartsDate
+                        MovePartsDate = s.MovePartsDate,
+                        PIR = s.PIR
                     })
                     .AsNoTracking()
                     .ToListAsync();
@@ -222,7 +225,8 @@ namespace DigitalPIR.Server.Controllers
                         Staff = s.Staff != null ? new UsrPrtStsResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName } : null,
                         Model = s.Model,
                         JudgeDate = s.JudgeDate,
-                        MovePartsDate = s.MovePartsDate
+                        MovePartsDate = s.MovePartsDate,
+                        PIR = s.PIR
                     })
                     .AsNoTracking()
                     .ToListAsync();
@@ -253,7 +257,8 @@ namespace DigitalPIR.Server.Controllers
                         Staff = s.Staff != null ? new UsrPrtStsResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName } : null,
                         Model = s.Model,
                         JudgeDate = s.JudgeDate,
-                        MovePartsDate = s.MovePartsDate
+                        MovePartsDate = s.MovePartsDate,
+                        PIR = s.PIR
                     })
                     .AsNoTracking()
                     .ToListAsync();
@@ -266,6 +271,46 @@ namespace DigitalPIR.Server.Controllers
             });
         }
 
+        [HttpGet("TicketCNumber/{modelCode}")]
+        public async Task<ActionResult<List<NgTktDto?>>> GetForRelateToPir(string modelCode, string? filter)
+        {
+            if (string.IsNullOrEmpty(filter))
+                return await _context.NGTickets.Include(p => p.PIR)
+                                        .Where(e => e.IsActive == true)
+                                        .Where(p => p.PIR == null)
+                                        .Where(p => p.Model == modelCode)
+                                        .Take(15)
+                                        .Select(s => new NgTktDto
+                                        {
+                                            TicketID = s.TicketID,
+                                            Status = s.Status,
+                                            Part = s.Part,
+                                            MadeBy = s.MadeBy != null ? new UsrPrtStsResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName } : null,
+                                            Judgement = s.Judgement,
+                                            Model = s.Model,
+                                            JudgeDate = s.JudgeDate,
+                                        })
+                                        .ToListAsync();
+            else
+                return await _context.NGTickets.Include(p => p.PIR)
+                                        .Where(e => e.IsActive == true)
+                                        .Where(p => p.PIR == null)
+                                        .Where(p => p.Model == modelCode)
+                                        .Where(e => e.Part.IndexOf(filter) > -1)
+                                        .Take(15)
+                                        .Select(s => new NgTktDto
+                                        {
+                                            TicketID = s.TicketID,
+                                            Status = s.Status,
+                                            Part = s.Part,
+                                            MadeBy = s.MadeBy != null ? new UsrPrtStsResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName } : null,
+                                            Judgement = s.Judgement,
+                                            Model = s.Model,
+                                            JudgeDate = s.JudgeDate,
+                                        })
+                                        .ToListAsync();
+        }
+
         [HttpGet("{id}")]
         public async Task<ActionResult<NGTicket>> Details(int? id)
         {
@@ -275,7 +320,7 @@ namespace DigitalPIR.Server.Controllers
             }
 
             var nGTicket = await _context.NGTickets.Include(p=>p.Evidence).Include(p=>p.File4M).Include(p=>p.Attachments).Include(p=>p.RejectionEvidence)
-                .Include(p=>p.To).Include(p => p.MadeBy)
+                .Include(p=>p.To).Include(p => p.MadeBy).Include(p => p.PIR)
                 .FirstOrDefaultAsync(m => m.TicketID == id);
 
             if (nGTicket == null)

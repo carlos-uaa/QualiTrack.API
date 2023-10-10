@@ -27,6 +27,8 @@ namespace DigitalPIR.Server.DTOs
         public int? ScrapAt { get; set; }
 
         public SuppPirResp? Supplier { get; set; }
+        public NGTicket? Ticket { get; set; }
+        public VehicleModel? Model { get; set; }
     }
 
     public class UsrPirResp
