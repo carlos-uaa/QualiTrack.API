@@ -4,9 +4,11 @@ using DigitalPIR.Server.DTOs.UserNotFound;
 using DigitalPIR.Server.Models;
 using DigitalPIR.Server.Models.PIR_Models;
 using DocumentFormat.OpenXml.InkML;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using NuGet.Protocol.Core.Types;
 
 namespace DigitalPIR.Server.Controllers
@@ -161,6 +163,7 @@ namespace DigitalPIR.Server.Controllers
                 Email = user.Email,
                 PhoneNumber = user.PhoneNumber,
                 UserPrincipalName = user.UserPrincipalName,
+                Superiror = context.Users.FirstOrDefault(p=>p.UserID==user.Superior),
                 UserType = type,
                 IsActive = user.IsActive
             };
@@ -174,12 +177,55 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpPut]
-        public async Task<Users?> Put(Users user)
+        public async Task<Users?> Put(UserDto user)
         {
-            context.Entry(user).State = EntityState.Modified;
+            var type = await context.UserTypes.FindAsync(user.UserTypeID);
+            var trueUser = await context.Users.FirstOrDefaultAsync(p=>p.UserID == user.UserID);
+
+            trueUser.UserPrincipalName = user.UserPrincipalName;
+            trueUser.DisplayName = user.DisplayName;
+            trueUser.ID = user.ID;
+            trueUser.JobTitle = user.JobTitle;
+            trueUser.Email = user.Email;
+            trueUser.PhoneNumber = user.PhoneNumber;
+            trueUser.UserType = type;
+            trueUser.IsActive = user.IsActive;
+
+            if(user.Superior != null)
+                trueUser.Superiror = context.Users.FirstOrDefault(p=>p.UserID == user.Superior);
+
+            context.Entry(trueUser).State = EntityState.Modified;
             await context.SaveChangesAsync();
-            return (Users)new CreatedAtRouteResult("GetUser", new { id = user.UserID }, user).Value;
+            return (Users)new CreatedAtRouteResult("GetUser", new { id = trueUser.UserID }, trueUser).Value;
         }
+
+        [HttpPatch]
+        public async Task<ActionResult> Patch([FromBody]List<UserItem> value)
+        {
+			if (value != null)
+			{
+				if (!ModelState.IsValid)
+				{
+					return BadRequest(ModelState);
+				}
+
+				foreach (var item in value)
+                {
+                    var user = await context.Users.FirstOrDefaultAsync(p => p.UserID == item.userid);
+                    user.Superiror = await context.Users.FirstOrDefaultAsync(p => p.UserID == item.superid);
+
+                    context.Entry(user).State = EntityState.Modified;
+                }
+
+				await context.SaveChangesAsync();
+
+				return Ok();
+			}
+			else
+			{
+				return BadRequest(ModelState);
+			}
+		}
 
         [HttpDelete("Remove/{id}")]
         [EnableCors]
@@ -224,4 +270,10 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
     }
+
+	public class UserItem
+	{
+		public int userid { get; init; }
+		public int? superid { get; init; }
+	}
 }
