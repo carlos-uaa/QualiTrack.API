@@ -39,6 +39,8 @@ namespace DigitalPIR.Server
         public DbSet<AlertTimeLimit> AlertTimeLimits { get; set; }
         public DbSet<UsersNotFound> UsersNotFound { get; set; }
         public DbSet<OutsideContacts> OutsideContacts { get; set; }
+        public DbSet<SortReport> SortReports { get; set; }
+        public DbSet<ReportEntry> ReportEntries { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

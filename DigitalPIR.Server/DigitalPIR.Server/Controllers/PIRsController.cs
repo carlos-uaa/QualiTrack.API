@@ -776,10 +776,7 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult> Put([FromForm] PostPirDataDto request)
         {
             List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.PartsString);
-            List<int> OldFilesIds = null;
-            if (!request.pir.OldFileIDs.IsNullOrEmpty())
-                OldFilesIds = System.Text.Json.JsonSerializer.Deserialize<List<int>>(request.pir.OldFileIDs);
-
+            
             PIR pir = await _context.PIR.Include(p => p.Resources)
                                         .Include(p => p.Parts).ThenInclude(p => p.PartInfo)
                                         .FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
@@ -943,16 +940,16 @@ namespace DigitalPIR.Server.Controllers
                 }
             }
 
-            if (OldFilesIds.IsNullOrEmpty())
+            if (request.pir.OldFileIDs.IsNullOrEmpty())
             {
                 pir.Resources.Clear();
             }
             else
             {
-                foreach (var item in pir.Resources)
+                List<ResourceUri> listCopy = pir.Resources.ToList();
+                foreach (var item in listCopy)
                 {
-
-                    if (!OldFilesIds.Contains(item.Id))
+                    if (!request.pir.OldFileIDs.Contains(item.Id))
                     {
                         pir.Resources.Remove(item);
                     }
