@@ -15,6 +15,7 @@ variables:
 steps:
 - script: |
     cd DigitalPIR.Server  # Change to the directory containing your .NET Core app
+    cd DigitalPIR.Server
     dotnet restore
     dotnet publish --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/app
   displayName: 'Build and Publish .NET Core Web API'
