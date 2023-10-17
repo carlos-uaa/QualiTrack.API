@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using DigitalPIR.Server.Models.PIR_Models;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DigitalPIR.Server.Models
@@ -22,5 +23,8 @@ namespace DigitalPIR.Server.Models
         public string SortingStaffPhone { get; set; }
         public string InspectionReason { get; set; }
         public List<ReportEntry> ReportEntries { get; set; }
+
+        public PIR PIR { get; set; }
+        public NGTicket NGTicket { get; set; }
     }
 }
