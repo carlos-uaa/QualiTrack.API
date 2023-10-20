@@ -1,4 +1,8 @@
-﻿namespace DigitalPIR.Server.DTOs
+﻿using DigitalPIR.Server.Models.PIR_Models;
+using Microsoft.AspNetCore.Mvc;
+using System.Reflection;
+
+namespace DigitalPIR.Server.DTOs
 {
     public class PirDto
     {
@@ -26,5 +30,8 @@
         public int ScrapAt { get; set; }
         public OverseasSupplierInformationDto? ShippingInformation { get; set; }
         public int Judgement { get; set; }
+
+        public string? TicketEvidence { get; set; }
+        public string? TicketAttachments { get; set; }
     }
 }

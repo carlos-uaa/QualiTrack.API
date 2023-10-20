@@ -23,6 +23,7 @@ using Azure;
 using System.Linq.Expressions;
 using Org.BouncyCastle.Utilities;
 using DigitalPIR.Server.Services.Extensions;
+using NuGet.Packaging;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -627,6 +628,8 @@ namespace DigitalPIR.Server.Controllers
              int LastCNInt = 0;
 
             List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.PartsString);
+            List<FileUpload>? TicketAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<FileUpload>?>(request.pir.TicketAttachments);
+            ResourceUri? TicketEvidence = Newtonsoft.Json.JsonConvert.DeserializeObject<ResourceUri?>(request.pir.TicketEvidence);
             AlertTimeLimit times = new AlertTimeLimit();
             times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1);
 
@@ -749,6 +752,18 @@ namespace DigitalPIR.Server.Controllers
                     }
                     _pir.Resources.Add(new ResourceUri { Uri = dbFilePath, type = contentType, Name = file.FileName });
                 }
+            }
+
+            if (TicketEvidence != null)
+            {
+                var Evid = _context.ResourceUris.FirstOrDefault(p=>p.Id == TicketEvidence.Id);
+                _pir.Resources.Add(Evid);
+            }
+
+            if (TicketAttachments != null && TicketAttachments.Any())
+            {
+                var Att = _context.FileUpload.Where(p=> TicketAttachments.Contains(p)).ToList();
+                _pir.Attachments.AddRange(Att);
             }
 
             _context.PIR.Add(_pir);
