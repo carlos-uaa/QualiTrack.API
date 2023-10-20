@@ -24,7 +24,7 @@ namespace DigitalPIR.Server.Models
         public int TotalOk { get; set; }
         public string PartDefect { get; set; }
         public string RAN { get; set; }
-        public Areas AreaDetected { get; set; }
+        public Areas? AreaDetected { get; set; }
         public string Inspector { get; set; }
     }
 }

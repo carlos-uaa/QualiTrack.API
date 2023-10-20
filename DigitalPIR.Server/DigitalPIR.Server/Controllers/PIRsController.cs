@@ -128,7 +128,6 @@ namespace DigitalPIR.Server.Controllers
             if (string.IsNullOrEmpty(filter))
                 return await _context.PIR.Include(p => p.Company).Include(p => p.Ticket)
                                         .Where(e => e.IsActive == true)
-                                        .Where(p => p.Ticket == null)
                                         .Where(p => p.Company.CompanyID == cpID)
                                         .Take(15)
                                         .Select(p => p.ControlNumber)
@@ -136,7 +135,6 @@ namespace DigitalPIR.Server.Controllers
             else
                 return await _context.PIR.Include(p => p.Company).Include(p => p.Ticket)
                                         .Where(e => e.IsActive == true)
-                                        .Where(p => p.Ticket == null)
                                         .Where(p => p.Company.CompanyID == cpID)
                                         .Where(e => e.ControlNumber.IndexOf(filter) > -1)
                                         .Take(15)

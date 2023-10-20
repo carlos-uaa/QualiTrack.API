@@ -31,6 +31,12 @@ namespace DigitalPIR.Server.Controllers
         {
             return Ok(await context.Companies.Include(e => e.Flags).Include(p=>p.Flags.DocumentationAlert).FirstOrDefaultAsync(x => x.CompanyID == id));
         }
+        
+        [HttpGet("ByName/{name}")]
+        public async Task<ActionResult<Company>> Get(string name)
+        {
+            return Ok(await context.Companies.Include(e => e.Flags).Include(p=>p.Flags.DocumentationAlert).Where(e => e.IsActive == true).FirstOrDefaultAsync(x => x.CompanyName == name));
+        }
 
         [HttpPost]
         public async Task<ActionResult> Post(CompanyDto company)

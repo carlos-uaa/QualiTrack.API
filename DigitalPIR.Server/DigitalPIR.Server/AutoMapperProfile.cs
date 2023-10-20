@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using DigitalPIR.Server.DTOs;
 using DigitalPIR.Server.DTOs.UserNotFound;
+using DigitalPIR.Server.Migrations;
 using DigitalPIR.Server.Models;
 using DigitalPIR.Server.Models.PIR_Models;
 
@@ -27,6 +28,9 @@ namespace DigitalPIR.Server
 
             CreateMap<Locations, LocationsDto>();
             CreateMap<LocationsDto, Locations>();
+            
+            CreateMap<SortingReports, SortingReportDto>();
+            CreateMap<SortingReportDto, SortingReports>();
 
             CreateMap<PIR_ActionHistory, ActionHistoryDto>().ReverseMap();
             CreateMap<ActionHistoryDto, PIR_ActionHistory>();

@@ -277,7 +277,6 @@ namespace DigitalPIR.Server.Controllers
             if (string.IsNullOrEmpty(filter))
                 return await _context.NGTickets.Include(p => p.PIR)
                                         .Where(e => e.IsActive == true)
-                                        .Where(p => p.PIR == null)
                                         .Where(p => p.Model == modelCode)
                                         .Take(15)
                                         .Select(s => new NgTktDto
@@ -294,7 +293,6 @@ namespace DigitalPIR.Server.Controllers
             else
                 return await _context.NGTickets.Include(p => p.PIR)
                                         .Where(e => e.IsActive == true)
-                                        .Where(p => p.PIR == null)
                                         .Where(p => p.Model == modelCode)
                                         .Where(e => e.Part.IndexOf(filter) > -1)
                                         .Take(15)
