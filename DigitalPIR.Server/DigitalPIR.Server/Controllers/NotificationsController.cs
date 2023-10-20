@@ -290,6 +290,10 @@ namespace DigitalPIR.Server.Controllers
                     NGTicket ticketRej = await context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == _noti.TargetRelation);
                     NotiMessage = $"The NG Ticket related to the part {ticketRej.Part} (by {ticketRej.MadeBy.DisplayName}) was REJECTED by the staff {_noti.MadeBy} on DigitalPIR system" + messageForPlant;
                     break;
+                case "SortReportCreated":
+                    SortReport report = await context.SortReports.FirstOrDefaultAsync(t => t.ReporttID == _noti.TargetRelation);
+                    NotiMessage = $"There is a new Sorting Report creted with the control number {report.ControlNumber} (by {notification.MadeBy}) and it was related to you on DigitalPIR system" + messageForPlant;
+                    break;
 
                 default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}" + messageForPlant; break;
             }
@@ -392,6 +396,10 @@ namespace DigitalPIR.Server.Controllers
                     NGTicket ticketRej = await context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == _noti.TargetRelation);
                     NotiMessage = $"The NG Ticket related to the part {ticketRej.Part} (by {ticketRej.MadeBy.DisplayName}) was REJECTED by the staff {_noti.MadeBy} on DigitalPIR system" + messageForPlant;
                     break;
+                case "SortReportCreated":
+                    SortReport report = await context.SortReports.FirstOrDefaultAsync(t => t.ReporttID == _noti.TargetRelation);
+                    NotiMessage = $"There is a new Sorting Report creted with the control number {report.ControlNumber} (by {notification.MadeBy}) and it was related to you on DigitalPIR system" + messageForPlant;
+                    break;
 
                 default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}" + messageForPlant; break;
             }
@@ -491,6 +499,9 @@ namespace DigitalPIR.Server.Controllers
                     case "TicketRejection":
                         NGTicket ticketRej = await context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == template.notification.TargetRelation);
                         NotiMessage = $"The NG Ticket related to the part {ticketRej.Part} (by {ticketRej.MadeBy.DisplayName}) was REJECTED by the staff {template.notification.MadeBy} on DigitalPIR system" + messageForPlant;
+                        break;
+                    case "SortReportCreated":
+                        NotiMessage = $"There is a new Sorting Report creted and it was related to you on DigitalPIR system" + messageForPlant;
                         break;
 
                     default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {template.notification.MadeBy}" + messageForPlant; break;

@@ -24,6 +24,12 @@ namespace DigitalPIR.Server.Controllers
         {
             return await context.DefectsCategories.FirstOrDefaultAsync(x => x.DefectID == id);
         }
+        
+        [HttpGet("ByDescription/{description}")] 
+        public async Task<ActionResult<DefectsCategory>> GetByDescription (string description)
+        {
+            return await context.DefectsCategories.Where(d => d.IsActive == true).FirstOrDefaultAsync(x => x.Description == description);
+        }
 
         [HttpPost]
         public async Task<ActionResult> Post(DefectsCategory defect)

@@ -16,15 +16,16 @@ namespace DigitalPIR.Server.Models
         public string ControlNumber { get; set; }
         public int SortingMotive { get; set; }
         public string Grupo { get; set; } //
-        public string SupplierStaffName { get; set; }
-        public string SupplierStaffPhone { get; set; }
+        public string? SupplierStaffName { get; set; }
+        public string? SupplierStaffPhone { get; set; }
         public string SortingCompany { get; set; }
-        public string SortingStaffName { get; set; }
-        public string SortingStaffPhone { get; set; }
+        public string? SortingStaffName { get; set; }
+        public string? SortingStaffPhone { get; set; }
         public string InspectionReason { get; set; }
         public List<ReportEntry> ReportEntries { get; set; }
-
-        public PIR PIR { get; set; }
-        public NGTicket NGTicket { get; set; }
+        public bool IsActive { get; set; } = true;
+        public int Status { get; set; } 
+        public PIR? PIR { get; set; }
+        public NGTicket? NGTicket { get; set; }
     }
 }

@@ -157,7 +157,11 @@ namespace DigitalPIR.Server.Controllers
                     .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
                 .FirstOrDefaultAsync(x => x.PartNumber == partNumber);
 
-            return part;
+            if(part == null)
+            {
+                return new NotFoundResult();
+            }
+            else { return part; }
         }
 
         [HttpPatch("editStaff")]
