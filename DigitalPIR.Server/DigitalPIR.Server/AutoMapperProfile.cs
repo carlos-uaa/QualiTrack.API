@@ -29,8 +29,8 @@ namespace DigitalPIR.Server
             CreateMap<Locations, LocationsDto>();
             CreateMap<LocationsDto, Locations>();
             
-            CreateMap<SortingReports, SortingReportDto>();
-            CreateMap<SortingReportDto, SortingReports>();
+            CreateMap<SortReport, SortingReportDto>();
+            CreateMap<SortingReportDto, SortReport>();
 
             CreateMap<PIR_ActionHistory, ActionHistoryDto>().ReverseMap();
             CreateMap<ActionHistoryDto, PIR_ActionHistory>();
