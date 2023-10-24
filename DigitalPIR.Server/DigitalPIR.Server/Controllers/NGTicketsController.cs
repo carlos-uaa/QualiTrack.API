@@ -20,6 +20,7 @@ using Azure;
 using DocumentFormat.OpenXml.Math;
 using System.Linq.Expressions;
 using DigitalPIR.Server.Services.Extensions;
+using DocumentFormat.OpenXml.Bibliography;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -77,6 +78,7 @@ namespace DigitalPIR.Server.Controllers
                 .Select(s => new NgTktDto
                 {
                     TicketID = s.TicketID,
+                    ControlNumber = s.ControlNumber,
                     To = s.To != null ? s.To.Select(t=> new UsrPrtStsResp { DisplayName=t.DisplayName, UserID = t.UserID }).ToList() : null,
                     Status = s.Status,
                     Part = s.Part,
@@ -129,6 +131,7 @@ namespace DigitalPIR.Server.Controllers
                     .Take((int)entries)
                     .Select(s => new NgTktDto {
                         TicketID = s.TicketID,
+                        ControlNumber = s.ControlNumber,
                         To = s.To != null ? s.To.Select(t => new UsrPrtStsResp { DisplayName = t.DisplayName, UserID = t.UserID }).ToList() : null,
                         Status = s.Status,
                         Part = s.Part,
@@ -159,6 +162,7 @@ namespace DigitalPIR.Server.Controllers
                     .Select(s => new NgTktDto
                     {
                         TicketID = s.TicketID,
+                        ControlNumber = s.ControlNumber,
                         To = s.To != null ? s.To.Select(t => new UsrPrtStsResp { DisplayName = t.DisplayName, UserID = t.UserID }).ToList() : null,
                         Status = s.Status,
                         Part = s.Part,
@@ -217,6 +221,7 @@ namespace DigitalPIR.Server.Controllers
                     .Select(s => new NgTktDto
                     {
                         TicketID = s.TicketID,
+                        ControlNumber = s.ControlNumber,
                         To = s.To != null ? s.To.Select(t => new UsrPrtStsResp { DisplayName = t.DisplayName, UserID = t.UserID }).ToList() : null,
                         Status = s.Status,
                         Part = s.Part,
@@ -249,6 +254,7 @@ namespace DigitalPIR.Server.Controllers
                     .Select(s => new NgTktDto
                     {
                         TicketID = s.TicketID,
+                        ControlNumber = s.ControlNumber,
                         To = s.To != null ? s.To.Select(t => new UsrPrtStsResp { DisplayName = t.DisplayName, UserID = t.UserID }).ToList() : null,
                         Status = s.Status,
                         Part = s.Part,
@@ -281,6 +287,7 @@ namespace DigitalPIR.Server.Controllers
                                         .Take(15)
                                         .Select(s => new NgTktDto
                                         {
+                                            ControlNumber = s.ControlNumber,
                                             TicketID = s.TicketID,
                                             Status = s.Status,
                                             Part = s.Part,
@@ -298,6 +305,7 @@ namespace DigitalPIR.Server.Controllers
                                         .Take(15)
                                         .Select(s => new NgTktDto
                                         {
+                                            ControlNumber = s.ControlNumber,
                                             TicketID = s.TicketID,
                                             Status = s.Status,
                                             Part = s.Part,
@@ -334,14 +342,49 @@ namespace DigitalPIR.Server.Controllers
         [HttpPost]
         public async Task<ActionResult> Create([FromForm]NgTktPostDto tkt)
         {
+
+            string year = DateTime.Today.ToString("yy");
+            string consecutive = "";
+            string LastCN = "";
+            int LastCNInt = 0;
+
+            if (tkt.Status != 0)
+            {
+                if (_context.NGTickets.Where(p => p.Status != 0 && p.IsActive == true && p.ControlNumber != null).Count() != 0)
+                {
+                    LastCN = LastCN + _context.NGTickets.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 3).Contains(year) && p.Status != 0).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
+
+                    if(LastCN != "")
+                    {
+                        string[] LastConsecutive = LastCN.Split("-");
+                        //LastConsecutive = LastCN.Substring(6, 9);
+                        LastCNInt = Int32.Parse(LastConsecutive[1]);
+                        LastCNInt++;
+                        consecutive = "-" + LastCNInt.ToString().PadLeft(4, '0');
+                    }
+                    else
+                    {
+                        consecutive = "-0001";
+                    }
+                }
+                else
+                {
+                    consecutive = "-0001";
+                }
+            }
+
+            tkt.ControlNumber = tkt.ControlNumber + consecutive;
+            
             var entry = new NGTicket
             {
+                ControlNumber = tkt.ControlNumber,
                 Part = tkt.Part,
                 Status = tkt.Status,
                 Model = tkt.Model,
                 JudgeDate = tkt.JudgeDate,
                 MadeBy = tkt.MadeBy != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.MadeBy) : null,
                 Staff = tkt.Staff != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.Staff) : null,
+                Lider = tkt.Lider != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.Lider) : null,
                 To = tkt.To != null ? await _context.Users.Where(p => tkt.To.Contains(p.UserID)).ToListAsync() : null,
             };
 
@@ -544,12 +587,48 @@ namespace DigitalPIR.Server.Controllers
                     if ((entry.Status == 0 && tkt.Status == 1) || entry.Part != tkt.Part)
                         newPath = tkt.Part + tkt.JudgeDate.Value.ToString("'_'yyyyMMdd'_'HHmm");
 
-                    entry.Part = tkt.Part;
+                    string year = DateTime.Today.ToString("yy");
+                    string consecutive = "";
+                    string LastCN = "";
+                    int LastCNInt = 0;
+
+                    NGTicket ticketExample = await _context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == tkt.TicketID);
+
+                    if (ticketExample.Status == 0)
+                    {
+                        if (_context.NGTickets.Where(p => p.Status != 0 && p.IsActive == true && p.ControlNumber != null).Count() != 0)
+                        {
+                            LastCN = LastCN + _context.NGTickets.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 3).Contains(year) && p.Status != 0).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
+
+                            if (LastCN != "")
+                            {
+                                string[] LastConsecutive = LastCN.Split("-");
+                                //LastConsecutive = LastCN.Substring(6, 9);
+                                LastCNInt = Int32.Parse(LastConsecutive[1]);
+                                LastCNInt++;
+                                consecutive = "-" + LastCNInt.ToString().PadLeft(4, '0');
+                            }
+                            else
+                            {
+                                consecutive = "-0001";
+                            }
+                        }
+                        else
+                        {
+                            consecutive = "-0001";
+                        }
+                    }
+
+                    tkt.ControlNumber = tkt.ControlNumber + consecutive;
+
                     entry.Status = tkt.Status;
+                    entry.ControlNumber = tkt.ControlNumber;
+                    entry.Part = tkt.Part;
                     entry.Model = tkt.Model;
                     entry.JudgeDate = tkt.JudgeDate;
                     entry.MadeBy = tkt.MadeBy != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.MadeBy) : null;
                     entry.Staff = tkt.Staff != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.Staff) : null;
+                    entry.Lider = tkt.Lider != null ? await _context.Users.FirstOrDefaultAsync(p => p.UserID == tkt.Lider) : null;
                     entry.To = tkt.To != null ? await _context.Users.Where(p => tkt.To.Contains(p.UserID)).ToListAsync() : null;
 
 

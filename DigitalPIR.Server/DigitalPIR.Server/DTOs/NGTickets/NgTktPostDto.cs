@@ -5,6 +5,7 @@
         public int? TicketID { get; set; }
 
         public string? Part { get; set; }
+        public string? ControlNumber { get; set; }
         public string? Model { get; set; }
 
         public IFormFile? Evidence { get; set; }
@@ -17,6 +18,7 @@
 
         public int? MadeBy { get; set; }
         public int? Staff { get; set; }
+        public int? Lider { get; set; }
         public List<int>? To { get; set; }
 
         public int Judgement { get; set; }

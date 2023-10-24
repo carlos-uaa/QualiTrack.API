@@ -658,7 +658,7 @@ namespace DigitalPIR.Server.Controllers
             if (request.pir.Status != 3) {
                 if (_context.PIR.Where(p => p.Status != 3 && p.IsActive == true).Count() != 0)
                 {
-                    LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 5 && p.ControlNumber.Substring(1, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
+                    LastCN = LastCN + _context.PIR.Include(t => t.ControlNumber).Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 3).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
 
                     string[] LastConsecutive = LastCN.Split("-");
                     //LastConsecutive = LastCN.Substring(6, 9);
@@ -825,7 +825,7 @@ namespace DigitalPIR.Server.Controllers
                 {
                     if (_context.PIR.Where(p => p.Status != 3 && p.IsActive == true).Count() != 0)
                     {
-                        LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 5 && p.ControlNumber.Substring(1, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
+                        LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
 
                         string[] LastConsecutive = LastCN.Split("-");
                         //LastConsecutive = LastCN.Substring(6, 9);
