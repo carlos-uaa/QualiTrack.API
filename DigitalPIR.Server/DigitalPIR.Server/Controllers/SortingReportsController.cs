@@ -122,7 +122,7 @@ namespace DigitalPIR.Server.Controllers
 
                 if (context.SortReports.Count() != 0)
                 {
-                    LastCN = LastCN + context.SortReports.Where(p => p.ControlNumber.Length > 5 && p.ControlNumber.Substring(1, 2).Contains(year)).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
+                    LastCN = LastCN + context.SortReports.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 3).Contains(year)).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
 
                     string[] LastConsecutive = LastCN.Split("-");
                     LastCNInt = Int32.Parse(LastConsecutive[1]);
