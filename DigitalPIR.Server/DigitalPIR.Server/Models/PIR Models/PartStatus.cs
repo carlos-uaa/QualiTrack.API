@@ -18,6 +18,8 @@ namespace DigitalPIR.Server.Models.PIR_Models
 
         public List<FileUpload>? Files { get; set; }
 
+        public string? Location { get; set; }
+
         public bool IsActive { get; set; } = true;
     }
 }

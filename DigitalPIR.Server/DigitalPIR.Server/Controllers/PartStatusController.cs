@@ -56,6 +56,7 @@ namespace DigitalPIR.Server.Controllers
                     StatusID = s.StatusID,
                     StatusStep = s.StatusStep,
                     Date = s.Date,
+                    Location = s.Location,
                     Files = s.Files,
                     Pir = new PIR() { Parts = s.Pir.Parts },
                     Responsible = s.Responsible != null ? new Users() { UserID = s.Responsible.UserID, DisplayName = s.Responsible.DisplayName } : null
@@ -76,6 +77,7 @@ namespace DigitalPIR.Server.Controllers
                     StatusID = s.StatusID,
                     StatusStep = s.StatusStep,
                     Date = s.Date,
+                    Location = s.Location,
                     Files = s.Files,
                     Pir = new PIR() { PIRID = s.Pir.PIRID, Judgement = s.Pir.Judgement, ScrapAt = s.Pir.ScrapAt },
                     Responsible = s.Responsible != null ? new Users() { UserID = s.Responsible.UserID, DisplayName = s.Responsible.DisplayName } : null
@@ -280,6 +282,23 @@ namespace DigitalPIR.Server.Controllers
             }
 
             context.Update(sts);
+
+            await context.SaveChangesAsync();
+
+            return Ok();
+        }
+
+        [HttpGet("SaveLocation/{id}/{text}")]
+        public async Task<ActionResult> SaveLocation(int id, string text)
+        {
+            var PS = context.PartStatuses.FirstOrDefault(p => p.StatusID == id);
+            if (PS == null)
+            {
+                return NotFound();
+            }
+
+            context.Entry(PS).State = EntityState.Unchanged;
+            context.Entry(PS).Property(p=>p.Location).CurrentValue = text;
 
             await context.SaveChangesAsync();
 

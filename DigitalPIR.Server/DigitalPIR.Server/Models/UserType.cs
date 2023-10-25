@@ -28,6 +28,7 @@ namespace DigitalPIR.Server.Models
         public Permits? UserTypesPermits { get; set; }
         public Permits? AlertTimePermits { get; set; }
         public Permits? LocationPermits { get; set; }
+        public Permits? ReportPermits { get; set; }
 
         public PirExtraPermits? PirExtras { get; set; }
         public PartStatusExtraPermits? PartStatusExtras { get; set; }
@@ -67,6 +68,7 @@ namespace DigitalPIR.Server.Models
         public bool CanMarkAsPartsMovedToReciving { get; set; }
         public bool CanMarkAsPartsPacked { get; set; }
         public bool CanUploadFiles { get; set; }
+        public bool CanFillLocation { get; set; }
     }
 
     [Owned]

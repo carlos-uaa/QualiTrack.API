@@ -582,7 +582,7 @@ namespace DigitalPIR.Server.Controllers
                 case 1:
                     var tkt = await context.NGTickets.Include(p => p.Evidence).FirstOrDefaultAsync(p => p.TicketID == relation);
                     res.Add(tkt.Evidence);
-                    path = Path.Combine("NgTicketsMedia", tkt.Part + tkt.JudgeDate.Value.ToString("'_'yyyyMMdd'_'HHmm"));
+                    path = Path.Combine("NgTicketsMedia", tkt.ControlNumber);
                     break;
             }
 
