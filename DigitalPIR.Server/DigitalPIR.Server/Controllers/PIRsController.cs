@@ -656,15 +656,22 @@ namespace DigitalPIR.Server.Controllers
             year = request.pir.Date.ToString("yy");
 
             if (request.pir.Status != 3) {
-                if (_context.PIR.Where(p => p.Status != 3 && p.IsActive == true).Count() != 0)
+                if (_context.PIR.Include(p=>p.Company).Where(p => p.Status != 3 && p.IsActive == true).Count() != 0)
                 {
-                    LastCN = LastCN + _context.PIR.Include(t => t.ControlNumber).Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 3).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
+                    LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(7, 4)).Last().ControlNumber;
 
-                    string[] LastConsecutive = LastCN.Split("-");
-                    //LastConsecutive = LastCN.Substring(6, 9);
-                    LastCNInt = Int32.Parse(LastConsecutive[1]);
-                    LastCNInt++;
-                    consecutive = "-" + LastCNInt.ToString().PadLeft(4, '0');
+                    if (LastCN != "")
+                    {
+                        string[] LastConsecutive = LastCN.Split("-");
+                        //LastConsecutive = LastCN.Substring(6, 9);
+                        LastCNInt = Int32.Parse(LastConsecutive[1]);
+                        LastCNInt++;
+                        consecutive = "-" + LastCNInt.ToString().PadLeft(4, '0');
+                    }
+                    else
+                    {
+                        consecutive = "-0001";
+                    }
                 }
                 else
                 {
@@ -827,16 +834,27 @@ namespace DigitalPIR.Server.Controllers
                     {
                         LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
 
-                        string[] LastConsecutive = LastCN.Split("-");
-                        //LastConsecutive = LastCN.Substring(6, 9);
-                        LastCNInt = Int32.Parse(LastConsecutive[1]);
-                        LastCNInt++;
-                        consecutive = "-" + LastCNInt.ToString().PadLeft(4, '0');
+                        if (LastCN != "")
+                        {
+                            string[] LastConsecutive = LastCN.Split("-");
+                            //LastConsecutive = LastCN.Substring(6, 9);
+                            LastCNInt = Int32.Parse(LastConsecutive[1]);
+                            LastCNInt++;
+                            consecutive = "-" + LastCNInt.ToString().PadLeft(4, '0');
+                        }
+                        else
+                        {
+                            consecutive = "-0001";
+                        }
                     }
                     else
                     {
                         consecutive = "-0001";
                     }
+                }
+                else
+                {
+                    consecutive = "_Draft" + (_context.NGTickets.Where(p => p.Status == 0).Count() + 1);
                 }
 
                 oldDir = Path.Combine("wwwroot","Resources",pir.ControlNumber);

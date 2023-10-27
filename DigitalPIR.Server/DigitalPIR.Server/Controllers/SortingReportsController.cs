@@ -122,12 +122,20 @@ namespace DigitalPIR.Server.Controllers
 
                 if (context.SortReports.Count() != 0)
                 {
-                    LastCN = LastCN + context.SortReports.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 3).Contains(year)).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
+                    LastCN = LastCN + context.SortReports.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year)).OrderBy(p => p.ControlNumber.Substring(7, 4)).Last().ControlNumber;
 
-                    string[] LastConsecutive = LastCN.Split("-");
-                    LastCNInt = Int32.Parse(LastConsecutive[1]);
-                    LastCNInt++;
-                    consecutive = "-" + LastCNInt.ToString().PadLeft(4, '0');
+                    if (LastCN != "")
+                    {
+                        string[] LastConsecutive = LastCN.Split("-");
+                        //LastConsecutive = LastCN.Substring(6, 9);
+                        LastCNInt = Int32.Parse(LastConsecutive[1]);
+                        LastCNInt++;
+                        consecutive = "-" + LastCNInt.ToString().PadLeft(4, '0');
+                    }
+                    else
+                    {
+                        consecutive = "-0001";
+                    }
                 }
                 else
                 {
