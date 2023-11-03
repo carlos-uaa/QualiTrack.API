@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using DigitalPIR.Server.DTOs;
 using DigitalPIR.Server.DTOs.UserNotFound;
-using DigitalPIR.Server.Migrations;
 using DigitalPIR.Server.Models;
 using DigitalPIR.Server.Models.PIR_Models;
 

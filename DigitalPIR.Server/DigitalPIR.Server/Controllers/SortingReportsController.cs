@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
 using DigitalPIR.Server.DTOs;
-using DigitalPIR.Server.Migrations;
 using DigitalPIR.Server.Models;
 using DigitalPIR.Server.Models.PIR_Models;
 using DocumentFormat.OpenXml.InkML;
@@ -34,6 +33,7 @@ namespace DigitalPIR.Server.Controllers
             var sortingReport = await context.SortReports
                 .Include(e => e.PQAStaff)
                 .Include(e => e.Supplier)
+                .Include(e => e.Group)
                 .Include(e => e.ReportEntries)
                 .Include(e => e.PIR)
                 .Include(e => e.NGTicket)
@@ -54,6 +54,7 @@ namespace DigitalPIR.Server.Controllers
                 .Where(e => e.IsActive == true)
                 .Include(e => e.PQAStaff)
                 .Include(e => e.Supplier)
+                .Include(e => e.Group)
                 .Include(e => e.ReportEntries)
                 .Include(e => e.PIR)
                 .Include(e => e.NGTicket)
@@ -65,6 +66,7 @@ namespace DigitalPIR.Server.Controllers
         {
             PIR? pir = null;
             NGTicket? ticket = null;
+            Models.Groups group = new Models.Groups();
             string? suppName = null;
             string? suppPhone = null;
             Users pqa = await context.Users.FirstOrDefaultAsync(u => u.UserID == request.PQAStaffID);
@@ -86,6 +88,8 @@ namespace DigitalPIR.Server.Controllers
             {
                 suppPhone = request.SupplierStaffPhone;
             }
+            group = await context.Groups.FirstOrDefaultAsync(u => u.GroupID == request.GroupID);
+
 
             try
             {
@@ -96,7 +100,7 @@ namespace DigitalPIR.Server.Controllers
                     Date = request.Date,
                     Supplier = supp,
                     SortingMotive = request.SortingMotive,
-                    Grupo = request.Group,
+                    Group = group,
                     SupplierStaffName = suppName,
                     SupplierStaffPhone = suppPhone,
                     SortingCompany = request.SortingCompany,
@@ -161,6 +165,7 @@ namespace DigitalPIR.Server.Controllers
             SortReport sortReport = await context.SortReports
                 .Include(e => e.PQAStaff)
                 .Include(e => e.Supplier)
+                .Include(e => e.Group)
                 .Include(e => e.ReportEntries)
                 .Include(e => e.PIR)
                 .Include(e => e.NGTicket)
@@ -168,6 +173,7 @@ namespace DigitalPIR.Server.Controllers
 
             PIR? pir = null;
             NGTicket? ticket = null;
+            Models.Groups group = new Models.Groups();
             string? suppName = null;
             string? suppPhone = null;
             Users pqa = await context.Users.FirstOrDefaultAsync(u => u.UserID == request.PQAStaffID);
@@ -189,6 +195,7 @@ namespace DigitalPIR.Server.Controllers
             {
                 suppPhone = request.SupplierStaffPhone;
             }
+            group = await context.Groups.FirstOrDefaultAsync(u => u.GroupID == request.GroupID);
 
             try
             {
@@ -197,7 +204,7 @@ namespace DigitalPIR.Server.Controllers
                 sortReport.Date = request.Date;
                 sortReport.Supplier = supp;
                 sortReport.SortingMotive = request.SortingMotive;
-                sortReport.Grupo = request.Group;
+                sortReport.Group = group;
                 sortReport.SupplierStaffName = suppName;
                 sortReport.SupplierStaffPhone = suppPhone;
                 sortReport.SortingCompany = request.SortingCompany;
