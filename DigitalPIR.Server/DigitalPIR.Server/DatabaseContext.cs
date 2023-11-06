@@ -41,6 +41,7 @@ namespace DigitalPIR.Server
         public DbSet<OutsideContacts> OutsideContacts { get; set; }
         public DbSet<SortReport> SortReports { get; set; }
         public DbSet<ReportEntry> ReportEntries { get; set; }
+        public DbSet<Groups> Groups { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
