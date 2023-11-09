@@ -327,7 +327,7 @@ namespace DigitalPIR.Server.Controllers
             }
 
             var nGTicket = await _context.NGTickets.Include(p=>p.Evidence).Include(p=>p.File4M).Include(p=>p.Attachments).Include(p=>p.RejectionEvidence)
-                .Include(p=>p.To).Include(p => p.MadeBy).Include(p => p.PIR)
+                .Include(p=>p.To).Include(p => p.MadeBy).Include(p => p.Lider).Include(p => p.Staff).Include(p => p.PIR)
                 .FirstOrDefaultAsync(m => m.TicketID == id);
 
             if (nGTicket == null)
