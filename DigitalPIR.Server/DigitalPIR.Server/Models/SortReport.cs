@@ -15,7 +15,7 @@ namespace DigitalPIR.Server.Models
         public Supplier Supplier { get; set; }
         public string ControlNumber { get; set; }
         public int SortingMotive { get; set; }
-        public Groups Group { get; set; } //
+        public Groups? Group { get; set; } //
         public string? SupplierStaffName { get; set; }
         public string? SupplierStaffPhone { get; set; }
         public string SortingCompany { get; set; }
