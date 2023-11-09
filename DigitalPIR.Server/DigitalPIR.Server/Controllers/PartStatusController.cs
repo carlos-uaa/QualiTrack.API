@@ -288,8 +288,8 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
-        [HttpGet("SaveLocation/{id}/{text}")]
-        public async Task<ActionResult> SaveLocation(int id, string text)
+        [HttpGet("SaveLocation/{id}")]
+        public async Task<ActionResult> SaveLocation(int id, string? text)
         {
             var PS = context.PartStatuses.FirstOrDefault(p => p.StatusID == id);
             if (PS == null)
@@ -298,7 +298,7 @@ namespace DigitalPIR.Server.Controllers
             }
 
             context.Entry(PS).State = EntityState.Unchanged;
-            context.Entry(PS).Property(p=>p.Location).CurrentValue = text;
+            context.Entry(PS).Property(p=>p.Location).CurrentValue = text??string.Empty;
 
             await context.SaveChangesAsync();
 

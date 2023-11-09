@@ -3,6 +3,7 @@ using DigitalPIR.Server.DTOs;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 using DigitalPIR.Server.Services.DirectoryService;
+using DigitalPIR.Server.Services.Notifications;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -68,6 +69,7 @@ builder.Services.AddDbContext<DatabaseContext>(options => {
 });
 
 builder.Services.createDirectories(builder.Environment);
+builder.Services.AddScoped<INotificationService, NotificationService>();
 
 var app = builder.Build();
 
@@ -76,6 +78,9 @@ using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
     context.Database.Migrate();
+
+    var myService = scope.ServiceProvider.GetRequiredService<INotificationService>();
+    myService.StartTimer();
 }
 
 
