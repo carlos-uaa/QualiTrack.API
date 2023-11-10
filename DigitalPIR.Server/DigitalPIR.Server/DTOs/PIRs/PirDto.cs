@@ -31,6 +31,7 @@ namespace DigitalPIR.Server.DTOs
         public OverseasSupplierInformationDto? ShippingInformation { get; set; }
         public int Judgement { get; set; }
 
+        public int? TicketID { get; set; }
         public string? TicketEvidence { get; set; }
         public string? TicketAttachments { get; set; }
     }

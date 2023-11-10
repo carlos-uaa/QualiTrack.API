@@ -629,16 +629,9 @@ namespace DigitalPIR.Server.Controllers
              int LastCNInt = 0;
 
             List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.PartsString);
-            List<FileUpload>? TicketAttachments = new List<FileUpload>();
-            if(request.pir.TicketAttachments != null)
-            {
-                TicketAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<FileUpload>?>(request.pir.TicketAttachments);
-            }
-            ResourceUri? TicketEvidence = new ResourceUri();
-            if(request.pir.TicketEvidence != null)
-            {
-                TicketEvidence = Newtonsoft.Json.JsonConvert.DeserializeObject<ResourceUri?>(request.pir.TicketEvidence);
-            }
+            List<FileUpload>? TicketAttachments = null;
+            ResourceUri? TicketEvidence = null;
+            
             AlertTimeLimit times = new AlertTimeLimit();
             times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1);
 
@@ -655,6 +648,21 @@ namespace DigitalPIR.Server.Controllers
             _pir.LimitDate = _pir.LastMoveDate.AddHours(3);
             _pir.OutOfLimitNotified = false;
             _pir.FollowUpStatus = 0;
+
+            _pir.Ticket = null;
+
+            if (request.pir.TicketID != null)
+            {
+                _pir.Ticket = await _context.NGTickets.FirstOrDefaultAsync(p=>p.TicketID == request.pir.TicketID);
+                if (request.pir.TicketAttachments != null)
+                {
+                    TicketAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<FileUpload>?>(request.pir.TicketAttachments);
+                }
+                if (request.pir.TicketEvidence != null)
+                {
+                    TicketEvidence = Newtonsoft.Json.JsonConvert.DeserializeObject<ResourceUri?>(request.pir.TicketEvidence);
+                }
+            }
 
             if (request.pir.ScrapAt != 1)
             {
@@ -783,7 +791,7 @@ namespace DigitalPIR.Server.Controllers
             }
 
             
-            _context.Add(_pir);
+            _context.PIR.Add(_pir);
             
 
             _context.Add(new PIR_ActionHistory
