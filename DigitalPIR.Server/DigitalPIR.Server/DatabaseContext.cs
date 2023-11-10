@@ -141,6 +141,13 @@ namespace DigitalPIR.Server
                 .OnDelete(DeleteBehavior.SetNull);
             });
 
+            modelBuilder.Entity<SortReport>(e =>
+            {
+                e.HasOne(p => p.Group)
+                .WithMany()
+                .OnDelete(DeleteBehavior.SetNull);
+            });
+
             //Admin UserType
 
             //modelBuilder.Entity<Permits>().HasData(

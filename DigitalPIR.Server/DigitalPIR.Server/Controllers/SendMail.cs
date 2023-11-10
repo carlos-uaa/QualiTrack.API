@@ -89,5 +89,35 @@ namespace DigitalPIR.Server.Controllers
             }
 
         }
+
+        [HttpGet("SendEmailWithMessage")]
+        public async Task<ActionResult> SendIt(string userEmail, string subject, string mensaje)
+        {
+            var emailMessage = new MimeMessage();
+            var client = new SmtpClient();
+
+
+            try
+            {
+
+                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                emailMessage.To.Add(MailboxAddress.Parse(userEmail));
+                emailMessage.Subject = subject;
+                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = mensaje };
+                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                client.Send(emailMessage);
+                client.Disconnect(true);
+                client.Dispose();
+
+                return Ok();
+
+            }
+            catch (Exception ex)
+            {
+                //throw;
+                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+            }
+
+        }
     }
 }
