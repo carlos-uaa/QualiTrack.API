@@ -629,8 +629,16 @@ namespace DigitalPIR.Server.Controllers
              int LastCNInt = 0;
 
             List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.PartsString);
-            List<FileUpload>? TicketAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<FileUpload>?>(request.pir.TicketAttachments);
-            ResourceUri? TicketEvidence = Newtonsoft.Json.JsonConvert.DeserializeObject<ResourceUri?>(request.pir.TicketEvidence);
+            List<FileUpload>? TicketAttachments = new List<FileUpload>();
+            if(request.pir.TicketAttachments != null)
+            {
+                TicketAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<FileUpload>?>(request.pir.TicketAttachments);
+            }
+            ResourceUri? TicketEvidence = new ResourceUri();
+            if(request.pir.TicketEvidence != null)
+            {
+                TicketEvidence = Newtonsoft.Json.JsonConvert.DeserializeObject<ResourceUri?>(request.pir.TicketEvidence);
+            }
             AlertTimeLimit times = new AlertTimeLimit();
             times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1);
 
@@ -774,7 +782,9 @@ namespace DigitalPIR.Server.Controllers
                 _pir.Attachments.AddRange(Att);
             }
 
-            _context.PIR.Add(_pir);
+            
+            _context.Add(_pir);
+            
 
             _context.Add(new PIR_ActionHistory
             {
