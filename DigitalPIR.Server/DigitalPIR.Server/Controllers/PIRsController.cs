@@ -694,6 +694,10 @@ namespace DigitalPIR.Server.Controllers
                     consecutive = "-0001";
                 }
             }
+            else
+            {
+                consecutive = "_Draft" + Int32.Parse(_context.PIR.Where(p => p.Status == 3).LastOrDefault().ControlNumber.Split("_Draft")[1]) + 1;
+            }
 
             _pir.ControlNumber = request.pir.ControlNumber + consecutive;
 
@@ -870,15 +874,11 @@ namespace DigitalPIR.Server.Controllers
                         consecutive = "-0001";
                     }
                 }
-                else
-                {
-                    consecutive = "_Draft" + (_context.NGTickets.Where(p => p.Status == 0).Count() + 1);
-                }
 
                 oldDir = Path.Combine("wwwroot","Resources",pir.ControlNumber);
 
                 pir.Status = request.pir.Status;
-                pir.ControlNumber = request.pir.ControlNumber + consecutive;
+                pir.ControlNumber = request.pir.ControlNumber.Split("_")[0] + consecutive;
 
             }
             else
@@ -918,6 +918,7 @@ namespace DigitalPIR.Server.Controllers
                 {
                     System.IO.File.Move(Path.Combine(oldDir, item.Name), Path.Combine(basePath, item.Name));
                 }
+                Directory.Delete(oldDir);
             }
             #endregion
             #region remote

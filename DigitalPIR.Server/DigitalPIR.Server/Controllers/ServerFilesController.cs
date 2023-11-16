@@ -120,6 +120,8 @@ namespace DigitalPIR.Server.Controllers
 
             }
 
+            Directory.Delete(old);
+
             return Ok();
         }
 

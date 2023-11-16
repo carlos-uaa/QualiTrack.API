@@ -126,7 +126,7 @@ namespace DigitalPIR.Server.Controllers
                             //        emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
                             //        emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
                             //        emailMessage.Subject = "DigitalPIR@no-reply.com";
-                            //        emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
+                            //        emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n {NotiMessage}" };
                             //        client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
                             //        client.Send(emailMessage);
                             //        client.Disconnect(true);
@@ -144,8 +144,8 @@ namespace DigitalPIR.Server.Controllers
                             switch (pir.FollowUpStatus)
                             {
                                 case 0: FollowStatus = "Created"; break;
-                                case 1: FollowStatus = "Revision (COMPAS)"; break;
-                                case 2: FollowStatus = $"Creation of PS Documentation"; break;
+                                case 1: FollowStatus = "Revision (MC)"; break;
+                                case 2: FollowStatus = $"Creation of {pir.Company.Flags.DocumentationName} Documentation"; break;
                                 case 3: FollowStatus = $"Sent to {pir.Supplier.SupplierName}"; break;
                                 case 4: FollowStatus = "Ready to send Parts"; break;
                                 case 5: FollowStatus = "Sent parts"; break;
@@ -153,7 +153,6 @@ namespace DigitalPIR.Server.Controllers
                                 case 7: FollowStatus = "Sent to Revision(COMPAS)"; break;
                                 case 8: FollowStatus = "Returned"; break;
                                 case 9: FollowStatus = "Rejected"; break;
-                                case 10: FollowStatus = "Creation of CDCP Documentation"; break;
                             }
 
                             _noti = new Notification
@@ -176,7 +175,7 @@ namespace DigitalPIR.Server.Controllers
                             //        emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
                             //        emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
                             //        emailMessage.Subject = "DigitalPIR@no-reply.com";
-                            //        emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message}" };
+                            //        emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n {NotiMessage}" };
                             //        client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
                             //        client.Send(emailMessage);
                             //        client.Disconnect(true);
