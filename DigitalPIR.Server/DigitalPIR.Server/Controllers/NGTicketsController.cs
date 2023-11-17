@@ -22,6 +22,7 @@ using System.Linq.Expressions;
 using DigitalPIR.Server.Services.Extensions;
 using DocumentFormat.OpenXml.Bibliography;
 using System.IO;
+using Microsoft.AspNetCore.Routing.Constraints;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -353,7 +354,7 @@ namespace DigitalPIR.Server.Controllers
             {
                 if (_context.NGTickets.Where(p => p.Status != 0 && p.IsActive == true && p.ControlNumber != null).Count() != 0)
                 {
-                    LastCN = LastCN + _context.NGTickets.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year) && p.Status != 0).OrderBy(p => p.ControlNumber.Substring(7, 4)).Last().ControlNumber;
+                    LastCN = LastCN + _context.NGTickets.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year) && p.Status != 0 && p.IsActive == true).OrderBy(p => p.ControlNumber.Substring(7, 4)).Last().ControlNumber;
 
                     if(LastCN != "")
                     {
@@ -375,9 +376,12 @@ namespace DigitalPIR.Server.Controllers
             }
             else
             {
-                if (_context.PIR.Where(p => p.Status == 0 && p.IsActive == true).Any())
+                if (_context.NGTickets.Where(p => p.Status == 0 && p.IsActive == true).Any())
                 {
-                    consecutive = "_Draft" + Int32.Parse(_context.PIR.OrderBy(p => p.ControlNumber).LastOrDefault(p => p.Status == 0).ControlNumber.Split("_Draft")[1]) + 1;
+                    string lastConsecutive = _context.NGTickets.OrderBy(p => p.ControlNumber).LastOrDefault(p => p.Status == 0 && p.IsActive==true).ControlNumber.Split("_Draft")[1];
+                    int lsCn = Int32.Parse(lastConsecutive);
+                    lsCn++;
+                    consecutive = "_Draft" + lsCn;
                 }
                 else
                 {
@@ -600,11 +604,11 @@ namespace DigitalPIR.Server.Controllers
 
                     NGTicket ticketExample = await _context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == tkt.TicketID);
 
-                    if (ticketExample.Status == 0)
+                    if (ticketExample.Status == 0 && tkt.Status != 0)
                     {
                         if (_context.NGTickets.Where(p => p.Status != 0 && p.IsActive == true && p.ControlNumber != null).Count() != 0)
                         {
-                            LastCN = LastCN + _context.NGTickets.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year) && p.Status != 0).OrderBy(p => p.ControlNumber.Substring(7, 4)).Last().ControlNumber;
+                            LastCN = LastCN + _context.NGTickets.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year) && p.Status != 0 && p.IsActive==true).OrderBy(p => p.ControlNumber.Substring(7, 4)).Last().ControlNumber;
 
                             if (LastCN != "")
                             {
@@ -625,7 +629,7 @@ namespace DigitalPIR.Server.Controllers
                         }
                     }
 
-                    tkt.ControlNumber = tkt.ControlNumber + consecutive;
+                    tkt.ControlNumber = tkt.ControlNumber.Split("_")[0] + consecutive;
 
                     entry.Status = tkt.Status;
                     entry.ControlNumber = tkt.ControlNumber;
@@ -783,7 +787,7 @@ namespace DigitalPIR.Server.Controllers
 
                         #endregion
 
-                        string dbFilePath = System.IO.Path.Combine(dbPath, tkt.Evidence.FileName);
+                        string dbFilePath = System.IO.Path.Combine(dbPath, entry.Evidence.Name);
                         entry.Evidence.Uri = dbFilePath;
                     }
 

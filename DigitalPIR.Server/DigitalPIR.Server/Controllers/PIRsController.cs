@@ -674,7 +674,7 @@ namespace DigitalPIR.Server.Controllers
             if (request.pir.Status != 3) {
                 if (_context.PIR.Include(p=>p.Company).Where(p => p.Status != 3 && p.IsActive == true).Count() != 0)
                 {
-                    LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(7, 4)).Last().ControlNumber;
+                    LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year) && p.Status != 3 && p.IsActive==true).OrderBy(p => p.ControlNumber.Substring(7, 4)).Last().ControlNumber;
 
                     if (LastCN != "")
                     {
@@ -698,7 +698,10 @@ namespace DigitalPIR.Server.Controllers
             {
                 if (_context.PIR.Where(p => p.Status == 3 && p.IsActive == true).Any())
                 {
-                    consecutive = "_Draft" + Int32.Parse(_context.PIR.OrderBy(p => p.ControlNumber).LastOrDefault(p => p.Status == 3).ControlNumber.Split("_Draft")[1]) + 1;
+                    string lastConsecutive = _context.PIR.OrderBy(p => p.ControlNumber).LastOrDefault(p => p.Status == 3 && p.IsActive==true).ControlNumber.Split("_Draft")[1];
+                    int lsCn = Int32.Parse(lastConsecutive);
+                    lsCn++;
+                    consecutive = "_Draft" + (lsCn);
                 }
                 else
                 {
@@ -847,7 +850,7 @@ namespace DigitalPIR.Server.Controllers
 
             string oldDir = string.Empty;
 
-            if (request.pir.Status != 3 && request.pir.ControlNumber.Length < 9 )
+            if (request.pir.Status != 3 && request.pir.ControlNumber.IndexOf("_Draft") > -1)
             {
                 string year;
                 string consecutive = "";
@@ -861,7 +864,7 @@ namespace DigitalPIR.Server.Controllers
                 {
                     if (_context.PIR.Where(p => p.Status != 3 && p.IsActive == true).Count() != 0)
                     {
-                        LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
+                        LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year) && p.Status != 3 && p.IsActive==true).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
 
                         if (LastCN != "")
                         {
