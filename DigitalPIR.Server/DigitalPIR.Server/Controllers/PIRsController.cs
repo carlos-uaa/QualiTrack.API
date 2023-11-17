@@ -696,7 +696,14 @@ namespace DigitalPIR.Server.Controllers
             }
             else
             {
-                consecutive = "_Draft" + Int32.Parse(_context.PIR.Where(p => p.Status == 3).LastOrDefault().ControlNumber.Split("_Draft")[1]) + 1;
+                if (_context.PIR.Where(p => p.Status == 3 && p.IsActive == true).Any())
+                {
+                    consecutive = "_Draft" + Int32.Parse(_context.PIR.OrderBy(p => p.ControlNumber).LastOrDefault(p => p.Status == 3).ControlNumber.Split("_Draft")[1]) + 1;
+                }
+                else
+                {
+                    consecutive = "_Draft1";
+                }
             }
 
             _pir.ControlNumber = request.pir.ControlNumber + consecutive;

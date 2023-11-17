@@ -22,4 +22,8 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\DigitalPIR.Server\DigitalPIR.Server.csproj" />
+  </ItemGroup>
+
 </Project>
