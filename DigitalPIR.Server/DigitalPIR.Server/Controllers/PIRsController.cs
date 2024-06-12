@@ -50,6 +50,7 @@ namespace DigitalPIR.Server.Controllers
         {
 
             Expression<Func<PIR, object>>? keySelectorExp = BuildKeySelector<PIR>(sortL);
+            sortO ??= 2;
 
 
             List<PirRespDto> pirs = new List<PirRespDto>();
@@ -148,6 +149,7 @@ namespace DigitalPIR.Server.Controllers
             var usr = await _context.Users.Include(p => p.UserType).ThenInclude(p => p.PirPermits).FirstOrDefaultAsync(p=>p.UserID == id);
 
             Expression<Func<PirRespDto, object>> keySelectorExp = BuildKeySelector<PirRespDto>(sortL);
+            sortO ??= 2;
 
             int Total = 0;
 
@@ -343,6 +345,7 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult<PirPaginationDto>> GetInactives(int page, double entries, int StsFilter, int? sortO, string? sortL, int? supId, string? filter, DateTime? start, DateTime? end)
         {
             Expression<Func<PIR, object>>? keySelectorExp = BuildKeySelector<PIR>(sortL);
+            sortO ??= 2;
             List<PirRespDto> templist = new List<PirRespDto>();
 
             int  Total = _context.PIR.Where(p => p.IsActive == false).Where(p => start == null || (p.Date >= start)).Where(p => end == null || (p.Date <= end)).Where(p => filter == null || p.ControlNumber.IndexOf(filter) > -1 || p.MadeBy.DisplayName.IndexOf(filter) > -1).Where(p => StsFilter == 4 || StsFilter == p.Status).Count();
@@ -672,7 +675,7 @@ namespace DigitalPIR.Server.Controllers
             year = request.pir.Date.ToString("yy");
 
             if (request.pir.Status != 3) {
-                if (_context.PIR.Include(p=>p.Company).Where(p => p.Status != 3 && p.IsActive == true).Count() != 0)
+                if (_context.PIR.Include(p=>p.Company).Where(p => p.Status != 3 && p.ControlNumber.Substring(2, 2).Contains(year) && p.IsActive == true).Count() != 0)
                 {
                     LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year) && p.Status != 3 && p.IsActive==true).OrderBy(p => p.ControlNumber.Substring(7, 4)).Last().ControlNumber;
 
@@ -862,7 +865,7 @@ namespace DigitalPIR.Server.Controllers
 
                 if (request.pir.Status != 3) 
                 {
-                    if (_context.PIR.Where(p => p.Status != 3 && p.IsActive == true).Count() != 0)
+                    if (_context.PIR.Where(p => p.Status != 3 && p.ControlNumber.Substring(2, 2).Contains(year) && p.IsActive == true).Count() != 0)
                     {
                         LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year) && p.Status != 3 && p.IsActive==true).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
 

@@ -98,6 +98,8 @@ namespace DigitalPIR.Server.Controllers
                 .Include(p=>p.UserType).ThenInclude(p => p.NgTicketsExtras)
                 .Include(p=>p.UserType).ThenInclude(p => p.PartStatusExtras)
                 .Include(p => p.UserType).ThenInclude(p => p._8DPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.GroupPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.ReportPermits)
                 .FirstOrDefaultAsync(x => x.ID == id);
             return user;
         }
@@ -125,7 +127,10 @@ namespace DigitalPIR.Server.Controllers
                 .Include(p => p.UserType).ThenInclude(p => p.PirExtras)
                 .Include(p => p.UserType).ThenInclude(p => p.NgTicketsExtras)
                 .Include(p => p.UserType).ThenInclude(p => p.PartStatusExtras)
-                .Include(p => p.UserType).ThenInclude(p => p._8DPermits).FirstOrDefaultAsync();
+                .Include(p => p.UserType).ThenInclude(p => p._8DPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.GroupPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.ReportPermits)
+                .FirstOrDefaultAsync();
 
             if (collections)
             {
