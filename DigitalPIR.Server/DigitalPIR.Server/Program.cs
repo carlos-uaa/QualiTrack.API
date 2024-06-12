@@ -79,8 +79,8 @@ using (var scope = app.Services.CreateScope())
     var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
     context.Database.Migrate();
 
-    //var myService = scope.ServiceProvider.GetRequiredService<INotificationService>();
-    //myService.StartTimer();
+    var myService = scope.ServiceProvider.GetRequiredService<INotificationService>();
+    myService.StartTimer();
 }
 
 
