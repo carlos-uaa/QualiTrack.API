@@ -124,7 +124,7 @@ namespace DigitalPIR.Server.Controllers
 
                 year = request.Date.ToString("yy");
 
-                if (context.SortReports.Count() != 0)
+                if (context.SortReports.Count(p=> p.ControlNumber.Substring(2, 2).Contains(year) && p.IsActive == true) != 0)
                 {
                     LastCN = LastCN + context.SortReports.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year)).OrderBy(p => p.ControlNumber.Substring(7, 4)).Last().ControlNumber;
 

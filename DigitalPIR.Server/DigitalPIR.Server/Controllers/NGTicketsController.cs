@@ -352,7 +352,7 @@ namespace DigitalPIR.Server.Controllers
 
             if (tkt.Status != 0)
             {
-                if (_context.NGTickets.Where(p => p.Status != 0 && p.IsActive == true && p.ControlNumber != null).Count() != 0)
+                if (_context.NGTickets.Where(p => p.Status != 0 && p.IsActive == true && p.ControlNumber != null && p.ControlNumber.Substring(2, 2).Contains(year)).Count() != 0)
                 {
                     LastCN = LastCN + _context.NGTickets.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year) && p.Status != 0 && p.IsActive == true).OrderBy(p => p.ControlNumber.Substring(7, 4)).Last().ControlNumber;
 
@@ -606,7 +606,7 @@ namespace DigitalPIR.Server.Controllers
 
                     if (ticketExample.Status == 0 && tkt.Status != 0)
                     {
-                        if (_context.NGTickets.Where(p => p.Status != 0 && p.IsActive == true && p.ControlNumber != null).Count() != 0)
+                        if (_context.NGTickets.Where(p => p.Status != 0 && p.IsActive == true && p.ControlNumber != null && p.ControlNumber.Substring(2, 2).Contains(year)).Count() != 0)
                         {
                             LastCN = LastCN + _context.NGTickets.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year) && p.Status != 0 && p.IsActive==true).OrderBy(p => p.ControlNumber.Substring(7, 4)).Last().ControlNumber;
 

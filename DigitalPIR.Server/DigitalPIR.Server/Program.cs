@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 using DigitalPIR.Server.Services.DirectoryService;
 using DigitalPIR.Server.Services.Notifications;
+using DigitalPIR.Server.Services.DatabaseFactory;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -66,10 +67,22 @@ builder.WebHost.ConfigureKestrel(serverOptions =>
 
 builder.Services.AddDbContext<DatabaseContext>(options => {
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
-});
+}, ServiceLifetime.Scoped, ServiceLifetime.Singleton);
+
+builder.Services.AddDbContextFactory<DatabaseContext>(options =>
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+}, ServiceLifetime.Singleton);
+
+builder.Services.AddSingleton<ContextFactory>();
 
 builder.Services.createDirectories(builder.Environment);
-builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddSingleton<INotificationService, NotificationService>(sp =>
+{
+    var scopeFactory = sp.GetRequiredService<ContextFactory>();
+    var config = sp.GetRequiredService<EmailConfiguration>();
+    return new NotificationService(scopeFactory, config);
+});
 
 var app = builder.Build();
 
