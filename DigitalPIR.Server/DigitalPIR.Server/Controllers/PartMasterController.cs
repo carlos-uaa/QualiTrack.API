@@ -104,6 +104,7 @@ namespace DigitalPIR.Server.Controllers
                     Company = new CompanyPartDto { CompanyID = part.Company.CompanyID, CompanyName = part.Company.CompanyName },
                     PartNumber = part.PartNumber,
                     PartDescription = part.PartDescription,
+                    AditionalPartNumber = part.AditionalPartNumber,
                 };
 
                 if (part.Model != null)

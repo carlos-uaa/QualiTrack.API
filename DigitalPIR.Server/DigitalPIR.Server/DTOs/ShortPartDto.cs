@@ -8,7 +8,7 @@
 
         public string PartNumber { get; set; }
 
-        //public string? AditionalPartNumber { get; set; }
+        public string? AditionalPartNumber { get; set; }
 
         public ModelPartDto? Model { get; set; }
 
