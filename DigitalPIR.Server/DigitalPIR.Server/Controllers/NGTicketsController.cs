@@ -23,6 +23,7 @@ using DigitalPIR.Server.Services.Extensions;
 using DocumentFormat.OpenXml.Bibliography;
 using System.IO;
 using Microsoft.AspNetCore.Routing.Constraints;
+using static System.Net.WebRequestMethods;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -476,6 +477,13 @@ namespace DigitalPIR.Server.Controllers
             var path = Path.Combine(_env.ContentRootPath, "uploads", "NgTickets", tkt.ControlNumber);
             #endregion
 
+            #region local
+            if (!Directory.Exists(path))
+            {
+                Directory.CreateDirectory(path);
+            }
+            #endregion
+
             #region remote
             //var path = Path.Combine("uploads", "NgTickets", tkt.ControlNumber );
             #endregion
@@ -487,13 +495,6 @@ namespace DigitalPIR.Server.Controllers
                 var unstrustedFileName = tkt.File4M.FileName;
 
                 trustedFileNameForStorage = Path.GetRandomFileName();
-
-                #region local
-                if (!Directory.Exists(path))
-                {
-                    Directory.CreateDirectory(path);
-                }
-                #endregion
 
 
                 #region local
@@ -512,7 +513,7 @@ namespace DigitalPIR.Server.Controllers
                 //content.Add(
                 //    content: fileContent,
                 //    name: "file",
-                //    fileName: tkt.File4M.FileName
+                //    fileName: trustedFileNameForStorage
                 //);
 
                 //var response = await http.PostAsync("ServerFiles/SaveTrusted", content);
@@ -549,21 +550,21 @@ namespace DigitalPIR.Server.Controllers
 
                     #region remote
                     //using var content = new MultipartFormDataContent();
-                    //var fileContent = new StreamContent(tkt.File4M.OpenReadStream());
-                    //fileContent.Headers.ContentType = new MediaTypeHeaderValue(tkt.File4M.ContentType);
+                    //var fileContent = new StreamContent(file.OpenReadStream());
+                    //fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
 
                     //content.Add(content: new StringContent(path), name: "dir");
                     //content.Add(content: new StringContent(trusted), name: "trusted");
                     //content.Add(
                     //    content: fileContent,
                     //    name: "file",
-                    //    fileName: tkt.File4M.FileName
+                    //    fileName: file.FileName
                     //);
 
                     //var response = await http.PostAsync("ServerFiles/SaveTrusted", content);
                     //if (!response.IsSuccessStatusCode)
                     //{
-                    //    return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading attachment file {tkt.File4M.FileName}"); 
+                    //    return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading attachment file {tkt.File4M.FileName}");
                     //}
                     #endregion
 
@@ -795,6 +796,27 @@ namespace DigitalPIR.Server.Controllers
                     var prevPath = Path.Combine(_env.ContentRootPath, "uploads", "NgTickets", oldPath);
                     var path = Path.Combine(_env.ContentRootPath, "uploads", "NgTickets", tkt.ControlNumber);
                     #endregion
+                    #region local
+                    try
+                    {
+                        if (string.IsNullOrEmpty(oldPath) || !Directory.Exists(prevPath))
+                        {
+                            if (!Directory.Exists(path))
+                                Directory.CreateDirectory(path);
+                        }
+                        else
+                        {
+                            if (tkt.ControlNumber != oldPath)
+                                Directory.Move(prevPath, path);
+                        }
+
+                    }
+                    catch (Exception ex)
+                    {
+                        return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                        // handle them here
+                    }
+                    #endregion
 
                     #region remote
                     //var prevPath = Path.Combine("uploads", "NgTickets", oldPath);
@@ -809,27 +831,6 @@ namespace DigitalPIR.Server.Controllers
 
                         trustedFileNameForStorage = Path.GetRandomFileName();
 
-                        #region local
-                        try
-                        {
-                            if (string.IsNullOrEmpty(oldPath) || !Directory.Exists(prevPath))
-                            {
-                                if (!Directory.Exists(path))
-                                    Directory.CreateDirectory(path);
-                            }
-                            else
-                            {
-                                if (tkt.ControlNumber != oldPath)
-                                    Directory.Move(prevPath, path);
-                            }
-
-                        }
-                        catch (Exception ex)
-                        {
-                            return StatusCode(StatusCodes.Status500InternalServerError, ex);
-                            // handle them here
-                        }
-                        #endregion
 
                         #region remote
                         //var response = await http.GetAsync($"ServerFiles/DirectoryExist?dir={prevPath}");
@@ -1247,6 +1248,11 @@ namespace DigitalPIR.Server.Controllers
 
             switch (label)
             {
+                case "cn_field":
+                    propExp = Expression.PropertyOrField(paramExp, "ControlNumber");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
                 case "pn_field":
                     propExp = Expression.PropertyOrField(paramExp, "Part");
                     convertedExp = Expression.Convert(propExp, typeof(object));

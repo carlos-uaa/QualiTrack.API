@@ -220,7 +220,7 @@ namespace DigitalPIR.Server.Controllers
                 trustedFileNameForStorage = Path.GetRandomFileName();
 
                 #region local
-                var baseD = Path.Combine(_env.ContentRootPath, $"uploads\\documentation\\{pir.Company.Flags.DocumentationName}");
+                var baseD = Path.Combine(_env.ContentRootPath, $"uploads\\documentation\\{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}");
                 if (!Directory.Exists(baseD))
                 {
                     Directory.CreateDirectory(baseD);
@@ -233,7 +233,7 @@ namespace DigitalPIR.Server.Controllers
                 #endregion
 
                 #region remote
-                //var baseD = $"uploads\\documentation\\{pir.Company.Flags.DocumentationName}";
+                //var baseD = $"uploads\\documentation\\{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}";
                 //await client.GetAsync($"ServerFiles/CreateDirectory?dir={baseD}");
                 //baseD = Path.Combine(baseD, pir.ControlNumber);
                 //using var content = new MultipartFormDataContent();
