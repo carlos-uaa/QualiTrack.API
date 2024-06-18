@@ -152,6 +152,34 @@ namespace DigitalPIR.Server.Controllers
             }
         }
 
+        [HttpGet("/UserID/{BddId}")]
+        public async Task<ActionResult<Users>> GetUserByBddID(int BddId)
+        {
+            var user = await context.Users.Include(p => p.UserType)
+                .ThenInclude(p => p.AreasPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.CompaniesPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.ContactsPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.DefectsPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.ModelsPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.NgTicketsPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.PartPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.PirPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.PlantsPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.SupplierPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.UsersPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.UserTypesPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.AlertTimePermits)
+                .Include(p => p.UserType).ThenInclude(p => p.LocationPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.PirExtras)
+                .Include(p => p.UserType).ThenInclude(p => p.NgTicketsExtras)
+                .Include(p => p.UserType).ThenInclude(p => p.PartStatusExtras)
+                .Include(p => p.UserType).ThenInclude(p => p._8DPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.GroupPermits)
+                .Include(p => p.UserType).ThenInclude(p => p.ReportPermits)
+                .FirstOrDefaultAsync(x => x.UserID == BddId);
+            return user;
+        }
+
         [HttpPost]
         public async Task<ActionResult<Users>> PostUser(UserDto user)
         {
