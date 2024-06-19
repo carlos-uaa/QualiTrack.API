@@ -42,15 +42,16 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpGet("LimitsPIR")]
-        public async Task<ActionResult<int>> CheckLimitDates()
+        public async Task<ActionResult> CheckLimitDates()
         {
             Models.Users staff = new Models.Users();
             int notified = 0;
             Notification _noti = new Notification();
 
             AlertTimeLimit times = new AlertTimeLimit();
-            int timingStatus = 0;
 
+            int statusCode = 204;
+            string resultMessage = "";
 
             string NotiMessage = "A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system \n" +
                 "Please log in into: 10.91.117.12/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact: cristian.laravargas@compas-mx.com \r\n\r\n" +
@@ -105,6 +106,8 @@ namespace DigitalPIR.Server.Controllers
 
                     if ((DateTime.Now - pir.LastMoveDate).TotalHours >= times.Overdue)
                     {
+                        if (statusCode == 204) statusCode = 200;
+
                         if (pir.FollowUpStatus == 4)
                         {
                             _noti = new Notification
@@ -135,7 +138,8 @@ namespace DigitalPIR.Server.Controllers
                                 }
                                 catch (Exception ex)
                                 {
-                                    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                                    Console.WriteLine(ex);
+                                    statusCode = 206; resultMessage = $"Connection failed: {ex.Message} \n {ex.StackTrace}";
                                 }
                             }
                         }
@@ -184,7 +188,8 @@ namespace DigitalPIR.Server.Controllers
                                 }
                                 catch (Exception ex)
                                 {
-                                    return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                                    Console.WriteLine(ex);
+                                    statusCode = 206; resultMessage = $"Connection failed: {ex.Message} \n {ex.StackTrace}";
                                 }
                             }
                         }
@@ -216,7 +221,8 @@ namespace DigitalPIR.Server.Controllers
                             }
                             catch (Exception ex)
                             {
-                                return StatusCode(500, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                                Console.WriteLine(ex);
+                                statusCode = 206; resultMessage = $"Connection failed: {ex.Message} \n {ex.StackTrace}";
                             }
                         }
                     }
@@ -225,10 +231,10 @@ namespace DigitalPIR.Server.Controllers
             catch (Exception ex)
             {
                 Console.WriteLine(ex);
-                return -1;
+                statusCode = 500; resultMessage = $"Connection failed: {ex.Message} \n {ex.StackTrace}";
             }
             
-            return notified;
+            return StatusCode(statusCode, new { notified= notified, message= resultMessage });
         }
 
         [HttpPost]

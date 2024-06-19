@@ -1,11 +1,15 @@
 ﻿using AutoMapper;
 using DigitalPIR.Server.DTOs;
+using DigitalPIR.Server.DTOs.SortReportsDtos;
 using DigitalPIR.Server.Models;
 using DigitalPIR.Server.Models.PIR_Models;
+using DigitalPIR.Server.Services.Extensions;
 using DocumentFormat.OpenXml.InkML;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -48,17 +52,67 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<SortReport>>> GetReports()
+        public async Task<ActionResult<List<SortReport>>> GetReports(int page, int size, int? sortO, string? sortL, string? filter, DateTime? start, DateTime? end)
         {
-            return await context.SortReports
-                .Where(e => e.IsActive == true)
-                .Include(e => e.PQAStaff)
-                .Include(e => e.Supplier)
-                .Include(e => e.Group)
-                .Include(e => e.ReportEntries)
-                .Include(e => e.PIR)
-                .Include(e => e.NGTicket)
-                .ToListAsync();
+            Expression<Func<SortReport, object>>? keySelectorExp = BuildKeySelector<SortReport>(sortL);
+            sortO ??= 2;
+            List<SortReportPaginationElementDto> reports = new List<SortReportPaginationElementDto>();
+
+            int Total = await context.SortReports.Where(p => p.IsActive).Where(p => start == null || (p.Date >= start))
+                .Where(p => end == null || (p.Date <= end))
+                .Where(p => filter == null
+                || p.ControlNumber.IndexOf(filter) > -1
+                || (p.PQAStaff != null && p.PQAStaff.DisplayName.IndexOf(filter) > -1)
+                || (!string.IsNullOrEmpty(p.SupplierStaffName) && p.SupplierStaffName.IndexOf(filter) > -1)
+                    || (p.SortingMotive == 1 && "C-aves".IndexOf(filter) > -1)
+                    || (p.SortingMotive == 2 && "CAT".IndexOf(filter) > -1)
+                    || (p.SortingMotive == 3 && "Carry Back".IndexOf(filter) > -1)
+                    || (p.SortingMotive == 4 && "Incoming".IndexOf(filter) > -1)
+                ).CountAsync();
+
+            reports = await context.SortReports
+                .Where(p => p.IsActive == true)
+                .Where(p => start == null || (p.Date >= start))
+                .Where(p => end == null || (p.Date <= end))
+                .Where(p => filter == null
+                    || p.ControlNumber.IndexOf(filter) > -1
+                    || (p.PQAStaff != null && p.PQAStaff.DisplayName.IndexOf(filter) > -1)
+                    || (!string.IsNullOrEmpty(p.SupplierStaffName) && p.SupplierStaffName.IndexOf(filter) > -1)
+                    || (p.SortingMotive == 1 && "C-aves".IndexOf(filter) > -1)
+                    || (p.SortingMotive == 2 && "CAT".IndexOf(filter) > -1)
+                    || (p.SortingMotive == 3 && "Carry Back".IndexOf(filter) > -1)
+                    || (p.SortingMotive == 4 && "Incoming".IndexOf(filter) > -1)
+                )
+                .OrderByDynamic(keySelectorExp, sortO).ThenByDescending(p => p.ReporttID)
+                .Skip((page - 1) * (int)size)
+                .Take((int)size)
+                .Select(s => new SortReportPaginationElementDto
+                {
+                    ReporttID = s.ReporttID,
+                    ControlNumber = s.ControlNumber,
+                    PQAStaff = new SortReportStaffDto { UserID = s.PQAStaff.UserID, DisplayName = s.PQAStaff.DisplayName, ID = s.PQAStaff.ID },
+                    Date = s.Date,
+                    Supplier = new SortReportSupplierDto { SupplierID = s.Supplier.SupplierID, SupplierName = s.Supplier.SupplierName },
+                    SortingMotive = s.SortingMotive,
+                    Group = s.Group,
+                    SupplierStaffName = s.SupplierStaffName,
+                    SupplierStaffPhone = s.SupplierStaffPhone,
+                    SortingCompany = s.SortingCompany,
+                    SortingStaffName = s.SortingStaffName,
+                    SortingStaffPhone = s.SortingStaffPhone,
+                    InspectionReason = s.InspectionReason,
+                    ReportEntries = s.ReportEntries.Select(item => new ReportEntryPaginationDto { Id = item.Id, PartName = item.PartName, PartNumber = item.PartNumber }).ToList(),
+                    PIR = s.PIR != null? new SortReportPIR { PIRID = s.PIR.PIRID, ControlNumber = s.PIR.ControlNumber }: null,
+                    NGTicket = s.NGTicket != null? new SortReportNGTicket { TicketID = s.NGTicket.TicketID, ControlNumber = s.NGTicket.ControlNumber }: null
+                }).ToListAsync();
+
+
+
+            return Ok(new SortReportPaginationDto
+            {
+                SortReports = reports,
+                TotalCount = Total
+            });
         }
 
         [HttpPost]
@@ -69,7 +123,7 @@ namespace DigitalPIR.Server.Controllers
             Models.Groups group = new Models.Groups();
             string? suppName = null;
             string? suppPhone = null;
-            Users pqa = await context.Users.FirstOrDefaultAsync(u => u.UserID == request.PQAStaffID);
+            Models.Users pqa = await context.Users.FirstOrDefaultAsync(u => u.UserID == request.PQAStaffID);
             Supplier supp = await context.Suppliers.FirstOrDefaultAsync(u => u.SupplierID == request.SupplierID);
 
             if (request.PIRID != 0 && request.PIRID != null)
@@ -176,7 +230,7 @@ namespace DigitalPIR.Server.Controllers
             Models.Groups group = new Models.Groups();
             string? suppName = null;
             string? suppPhone = null;
-            Users pqa = await context.Users.FirstOrDefaultAsync(u => u.UserID == request.PQAStaffID);
+            Models.Users pqa = await context.Users.FirstOrDefaultAsync(u => u.UserID == request.PQAStaffID);
             Supplier supp = await context.Suppliers.FirstOrDefaultAsync(u => u.SupplierID == request.SupplierID);
 
             if (request.PIRID != 0 && request.PIRID != null)
@@ -373,6 +427,46 @@ namespace DigitalPIR.Server.Controllers
             await context.SaveChangesAsync();
 
             return Ok();
+        }
+
+        protected static Expression<Func<T, object>>? BuildKeySelector<T>(string? label)
+        {
+            var paramExp = Expression.Parameter(typeof(T));
+
+            MemberExpression? propExp;
+            UnaryExpression? convertedExp;
+            Expression<Func<T, object>>? keySelectorExp = null;
+
+            switch (label)
+            {
+                case "cn_field":
+                    propExp = Expression.PropertyOrField(paramExp, "ControlNumber");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                case "sn_field":
+                    propExp = Expression.PropertyOrField(paramExp, "SupplierStaffName");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                case "ps_field":
+                    propExp = Expression.PropertyOrField(paramExp, "PQAStaff");
+                    var innerPropExp = Expression.PropertyOrField(propExp, "DisplayName");
+                    convertedExp = Expression.Convert(innerPropExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                case "dt_field":
+                    propExp = Expression.PropertyOrField(paramExp, "Date");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                default:
+                    propExp = Expression.PropertyOrField(paramExp, "ReporttID");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+            }
+            return keySelectorExp;
         }
     }
 
