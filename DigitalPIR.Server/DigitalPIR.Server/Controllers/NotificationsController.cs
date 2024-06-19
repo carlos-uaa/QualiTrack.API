@@ -31,14 +31,13 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<Notification>>> Get()
         {
-            return await context.Notifications.Include(u=> u.Staff).ToListAsync();
-            //return await context.Notifications.ToListAsync();
+            return await context.Notifications.Include(u => u.Staff).OrderByDescending(u => u.NotificationID).ToListAsync();
         }
 
         [HttpGet("{userID}", Name = "getNotification")]
         public async Task<ActionResult<List<Notification>>> Get(int userID)
         {
-           return await context.Notifications.Where(x => x.Staff.UserID == userID).Include(p=>p.Staff).ToListAsync();
+           return await context.Notifications.Where(x => x.Staff.UserID == userID).Include(p=>p.Staff).OrderByDescending(u => u.NotificationID).ToListAsync();
         }
 
         [HttpGet("LimitsPIR")]

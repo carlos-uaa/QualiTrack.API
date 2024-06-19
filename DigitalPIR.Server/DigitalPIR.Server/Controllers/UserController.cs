@@ -29,14 +29,13 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<Users>>> GetUsers()
         {
-            return await context.Users.Include(c=>c.UserType).Include(c => c.Superiror).Where(p=>p.IsActive == true)
+            return await context.Users.Include(c=>c.UserType).Include(c => c.Superiror).Where(p=>p.IsActive == true).OrderByDescending(u => u.UserID)
                 .Select(s=>new Users
                 {
                     UserID = s.UserID, ID = s.ID, DisplayName = s.DisplayName, Email = s.Email, PhoneNumber = s.PhoneNumber,
                     UserPrincipalName = s.UserPrincipalName, JobTitle = s.JobTitle, UserType = s.UserType, UserTypeID = s.UserTypeID,
                     Superiror = s.Superiror != null? new Users { UserID = s.Superiror.UserID, DisplayName=s.Superiror.DisplayName }:null, IsActive = true
                 }).ToListAsync();
-            //return await context.Users.ToListAsync();
         }
 
         [HttpGet("GetforNG")]
