@@ -1,4 +1,5 @@
-﻿using System.Linq.Expressions;
+﻿using DocumentFormat.OpenXml.Office.CoverPageProps;
+using System.Linq.Expressions;
 
 namespace DigitalPIR.Server.Services.Extensions
 {
@@ -18,6 +19,13 @@ namespace DigitalPIR.Server.Services.Extensions
                 default:
                     return (IOrderedQueryable<TSource>)source;
             }
+        }
+
+
+        public static IQueryable<TSource> ReverseDynamic<TSource>(this IQueryable<TSource> source, bool reverseFlag)
+        {
+            if (reverseFlag) { return source.Reverse(); }
+            else { return source; }
         }
                 
     }

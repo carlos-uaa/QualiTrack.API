@@ -72,7 +72,7 @@ namespace DigitalPIR.Server.Controllers
                         || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
                         )
                         .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts)
-                        .OrderByDynamic(keySelectorExp, sortO)
+                        .OrderByDynamic(keySelectorExp, sortO).ThenByDescending(p=>p.PIRID)
                         .Skip((page - 1) * (int)entries)
                         .Take((int)entries)
                         .Select(s => new PirRespDto
@@ -102,45 +102,21 @@ namespace DigitalPIR.Server.Controllers
             });
         }
 
-        [HttpGet("CTRLNMBRs/{cpID}")]
-        public async Task<ActionResult<List<string?>>> Get(int cpID, string? filter)
-        {
-            
-            if (string.IsNullOrEmpty(filter))
-                return await _context.PIR.Include(p=>p.Company)
-                                        .Where(e => e.IsActive == true)
-                                        .Where(p => p.Company.CompanyID == cpID)
-                                        .Take(15)
-                                        .Select(p=>p.ControlNumber)
-                                        .ToListAsync();
-            else
-                return await _context.PIR.Include(p=>p.Company)
-                                        .Where(e => e.IsActive == true)
-                                        .Where(p => p.Company.CompanyID == cpID)
-                                        .Where(e => e.ControlNumber.IndexOf(filter) > -1)
-                                        .Take(15)
-                                        .Select(p=>p.ControlNumber)
-                                        .ToListAsync();
-        }
-
         [HttpGet("ControlNumbers/{cpID}")]
-        public async Task<ActionResult<List<string?>>> GetForRelate(int cpID, string? filter)
+        public async Task<ActionResult<List<string?>>> GetForRelate(int cpID, string? filter, bool includeTicket = false)
         {
+            var query = _context.PIR.Include(p => p.Company).Where(a => a.IsActive)
+                .Where(p => p.Company.CompanyID == cpID)
+                .Where(s => s.Status != 3);
+            if (includeTicket)
+            {
+                query.Include(p => p.Ticket);
+            }
             if (string.IsNullOrEmpty(filter))
-                return await _context.PIR.Include(p => p.Company).Include(p => p.Ticket)
-                                        .Where(e => e.IsActive == true)
-                                        .Where(p => p.Company.CompanyID == cpID)
-                                        .Take(15)
-                                        .Select(p => p.ControlNumber)
-                                        .ToListAsync();
-            else
-                return await _context.PIR.Include(p => p.Company).Include(p => p.Ticket)
-                                        .Where(e => e.IsActive == true)
-                                        .Where(p => p.Company.CompanyID == cpID)
-                                        .Where(e => e.ControlNumber.IndexOf(filter) > -1)
-                                        .Take(15)
-                                        .Select(p => p.ControlNumber)
-                                        .ToListAsync();
+            {
+                query.Where(e => e.ControlNumber.IndexOf(filter) > -1);
+            }
+            return await query.Take(15).Select(p=>p.ControlNumber).ToListAsync();
         }
 
         [HttpGet("ToUser/{id}", Name = "GetByUser")]
@@ -332,7 +308,7 @@ namespace DigitalPIR.Server.Controllers
                     break;
             }
 
-            templist = templist.AsQueryable().OrderByDynamic(keySelectorExp, sortO).Skip((page - 1) * (int)entries).Take((int)entries).ToList();
+            templist = templist.AsQueryable().OrderByDynamic(keySelectorExp, sortO).ThenByDescending(p => p.PIRID).Skip((page - 1) * (int)entries).Take((int)entries).ToList();
 
             return Ok(new PirPaginationDto
             {
@@ -359,7 +335,7 @@ namespace DigitalPIR.Server.Controllers
                         || p.ControlNumber.IndexOf(filter) > -1
                         || p.MadeBy.DisplayName.IndexOf(filter) > -1
                         )
-                        .OrderByDynamic(keySelectorExp, sortO)
+                        .OrderByDynamic(keySelectorExp, sortO).ThenByDescending(p => p.PIRID)
                         .Skip((page - 1) * (int)entries)
                         .Take((int)entries)
                         .Select(s => new PirRespDto
@@ -1502,7 +1478,7 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
-        protected static Expression<Func<T, object>>? BuildKeySelector<T>(string label)
+        protected static Expression<Func<T, object>>? BuildKeySelector<T>(string? label)
         {
             var paramExp = Expression.Parameter(typeof(T));
 
@@ -1545,6 +1521,11 @@ namespace DigitalPIR.Server.Controllers
                     break;
                 case "ad_field":
                     propExp = Expression.PropertyOrField(paramExp, "LastMoveDate");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
+                default:
+                    propExp = Expression.PropertyOrField(paramExp, "PIRID");
                     convertedExp = Expression.Convert(propExp, typeof(object));
                     keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
                     break;
