@@ -460,6 +460,11 @@ namespace DigitalPIR.Server.Controllers
                     convertedExp = Expression.Convert(propExp, typeof(object));
                     keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
                     break;
+                case "sr_field":
+                    propExp = Expression.PropertyOrField(paramExp, "SortingMotive");
+                    convertedExp = Expression.Convert(propExp, typeof(object));
+                    keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
+                    break;
                 default:
                     propExp = Expression.PropertyOrField(paramExp, "ReporttID");
                     convertedExp = Expression.Convert(propExp, typeof(object));
