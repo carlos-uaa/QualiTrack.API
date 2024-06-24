@@ -62,7 +62,7 @@ namespace DigitalPIR.Server.Controllers
                 || p.Part.IndexOf(filter) > -1
                 || p.Model.IndexOf(filter) > -1
                 || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
-                || (p.To != null && p.To.FindAll(p=>p.DisplayName.IndexOf(filter) > -1).Any())).Count();
+                || (p.Staff != null && p.Staff.DisplayName.IndexOf(filter) > -1)).Count();
 
 
             tickets = await _context.NGTickets.Include(p => p.To).Include(p => p.Staff).Include(p => p.MadeBy).Where(p => p.IsActive == true)
@@ -74,7 +74,7 @@ namespace DigitalPIR.Server.Controllers
                 || p.Part.IndexOf(filter) > -1
                 || p.Model.IndexOf(filter) > -1
                 || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
-                || (p.To != null && p.To.FindAll(p => p.DisplayName.IndexOf(filter) > -1).Any()))
+                || (p.Staff != null && p.Staff.DisplayName.IndexOf(filter) > -1))
                 .OrderByDynamic(keySelectorExp, sortO).ThenByDescending(p=>p.TicketID)
                 .Skip((page - 1) * (int)entries)
                 .Take((int)entries)
@@ -119,16 +119,16 @@ namespace DigitalPIR.Server.Controllers
                     .Where(p => p.Part.IndexOf(filter) > -1
                     || p.Model.IndexOf(filter) > -1
                     || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
-                    || (p.To != null && p.To.FindAll(p => p.DisplayName.IndexOf(filter) > -1).Any())).Count();
+                    || (p.Staff != null && p.Staff.DisplayName.IndexOf(filter) > -1)).Count();
 
-                tickets = await _context.NGTickets.
+                tickets = await _context.NGTickets.Include(p => p.To).
                     Where(p => p.IsActive == true)
                     .Where(p=> start == null || (p.JudgeDate >= start || p.MovePartsDate >= start))
                     .Where(p=> end == null || (p.JudgeDate <= end || p.MovePartsDate <= end))
                     .Where(p => p.Part.IndexOf(filter) > -1
                     || p.Model.IndexOf(filter) > -1
                     || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
-                    || (p.To != null && p.To.FindAll(p => p.DisplayName.IndexOf(filter) > -1).Any()))
+                    || (p.Staff != null && p.Staff.DisplayName.IndexOf(filter) > -1))
                     .OrderByDynamic(keySelectorExp, sortO).ThenByDescending(p => p.TicketID)
                     .Skip((page - 1) * (int)entries)
                     .Take((int)entries)
@@ -206,7 +206,7 @@ namespace DigitalPIR.Server.Controllers
                     || p.Model.IndexOf(filter) > -1
                     || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
                     || (p.Staff != null && p.Staff.DisplayName.IndexOf(filter) > -1)
-                    || (p.To != null && p.To.FindAll(p => p.DisplayName.IndexOf(filter) > -1).Any())).Count();
+                    || (p.Staff != null && p.Staff.DisplayName.IndexOf(filter) > -1)).Count();
 
                 tickets = await _context.NGTickets.
                     Where(p => p.IsActive == true)
@@ -217,7 +217,7 @@ namespace DigitalPIR.Server.Controllers
                     || p.Model.IndexOf(filter) > -1
                     || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
                     || (p.Staff != null && p.Staff.DisplayName.IndexOf(filter) > -1)
-                    || (p.To != null && p.To.FindAll(p => p.DisplayName.IndexOf(filter) > -1).Any()))
+                    || (p.Staff != null && p.Staff.DisplayName.IndexOf(filter) > -1))
                     .OrderByDynamic(keySelectorExp, sortO).ThenByDescending(p => p.TicketID)
                     .Skip((page - 1) * (int)entries)
                     .Take((int)entries)
