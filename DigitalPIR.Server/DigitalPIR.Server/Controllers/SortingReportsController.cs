@@ -126,11 +126,11 @@ namespace DigitalPIR.Server.Controllers
             Models.Users pqa = await context.Users.FirstOrDefaultAsync(u => u.UserID == request.PQAStaffID);
             Supplier supp = await context.Suppliers.FirstOrDefaultAsync(u => u.SupplierID == request.SupplierID);
 
-            if (request.PIRID != 0 && request.PIRID != null)
+            if (request.PIRID != 0 && request.ControlNumber != null)
             {
                 pir = await context.PIR.FirstOrDefaultAsync(u => u.PIRID == request.PIRID);
             }
-            if (request.NGTicketID != 0 && request.NGTicketID != null)
+            if (request.NGTicketID != 0 && request.ControlNumber != null)
             {
                 ticket = await context.NGTickets.FirstOrDefaultAsync(u => u.TicketID == request.NGTicketID);
             }
