@@ -525,7 +525,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("PIR_History/{id}")]
         public async Task<ActionResult<List<PIR_ActionHistory>>> GetHistory(int id)
         {
-            return await _context.PIR_ActionHistories.Where(a => a.Pir.PIRID == id).Include(a => a.Pir).Include(a => a.EditedBy).ThenInclude(t => t.UserType).ToListAsync();
+            return await _context.PIR_ActionHistories.OrderByDescending(h => h.HistoryID).Where(a => a.Pir.PIRID == id).Include(a => a.Pir).Include(a => a.EditedBy).ThenInclude(t => t.UserType).ToListAsync();
         }
 
         [HttpGet("PIR_HistoryForSuppliers/{id}")]
