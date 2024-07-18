@@ -69,7 +69,7 @@ namespace DigitalPIR.Server.Controllers
 
             try
             {
-                var pirs = await context.PIR.Include(p => p.MadeBy).Include(p=>p.Company).ThenInclude(c=>c.Flags).Where(p => p.OutOfLimitNotified == false && p.Status == 3 && p.IsActive == true).ToListAsync();
+                var pirs = await context.PIR.Include(p => p.MadeBy).Include(p=>p.Company).ThenInclude(c=>c.Flags).Include(p=>p.Supplier).Where(p => p.OutOfLimitNotified == false && p.Status != 3 && p.IsActive == true).ToListAsync();
                 var AlertTimeLimits = await context.AlertTimeLimits.ToListAsync();
                 foreach (var pir in pirs)
                 {
