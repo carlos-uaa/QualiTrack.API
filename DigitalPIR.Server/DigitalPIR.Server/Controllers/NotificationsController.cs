@@ -49,8 +49,8 @@ namespace DigitalPIR.Server.Controllers
 
             AlertTimeLimit times = new AlertTimeLimit();
 
-            int statusCode = 204;
-            string resultMessage = "";
+            int statusCode = 210;
+            string resultMessage = "No actions";
 
             string NotiMessage = "A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system \n" +
                 "Please log in into: 10.91.117.12/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact: cristian.laravargas@compas-mx.com \r\n\r\n" +
@@ -71,6 +71,12 @@ namespace DigitalPIR.Server.Controllers
             {
                 var pirs = await context.PIR.Include(p => p.MadeBy).Include(p=>p.Company).ThenInclude(c=>c.Flags).Include(p=>p.Supplier).Where(p => p.OutOfLimitNotified == false && p.Status != 3 && p.IsActive == true).ToListAsync();
                 var AlertTimeLimits = await context.AlertTimeLimits.ToListAsync();
+
+                if(pirs.Count == 0) 
+                {
+                    return StatusCode(210, new { notified = notified, message = resultMessage });
+                }
+
                 foreach (var pir in pirs)
                 {
                     switch (pir.FollowUpStatus)
@@ -125,14 +131,14 @@ namespace DigitalPIR.Server.Controllers
                                 try
                                 {
 
-                                    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                                    emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
-                                    emailMessage.Subject = "DigitalPIR@no-reply.com";
-                                    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n {NotiMessage}" };
-                                    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                                    client.Send(emailMessage);
-                                    client.Disconnect(true);
-                                    client.Dispose();
+                                    //emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                                    //emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+                                    //emailMessage.Subject = "DigitalPIR@no-reply.com";
+                                    //emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n {NotiMessage}" };
+                                    //client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                                    //client.Send(emailMessage);
+                                    //client.Disconnect(true);
+                                    //client.Dispose();
 
                                 }
                                 catch (Exception ex)
@@ -175,14 +181,14 @@ namespace DigitalPIR.Server.Controllers
                                 try
                                 {
 
-                                    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                                    emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
-                                    emailMessage.Subject = "DigitalPIR@no-reply.com";
-                                    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n {NotiMessage}" };
-                                    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                                    client.Send(emailMessage);
-                                    client.Disconnect(true);
-                                    client.Dispose();
+                                    //emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                                    //emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
+                                    //emailMessage.Subject = "DigitalPIR@no-reply.com";
+                                    //emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n {NotiMessage}" };
+                                    //client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                                    //client.Send(emailMessage);
+                                    //client.Disconnect(true);
+                                    //client.Dispose();
 
                                 }
                                 catch (Exception ex)
@@ -208,14 +214,14 @@ namespace DigitalPIR.Server.Controllers
                             try
                             {
 
-                                emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                                emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
-                                emailMessage.Subject = "DigitalPIR@no-reply.com";
-                                emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n\n {NotiMessage}" };
-                                client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                                client.Send(emailMessage);
-                                client.Disconnect(true);
-                                client.Dispose();
+                                //emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                                //emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+                                //emailMessage.Subject = "DigitalPIR@no-reply.com";
+                                //emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n\n {NotiMessage}" };
+                                //client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                                //client.Send(emailMessage);
+                                //client.Disconnect(true);
+                                //client.Dispose();
 
                             }
                             catch (Exception ex)
