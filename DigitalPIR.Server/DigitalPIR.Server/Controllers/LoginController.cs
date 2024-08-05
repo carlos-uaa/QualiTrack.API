@@ -24,12 +24,12 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Login(string username, string password)
+        public async Task<IActionResult> Login(Credentials user)
         {
             var data = new
             {
-                username = username,
-                password = password
+                username = user.LoginName,
+                password = user.Password
             };
 
             var json = JsonSerializer.Serialize(data);
@@ -55,5 +55,11 @@ namespace DigitalPIR.Server.Controllers
                 return StatusCode(500);
             }
         }
+    }
+
+    public class Credentials
+    {
+        public string LoginName { get; set; }
+        public string Password { get; set; }
     }
 }
