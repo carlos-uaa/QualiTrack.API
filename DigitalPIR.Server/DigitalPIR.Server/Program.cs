@@ -32,7 +32,7 @@ else
 }
 
 //Prod
-//builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://172.31.1.225:10017/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
+builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://172.31.1.225:10017/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
 
 //Dev
 //builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://localhost:10017/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
