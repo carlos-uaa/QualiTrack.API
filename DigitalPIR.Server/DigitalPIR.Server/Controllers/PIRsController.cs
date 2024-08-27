@@ -480,7 +480,7 @@ namespace DigitalPIR.Server.Controllers
             {
                 case 0: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1); break;
                 case 1: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 2); break;
-                case 2: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 7); break;
+                case 2: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == pir.Company.Flags.AlertID); break;
                 case 3: 
                     if (pir.Supplier.CountryCode.IndexOf("Mex") > -1)
                         times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 3);
@@ -503,7 +503,7 @@ namespace DigitalPIR.Server.Controllers
                     times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 23); break;
                 case 7: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 2); break;
                 case 8: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1); break;
-                case 10: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 8); break;
+                case 10: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 24); break;
             }
 
             if ((DateTime.Now - pir.LastMoveDate).TotalHours <= times.OnTime) 
@@ -1190,7 +1190,7 @@ namespace DigitalPIR.Server.Controllers
             {
                 case 0: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1); break;
                 case 1: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 2); break;
-                case 2: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 7); break;
+                case 2: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == pir.Company.Flags.AlertID); break;
                 case 3:
                     if (pir.Supplier.CountryCode.IndexOf("Mex") > -1)
                         times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 3);
@@ -1212,7 +1212,7 @@ namespace DigitalPIR.Server.Controllers
                 case 5: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 23); break;
                 case 7: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 2); break;
                 case 8: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1); break;
-                case 10: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 8); break;
+                case 10: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 24); break;
             }
             if(times != null)
             {
