@@ -72,6 +72,7 @@ namespace DigitalPIR.Server.Models.PIR_Models
         public bool IsActive { get; set; } = true;
 
         public ICollection<FileUpload> Attachments { get; set; } = new List<FileUpload>();
+        public ICollection<FileUpload> RejectDocumentation { get; set; } = new List<FileUpload>();
 
         public _8D? Plan { get; set; }
 

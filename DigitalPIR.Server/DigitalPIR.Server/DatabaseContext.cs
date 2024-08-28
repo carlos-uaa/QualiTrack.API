@@ -558,6 +558,16 @@ namespace DigitalPIR.Server
                 IsActive = true
             });
 
+            modelBuilder.Entity<AlertTimeLimit>().HasData(
+            new AlertTimeLimit
+            {
+                AlertTimeID = 24,
+                Concept = "Documentation Review",
+                OnTime = 24,
+                Overdue = 24,
+                IsActive = true
+            });
+
         }
 
     }

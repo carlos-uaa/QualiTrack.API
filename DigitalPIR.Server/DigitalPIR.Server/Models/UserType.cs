@@ -61,6 +61,8 @@ namespace DigitalPIR.Server.Models
         public bool CanMarkAsPirComplete { get; set; }
         public bool CanMarkAsEscalation { get; set; }
         public bool CanAnalyze8DFiles { get; set; }
+        public bool CanReviewDocumentation { get; set; }
+        public bool CanChangeStaff { get; set; }
     }
 
     [Owned]
