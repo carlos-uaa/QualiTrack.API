@@ -1164,7 +1164,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpPatch("FollowUpStatus")]
         public async Task<ActionResult> ChangeFollowUpStatus(PatchPirState request)
         {
-            var pir = await _context.PIR.Include(p => p.HistoryGroup).Include(p => p.Supplier).FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+            var pir = await _context.PIR.Include(p => p.HistoryGroup).Include(p => p.Supplier).Include(p => p.Company).ThenInclude(c => c.Flags).FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
 
             if (pir.FollowUpStatus != request.actualStatus)
             {
