@@ -284,6 +284,84 @@ namespace DigitalPIR.Server.Controllers
             return Ok(uploadResult);
         }
 
+        [EnableCors]
+        [HttpPost("UploadPartsRejectDocumentation")]
+        public async Task<ActionResult<FileUpload>> UploadPartsRejectDocumentation(int pirId, IFormFile file)
+        {
+            var uploadResult = new FileUpload();
+            string trustedFileNameForStorage = string.Empty;
+            var unstrustedFileName = file.FileName;
+
+            var pir = await context.PIR.Include(p => p.Company).ThenInclude(p => p.Flags).FirstOrDefaultAsync(p => p.PIRID == pirId);
+
+            if (pir != null)
+            {
+                trustedFileNameForStorage = Path.GetRandomFileName();
+
+                #region local
+                var baseD = Path.Combine(_env.ContentRootPath, $"uploads\\rejectdocumentation\\{pir.ControlNumber}");
+                if (!Directory.Exists(baseD))
+                {
+                    Directory.CreateDirectory(baseD);
+                }
+
+                var path = Path.Combine(baseD, trustedFileNameForStorage);
+
+                await using FileStream fs = new(path, FileMode.Create);
+                await file.CopyToAsync(fs);
+                #endregion
+
+                #region remote
+                //var baseD = $"uploads\\rejectdocumentation\\{pir.ControlNumber}";
+                //await client.GetAsync($"ServerFiles/CreateDirectory?dir={baseD}");
+                //baseD = Path.Combine(baseD, pir.ControlNumber);
+                //using var content = new MultipartFormDataContent();
+                //var fileContent = new StreamContent(file.OpenReadStream());
+                //fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+                //content.Add(content: new StringContent(baseD), name: "dir");
+                //content.Add(content: new StringContent(trustedFileNameForStorage), name: "trusted");
+                //content.Add(
+                //    content: fileContent,
+                //    name: "file",
+                //    fileName: file.FileName
+                //);
+
+                //var response = await client.PostAsync("ServerFiles/SaveTrusted", content);
+                //if (!response.IsSuccessStatusCode)
+                //{
+                //    return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading documentation file {file.FileName}");
+                //}
+                #endregion
+
+                uploadResult.FileName = unstrustedFileName;
+                uploadResult.StorageFileName = trustedFileNameForStorage;
+                uploadResult.ContentType = file.ContentType;
+                uploadResult.UploadDate = DateTime.Now;
+
+                context.Add(uploadResult);
+                await context.SaveChangesAsync();
+                FileUpload entity = await context.FileUpload.Where(f => f.FileUploadId == uploadResult.FileUploadId).FirstOrDefaultAsync();
+
+                if (entity == null)
+                {
+                    return NotFound("Not found file");
+                }
+
+                if (pir.RejectDocumentation != null)
+                {
+                    pir.RejectDocumentation.Add(uploadResult);
+                }
+                else
+                {
+                    pir.RejectDocumentation = new List<FileUpload>();
+                    pir.RejectDocumentation.Add(uploadResult);
+                }
+                await context.SaveChangesAsync();
+            }
+
+            return Ok(uploadResult);
+        }
 
         [HttpPost("supplier")]
         public async Task<ActionResult> UploadedSupplier(IFormFile file)
