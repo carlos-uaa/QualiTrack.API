@@ -1059,18 +1059,18 @@ namespace DigitalPIR.Server.Controllers
             }
 
             //PIR_EditionHistory historyEntry = new PIR_EditionHistory { Pir = pir, EditedBy };
-            if(pir.FollowUpStatus != 3)
-            {
-                _context.Add(new PIR_ActionHistory
-                {
-                    Pir = pir,
-                    EditedBy = pir.MadeBy,
-                    Type = 0,
-                    ActionType = 1,
-                    Message = "",
-                    Date = DateTime.Now
-                });
-            }
+            //if(pir.FollowUpStatus != 3)
+            //{
+            //    _context.Add(new PIR_ActionHistory
+            //    {
+            //        Pir = pir,
+            //        EditedBy = pir.MadeBy,
+            //        Type = 0,
+            //        ActionType = 1,
+            //        Message = "",
+            //        Date = DateTime.Now
+            //    });
+            //}
 
             _context.PIR.Entry(pir).State = EntityState.Modified;
             //_context.Update(pir);
