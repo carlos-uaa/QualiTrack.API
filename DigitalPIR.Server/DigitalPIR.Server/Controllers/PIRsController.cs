@@ -462,8 +462,7 @@ namespace DigitalPIR.Server.Controllers
             string NGparts = pir.Parts != null ? pir.Parts.FirstOrDefault().Tally.Rejected.ToString() : string.Empty;
             string area = pir.Area != null ? pir.Area : string.Empty;
 
-            string data = $"Date: {date} \nPIR Created By: {madeby} \nStaff: {staff} \nPIR #: {controlnumber} \nSupplier Name: {suppname} \nPart #: {pnumber} " +
-                $"\nPart name: {pname} \nModel: {model} \nDefect: {defect} \nInitial Reject Count: {NGparts} \nLocation: {area}";
+            string data = $"{{\"Date\": \"{date}\", \"PIR_Created_By\": \"{madeby}\", \"Staff\": \"{staff}\", \"PIR_Number\": \"{controlnumber}\", \"Supplier_Name\": \"{suppname}\", \"Part_Number\": \"{pnumber}\", \"Part_Name\": \"{pname}\", \"Model\": \"{model}\", \"Defect\": \"{defect}\", \"Initial_Reject_Count\": \"{NGparts}\", \"Location\": \"{area}\"}}";
 
             QRCodeGenerator qrGenerator = new QRCodeGenerator();
             QRCodeData qrCodeData = qrGenerator.CreateQrCode(data, QRCodeGenerator.ECCLevel.Q);

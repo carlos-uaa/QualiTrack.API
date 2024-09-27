@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using DigitalPIR.Server.Models;
 using Microsoft.AspNetCore.Cors;
+using DocumentFormat.OpenXml.InkML;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -29,6 +30,29 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult<DefectsCategory>> GetByDescription (string description)
         {
             return await context.DefectsCategories.Where(d => d.IsActive == true).FirstOrDefaultAsync(x => x.Description == description);
+        }
+
+        [HttpGet("CodeSearch")]
+        public async Task<IActionResult> SearchDefects([FromQuery] string query)
+        {
+            var defectsQuery = context.DefectsCategories.Where(d => d.IsActive == true).AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                defectsQuery = defectsQuery.Where(d => d.Code.Contains(query));
+            }
+
+            var defects = await defectsQuery
+                .Select(d => new DefectsCategory
+                {
+                    DefectID = d.DefectID,
+                    Description = d.Description,
+                    Code = d.Code,
+                    IsActive = d.IsActive
+                })
+                .ToListAsync();
+
+            return Ok(defects);
         }
 
         [HttpPost]
