@@ -58,6 +58,8 @@ namespace DigitalPIR.Server.Controllers
         [HttpPost]
         public async Task<ActionResult> Post(DefectsCategory defect)
         {
+            defect.Code = defect.Code.ToUpper();
+            defect.Description = defect.Description.ToUpper();
             context.Add(defect);
             await context.SaveChangesAsync();
             return new CreatedAtRouteResult("getDefect", new { id = defect.DefectID }, defect);
@@ -66,6 +68,8 @@ namespace DigitalPIR.Server.Controllers
         [HttpPut]
         public async Task<ActionResult> Put (DefectsCategory defect)
         {
+            defect.Code = defect.Code.ToUpper();
+            defect.Description = defect.Description.ToUpper();
             context.Entry(defect).State = EntityState.Modified;
             await context.SaveChangesAsync();
             return new CreatedAtRouteResult("getDefect", new { id = defect.DefectID }, defect); ;
