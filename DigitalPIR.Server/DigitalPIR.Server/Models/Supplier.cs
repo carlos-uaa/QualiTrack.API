@@ -18,6 +18,11 @@ namespace DigitalPIR.Server.Models
         [Required]
         public string SupplierName { get; set; } = string.Empty;
 
+        public SupplierUserInfo? WindowPerson { get; set; }
+        public SupplierUserInfo? CostumeService { get; set; }
+        public SupplierUserInfo? Manager { get; set; }
+        public SupplierUserInfo? Director { get; set; }
+
         public ContactGroup? Contacts { get; set; }
 
         public bool IsActive { get; set; } = true;

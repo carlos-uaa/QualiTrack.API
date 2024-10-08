@@ -23,13 +23,13 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<Supplier>>> Get()
         {
-            return await context.Suppliers.Include(e=>e.Contacts).ThenInclude(l=>l.Contacts).Where(p=>p.IsActive == true).ToListAsync();
+            return await context.Suppliers.Include(e => e.WindowPerson).Include(e => e.CostumeService).Include(e => e.Manager).Include(e => e.Director).Include(e=>e.Contacts).ThenInclude(l=>l.Contacts).Where(p=>p.IsActive == true).ToListAsync();
         }
 
         [HttpGet("{id}", Name = "GetSupplier")]
         public async Task<ActionResult<Supplier>> Get(int id)
         {
-            return await context.Suppliers.Include(e => e.Contacts).ThenInclude(l => l.Contacts).FirstOrDefaultAsync(x => x.SupplierID == id);
+            return await context.Suppliers.Include(e => e.WindowPerson).Include(e => e.CostumeService).Include(e => e.Manager).Include(e => e.Director).Include(e => e.Contacts).ThenInclude(l => l.Contacts).FirstOrDefaultAsync(x => x.SupplierID == id);
         }
 
         [HttpPost]
@@ -40,6 +40,34 @@ namespace DigitalPIR.Server.Controllers
                 SupplierName = supplier.SupplierName,
                 CountryCode = supplier.CountryCode,
                 SupplierNumber = supplier.SupplierNumber,
+                WindowPerson = new SupplierUserInfo
+                {
+                    SupplierUserID = 0,
+                    Name = supplier.WindowPerson.Name,
+                    Email = supplier.WindowPerson.Email,
+                    PhoneNumber = supplier.WindowPerson.PhoneNumber
+                },
+                CostumeService = new SupplierUserInfo
+                {
+                    SupplierUserID = 0,
+                    Name = supplier.CostumeService.Name,
+                    Email = supplier.CostumeService.Email,
+                    PhoneNumber = supplier.CostumeService.PhoneNumber
+                },
+                Manager = new SupplierUserInfo
+                {
+                    SupplierUserID = 0,
+                    Name = supplier.Manager.Name,
+                    Email = supplier.Manager.Email,
+                    PhoneNumber = supplier.Manager.PhoneNumber
+                },
+                Director = new SupplierUserInfo
+                {
+                    SupplierUserID = 0,
+                    Name = supplier.Director.Name,
+                    Email = supplier.Director.Email,
+                    PhoneNumber = supplier.Director.PhoneNumber
+                },
                 Contacts = new ContactGroup
                 {
                     Description = supplier.Contacts.Description??string.Empty,
@@ -68,7 +96,19 @@ namespace DigitalPIR.Server.Controllers
         public async Task<Supplier?> Put(SupplierDto supplier)
         {
 
-            var _supplier = await context.Suppliers.Include(x=>x.Contacts).Include(x=>x.Contacts.Contacts).FirstOrDefaultAsync(e=>e.SupplierID == supplier.SupplierID);
+            var _supplier = await context.Suppliers.Include(e => e.WindowPerson).Include(e => e.CostumeService).Include(e => e.Manager).Include(e => e.Director).Include(x=>x.Contacts).Include(x=>x.Contacts.Contacts).FirstOrDefaultAsync(e=>e.SupplierID == supplier.SupplierID);
+
+            if (_supplier.WindowPerson == null)
+                _supplier.WindowPerson = new SupplierUserInfo();
+
+            if (_supplier.CostumeService == null)
+                _supplier.CostumeService = new SupplierUserInfo();
+
+            if (_supplier.Manager == null)
+                _supplier.Manager = new SupplierUserInfo();
+
+            if (_supplier.Director == null)
+                _supplier.Director = new SupplierUserInfo();
 
             _supplier.SupplierName = supplier.SupplierName;
             _supplier.SupplierNumber = supplier.SupplierNumber;
@@ -76,6 +116,22 @@ namespace DigitalPIR.Server.Controllers
             if (_supplier.Contacts == null)
                 _supplier.Contacts = new ContactGroup();
             _supplier.Contacts.Description = supplier.Contacts.Description ?? string.Empty;
+
+            _supplier.WindowPerson.Name = supplier.WindowPerson.Name;
+            _supplier.WindowPerson.Email = supplier.WindowPerson.Email;
+            _supplier.WindowPerson.PhoneNumber = supplier.WindowPerson.PhoneNumber;
+
+            _supplier.CostumeService.Name = supplier.CostumeService.Name;
+            _supplier.CostumeService.Email = supplier.CostumeService.Email;
+            _supplier.CostumeService.PhoneNumber = supplier.CostumeService.PhoneNumber;
+
+            _supplier.Manager.Name = supplier.Manager.Name;
+            _supplier.Manager.Email = supplier.Manager.Email;
+            _supplier.Manager.PhoneNumber = supplier.Manager.PhoneNumber;
+
+            _supplier.Director.Name = supplier.Director.Name;
+            _supplier.Director.Email = supplier.Director.Email;
+            _supplier.Director.PhoneNumber = supplier.Director.PhoneNumber;
 
             var someList = new List<Users>();
 
