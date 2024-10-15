@@ -1399,7 +1399,7 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
-        [HttpPost("{pirId}/supplierdocumentation/remove")]
+        [HttpPost("{pirId}/supplier1documentation/remove")]
         public async Task<ActionResult<int>> RemoveSupplierDocumentation(int pirId, int type,[FromBody] int fileUploadId)
         {
 
