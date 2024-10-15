@@ -187,6 +187,11 @@ namespace DigitalPIR.Server.Controllers
             if (type == null)
                 return NotFound();
 
+            if (context.Users.Any(u => u.UserPrincipalName.Trim() == user.UserPrincipalName.Trim()))
+            {
+                return Conflict(new { message = $"A user {user.UserPrincipalName.Split('@').First()} Inspect Name already exists." });
+            }
+
             var _user = new Users
             {
                 DisplayName= user.DisplayName,
@@ -205,7 +210,7 @@ namespace DigitalPIR.Server.Controllers
 
             context.Users.Add(_user);
             await context.SaveChangesAsync();
-            return (Users)new CreatedAtRouteResult("GetUser", new { id = _user.UserID }, _user).Value;
+            return CreatedAtRoute("GetUser", new { id = _user.UserID }, _user);
         }
 
         [HttpPut]

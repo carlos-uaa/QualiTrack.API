@@ -285,6 +285,135 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [EnableCors]
+        [HttpPost("UploadSupplierDocumentation")]
+        public async Task<ActionResult<FileUpload>> UploadSupplierDocumentation(int pirId, int type, IFormFile file)
+        {
+            var uploadResult = new FileUpload();
+            string trustedFileNameForStorage = string.Empty;
+            var unstrustedFileName = file.FileName;
+
+            string extension = "";
+
+            switch (type)
+            {
+                case 1:
+                    extension = "RANWarranty"; break;
+                case 2:
+                    extension = "Q3"; break;
+                case 3:
+                    extension = "Q4"; break;
+            }
+
+            var pir = await context.PIR.Include(p => p.Company).ThenInclude(p => p.Flags).FirstOrDefaultAsync(p => p.PIRID == pirId);
+
+            if (pir != null)
+            {
+                trustedFileNameForStorage = Path.GetRandomFileName();
+
+                #region local
+                var baseD = Path.Combine(_env.ContentRootPath, $"uploads\\supplierdocumentation\\{extension}\\{pir.ControlNumber}");
+                if (!Directory.Exists(baseD))
+                {
+                    Directory.CreateDirectory(baseD);
+                }
+
+                var path = Path.Combine(baseD, trustedFileNameForStorage);
+
+                await using FileStream fs = new(path, FileMode.Create);
+                await file.CopyToAsync(fs);
+                #endregion
+
+                #region remote
+                //var baseD = $"uploads\\supplierdocumentation\\{extension}\\{pir.ControlNumber}";
+                //await client.GetAsync($"ServerFiles/CreateDirectory?dir={baseD}");
+                //baseD = Path.Combine(baseD, pir.ControlNumber);
+                //using var content = new MultipartFormDataContent();
+                //var fileContent = new StreamContent(file.OpenReadStream());
+                //fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+                //content.Add(content: new StringContent(baseD), name: "dir");
+                //content.Add(content: new StringContent(trustedFileNameForStorage), name: "trusted");
+                //content.Add(
+                //    content: fileContent,
+                //    name: "file",
+                //    fileName: file.FileName
+                //);
+
+                //var response = await client.PostAsync("ServerFiles/SaveTrusted", content);
+                //if (!response.IsSuccessStatusCode)
+                //{
+                //    return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading documentation file {file.FileName}");
+                //}
+                #endregion
+
+                uploadResult.FileName = unstrustedFileName;
+                uploadResult.StorageFileName = trustedFileNameForStorage;
+                uploadResult.ContentType = file.ContentType;
+                uploadResult.UploadDate = DateTime.Now;
+
+                context.Add(uploadResult);
+                await context.SaveChangesAsync();
+                FileUpload entity = await context.FileUpload.Where(f => f.FileUploadId == uploadResult.FileUploadId).FirstOrDefaultAsync();
+
+                switch (type)
+                {
+                    case 1:
+                        if (entity == null)
+                        {
+                            return NotFound("Not found file");
+                        }
+
+                        if (pir.RANWarranty != null)
+                        {
+                            pir.RANWarranty.Add(uploadResult);
+                        }
+                        else
+                        {
+                            pir.RANWarranty = new List<FileUpload>();
+                            pir.RANWarranty.Add(uploadResult);
+                        }
+                        break;
+                    case 2:
+                        if (entity == null)
+                        {
+                            return NotFound("Not found file");
+                        }
+
+                        if (pir.Q3 != null)
+                        {
+                            pir.Q3.Add(uploadResult);
+                        }
+                        else
+                        {
+                            pir.Q3 = new List<FileUpload>();
+                            pir.Q3.Add(uploadResult);
+                        }
+                        break;
+                    case 3:
+                        if (entity == null)
+                        {
+                            return NotFound("Not found file");
+                        }
+
+                        if (pir.Q4 != null)
+                        {
+                            pir.Q4.Add(uploadResult);
+                        }
+                        else
+                        {
+                            pir.Q4 = new List<FileUpload>();
+                            pir.Q4.Add(uploadResult);
+                        }
+                        break;
+                }
+
+                await context.SaveChangesAsync();
+            }
+
+            return Ok(uploadResult);
+        }
+
+        [EnableCors]
         [HttpPost("UploadPartsRejectDocumentation")]
         public async Task<ActionResult<FileUpload>> UploadPartsRejectDocumentation(int pirId, IFormFile file)
         {

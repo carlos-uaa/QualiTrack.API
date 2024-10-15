@@ -388,6 +388,9 @@ namespace DigitalPIR.Server.Controllers
                 .Include(e => e.Attachments)
                 .Include(e => e.Documentation)
                 .Include(e => e.RejectDocumentation)
+                .Include(e => e.RANWarranty)
+                .Include(e => e.Q3)
+                .Include(e => e.Q4)
                 .Include(e => e.HistoryGroup)
                 .Include(e => e.Ticket)
                 .Include(e => e.Ticket.Attachments)
@@ -429,6 +432,9 @@ namespace DigitalPIR.Server.Controllers
                 .Include(e => e.Attachments)
                 .Include(e => e.Documentation)
                 .Include(e => e.RejectDocumentation)
+                .Include(e => e.RANWarranty)
+                .Include(e => e.Q3)
+                .Include(e => e.Q4)
                 .Include(e => e.HistoryGroup)
                 .Include(e => e.Ticket)
                 .Include(e => e.Transport)
@@ -1388,6 +1394,32 @@ namespace DigitalPIR.Server.Controllers
             }
 
             pir.Documentation.Remove(file);
+            await _context.SaveChangesAsync();
+
+            return Ok();
+        }
+
+        [HttpPost("{pirId}/supplierdocumentation/remove")]
+        public async Task<ActionResult<int>> RemoveSupplierDocumentation(int pirId, int type,[FromBody] int fileUploadId)
+        {
+
+            PIR pir = await _context.PIR.Where(p => p.PIRID == pirId).FirstOrDefaultAsync();
+            FileUpload file = await _context.FileUpload.Where(f => f.FileUploadId == fileUploadId).FirstOrDefaultAsync();
+
+            if (pir == null)
+            {
+                return NotFound("No PIR Exists");
+            }
+
+            switch (type)
+            {
+                case 1:
+                    pir.RANWarranty.Remove(file); break;
+                case 2:
+                    pir.Q3.Remove(file); break;
+                case 3:
+                    pir.Q4.Remove(file); break;
+            }
             await _context.SaveChangesAsync();
 
             return Ok();
