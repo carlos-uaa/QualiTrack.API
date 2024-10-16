@@ -162,7 +162,9 @@ namespace DigitalPIR.Server.Controllers
                     })
                     .ToListAsync();
                 Total += temp.Count;
-                templist.AddRange(temp);
+
+                var itemsToAdd = temp.Where(t => !templist.Any(tl => tl.PIRID == t.PIRID)).ToList();
+                templist.AddRange(itemsToAdd);
             }
 
             int? WCPBS = usr.UserType.WhenCanPirsBeSeen;
@@ -212,7 +214,9 @@ namespace DigitalPIR.Server.Controllers
                         }).ToListAsync();
 
                     Total += temp2.Count;
-                    templist.AddRange(temp2);
+
+                    var itemsToAdd = temp2.Where(t => !templist.Any(tl => tl.PIRID == t.PIRID)).ToList();
+                    templist.AddRange(itemsToAdd);
                     break;
                 case 4:
                     //Total = _context.PIR.Where(p => p.IsActive == true).Where(p => FollowSts == null || p.FollowUpStatus == FollowSts).Where(p => StsFilter == 4 || StsFilter == p.Status).Where(p => p.FollowUpStatus >= 3).Where(p => start == null || (p.Date >= start)).Where(p => end == null || (p.Date <= end)).Where(p => p.Supplier.SupplierID == usr.UserType.RelationID).Where(p => filter == null || p.ControlNumber.IndexOf(filter) > -1 || p.MadeBy.DisplayName.IndexOf(filter) > -1 ).Where(p => (usr.UserType.PirPermits.Create && p.MadeBy.UserID == id) || !usr.UserType.PirPermits.Create).Count();
@@ -257,7 +261,9 @@ namespace DigitalPIR.Server.Controllers
                         }).ToListAsync();
 
                     Total += temp3.Count;
-                    templist.AddRange(temp3);
+
+                    var itemsToAdd2 = temp3.Where(t => !templist.Any(tl => tl.PIRID == t.PIRID)).ToList();
+                    templist.AddRange(itemsToAdd2);
                     break;
                 default:
                     if (usr.UserType.Position != 2)
@@ -303,7 +309,9 @@ namespace DigitalPIR.Server.Controllers
                             }).ToListAsync();
 
                         Total += temp1.Count;
-                        templist.AddRange(temp1);
+
+                        var itemsToAdd3 = temp1.Where(t => !templist.Any(tl => tl.PIRID == t.PIRID)).ToList();
+                        templist.AddRange(itemsToAdd3);
                     }
                     break;
             }
