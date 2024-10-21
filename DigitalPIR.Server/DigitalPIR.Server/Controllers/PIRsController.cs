@@ -464,6 +464,7 @@ namespace DigitalPIR.Server.Controllers
             var pir = await _context.PIR.Include(m => m.MadeBy).Include(e => e.Staff).Include(e => e.Supplier).Include(p=>p.Parts).ThenInclude(p=>p.PartInfo)
                 .Include(m => m.Model).Include(d => d.Category).FirstOrDefaultAsync(p => p.PIRID == id);
 
+            string PIRID = pir.PIRID != null ? pir.PIRID.ToString() : string.Empty;
             string date = pir.Date != null ? pir.Date.ToString("dd/MM/yyyy") : string.Empty;
             string madeby = pir.MadeBy != null ? pir.MadeBy.DisplayName : string.Empty;
             string staff = pir.Staff != null && pir.Staff.UserPrincipalName != null ? pir.Staff.DisplayName : string.Empty;
@@ -476,7 +477,7 @@ namespace DigitalPIR.Server.Controllers
             string NGparts = pir.Parts != null ? pir.Parts.FirstOrDefault().Tally.Rejected.ToString() : string.Empty;
             string area = pir.Area != null ? pir.Area : string.Empty;
 
-            string data = $"{{\"Date\": \"{date}\", \"PIR_Created_By\": \"{madeby}\", \"Staff\": \"{staff}\", \"PIR_Number\": \"{controlnumber}\", \"Supplier_Name\": \"{suppname}\", \"Part_Number\": \"{pnumber}\", \"Part_Name\": \"{pname}\", \"Model\": \"{model}\", \"Defect\": \"{defect}\", \"Initial_Reject_Count\": \"{NGparts}\", \"Location\": \"{area}\"}}";
+            string data = $"{{\"PIR ID\": \"{PIRID}\", \"Date\": \"{date}\", \"PIR_Created_By\": \"{madeby}\", \"Staff\": \"{staff}\", \"PIR_Number\": \"{controlnumber}\", \"Supplier_Name\": \"{suppname}\", \"Part_Number\": \"{pnumber}\", \"Part_Name\": \"{pname}\", \"Model\": \"{model}\", \"Defect\": \"{defect}\", \"Initial_Reject_Count\": \"{NGparts}\", \"Location\": \"{area}\"}}";
 
             QRCodeGenerator qrGenerator = new QRCodeGenerator();
             QRCodeData qrCodeData = qrGenerator.CreateQrCode(data, QRCodeGenerator.ECCLevel.Q);
