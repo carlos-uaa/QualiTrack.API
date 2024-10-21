@@ -24,6 +24,11 @@ using System.Linq.Expressions;
 using Org.BouncyCastle.Utilities;
 using DigitalPIR.Server.Services.Extensions;
 using NuGet.Packaging;
+using PdfSharp.Pdf;
+using PdfSharp.Drawing;
+using Org.BouncyCastle.Ocsp;
+using TheArtOfDev.HtmlRenderer.PdfSharp;
+using System.Text;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -45,6 +50,260 @@ namespace DigitalPIR.Server.Controllers
         }
 
         // GET: PIRs
+
+        [HttpGet("PirsPDFGenerator")]
+
+        public  ActionResult GeneteratePDF()
+        {
+            try
+            {
+                Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+
+
+
+                var data = new PdfSharp.Pdf.PdfDocument();
+
+                // PdfPage page = data.AddPage();
+                string htmlContent= "<!DOCTYPE html>";
+                htmlContent += "<html>";
+
+                htmlContent += "<body>";
+                htmlContent += "<div style='padding: 50px; margin: 50px auto;'>";
+                htmlContent += "<table  style='width: 90%; border-collapse: collapse; font-family: Calibri !important;' border='1'>";
+                htmlContent += "<tr>";
+                htmlContent += "<td colspan='8'>";
+                htmlContent += "<table style='width: 100%; table-layout: fixed; '>";
+                htmlContent += "<tr>";
+                htmlContent += "<td style='border-right:none; width: 20%;' ><img src='https://th.bing.com/th/id/OIP.ucAWlIig2Nm6xyqQ3xsMvQHaB2?w=319&h=87&c=7&r=0&o=5&dpr=1.3&pid=1.7'  style='width: 200px; height: 60px;' ></td>";
+                htmlContent += " <td>";
+                htmlContent += " <h2 style='text-align: left; margin-left: 20%; '>PARTS QUALITY DEFECT REPORT</h2>";
+                htmlContent += " </td>";
+                htmlContent += " </tr>";
+                htmlContent += " </table>";
+                htmlContent += " </td>";
+
+                htmlContent += " </tr>";
+                htmlContent += " <tr style='text-align: center;'>";
+                htmlContent += " <td><b>CONTROL NUMBER</b></t>";
+                htmlContent += " <td><b>MODELO</b></td>";
+                htmlContent += " <td rowspan='2'><b>STATUS OF PIR</b></td>";
+                htmlContent += " <td rowspan='2'>info</td>";
+                htmlContent += " <td><b>CONTINUACION</b></td>";
+                htmlContent += "<td><b>RECURRENT</b></td>";
+                htmlContent += "<td colspan='2'><b>FECHA</b></td>";
+                htmlContent += "</tr>";
+                htmlContent += "<tr>";
+                htmlContent += "<td><p>info</p></td>";
+                htmlContent += "<td><p>info</p></td>";
+                htmlContent += "<td>info</td>";
+                htmlContent += "<td></td>";
+                htmlContent += "<td colspan='2'>fecha</td>";
+
+                htmlContent += "</tr>";
+                htmlContent += "<tr style='text-align: center;'>";
+                htmlContent += "<td colspan='4'><b>COMPAS</b></td>";
+                htmlContent += "<td colspan='4'><b>COMPAS</b></td>";
+                htmlContent += "</tr>";
+                htmlContent += "<tr style='text-align: center;'>";
+                htmlContent += "<td><b>ELABORO</b></td>";
+                htmlContent += "<td><b>PUESTO</b></td>";
+                htmlContent += "<td><b>GRUPO</b></td>";
+                htmlContent += "<td><b>STAFF</b></td>";
+                htmlContent += "<td><b>NOMBRE</b></td>";
+                htmlContent += "<td><b>CODIGO</b></td>";
+                htmlContent += "<td colspan='2'><b>ORIGEN</b></td>";
+                htmlContent += "</tr>";
+                htmlContent += "<tr>";
+                htmlContent += "<td>info</td>";
+                htmlContent += "<td>info</td>";
+                htmlContent += "<td>info</td>";
+                htmlContent += "<td>info</td>";
+                htmlContent += "<td>info</td>";
+                htmlContent += "<td>info</td>";
+                htmlContent += "<td colspan='2'>info</td>";
+
+                htmlContent += "</tr>";
+                htmlContent += "<tr>";
+                htmlContent += "<td colspan='8' style='background-color: #1f4e78; height: 10px; padding: 10px;'></td>";
+                htmlContent += "</tr>";
+                htmlContent += "<tr>";
+                htmlContent += "<td><b> Numero De Parte</b></td>";
+                htmlContent += "<td> <b>Nombre De Parte</b></td>";
+                htmlContent += "<td><b>PDSN/RAN</b></td>";
+                htmlContent += "<td><b>VIN/TRIM</b></td>";
+                htmlContent += "<td><b>Inspeccionadas</b></td>";
+                htmlContent += "<td><b>Rebajadas</b></td>";
+                htmlContent += "<td><b>Rechazadas</b></td>";
+                htmlContent += "<td><b>Aceptadas</b></td>";
+
+                htmlContent += "</tr>";
+                htmlContent += "<tr>";
+                htmlContent += "<td>info</td>";
+                htmlContent += "<td></td>";
+                htmlContent += "<td></td>";
+                htmlContent += "<td></td>";
+                htmlContent += "<td></td>";
+                htmlContent += "<td></td>";
+                htmlContent += "<td></td>";
+                htmlContent += "<td></td>";
+                htmlContent += "</tr>";
+
+
+                htmlContent += "<tr>";
+                htmlContent += "<td colspan='2'><b>Tiempo De Inspeccion</b></td>";
+                htmlContent += "<td >info</td>";
+                htmlContent += "<td><b>Minutos</b></td>";
+                htmlContent += "<td colspan='4' style='text-align: center;'><b>Total</b></td>";
+
+                htmlContent += "</tr>";
+                htmlContent += "<tr>";
+                htmlContent += "<td colspan='2'><b>Tiempo de re-trabajo</b></td>";
+                htmlContent += "<td>info</td>";
+                htmlContent += "<td><b>Minutos</b></td>";
+                htmlContent += "<td rowspan='2'>info</td>";
+                htmlContent += "<td rowspan='2'>info</td>";
+                htmlContent += "<td rowspan='2'>info</td>";
+                htmlContent += "<td rowspan='2'>info</td>";
+                htmlContent += "</tr>";
+                htmlContent += "<tr>";
+                htmlContent += "<td colspan='2'><b>Paro En Linea</b></td>";
+                htmlContent += "<td>info</td>";
+                htmlContent += "<td><b>Minutos</b></td>";
+                htmlContent += "<td></td>";
+
+
+                htmlContent += "</tr>";
+
+
+
+                htmlContent += "<tr>";
+                htmlContent += "<td colspan='8' style='background-color: #1f4e78; color: white; padding: 5px; text-align: center;'><b>DESCRIPCION DEL DEFECTO</b> </td>";
+
+                htmlContent += "</tr>";
+                htmlContent += "<tr>";
+                htmlContent += "<td colspan='6'>info</td>";
+                htmlContent += "<td colspan='2' style='padding: 0%;'>";
+                htmlContent += " <table style='width: 100%;border-collapse: collapse;' border='1'>";
+                htmlContent += "<tr>";
+                htmlContent += "<td style='text-align: center;'><b>AREA QUE DETECTA</b></td>";
+                htmlContent += "</tr>";
+                htmlContent += "<tr>";
+                htmlContent += "<td>info</td>";
+                htmlContent += "</tr>";
+                htmlContent += "</table>";
+                htmlContent += "</td>";
+
+                htmlContent += "</tr>";
+
+
+                htmlContent += "</table>";
+                htmlContent += "</div>";
+
+                htmlContent += "</body>";
+                htmlContent += "</html>";
+
+
+
+
+
+
+
+                // PdfGenerateConfig config = new PdfGenerateConfig();
+                // var doc = PdfGenerator.GeneratePdf(htmlContent, PdfSharp.PageSize.A1);
+                PdfGenerator.AddPdfPages(data, htmlContent, PdfSharp.PageSize.A2);
+               // doc.AddPage(page);
+                
+                
+                byte[]? response = null;
+                using (MemoryStream ms = new MemoryStream())
+                {
+                    data.Save(ms);
+                    response = ms.ToArray();
+                }
+                string fileName = "Pir" + DateTime.Now+ ".pdf";
+                return  File(response, "application/pdf", fileName);
+
+            }
+            catch (Exception ex)
+            {
+                return Ok(ex.Message);
+            }
+        }
+
+
+
+        [HttpGet("PirsPDFGeneratorMercedes")]
+
+        public ActionResult GeneteratePDFMercedes()
+        {
+            try
+            {
+                Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+
+
+
+                var data = new PdfSharp.Pdf.PdfDocument();
+
+                // PdfPage page = data.AddPage();
+                string htmlContent = @"<!DOCTYPE html>
+<html>
+    
+        
+    <body>
+        <div style='padding: 50px; margin: 50px auto;'>
+            <table style='border-collapse: collapse;  width: 100%; font-family: Calibri !important; ' border='1' >
+                <tr>
+                    <td colspan='7' rowspan=""3""><b>PART INSPECTION REPORT (PIR) DAI</b></td>
+                    <td colspan='5' style='text-align: center;'><b>REV 8</b></td>
+                    
+                </tr>
+                <tr>
+                        <td><b>Ultima Revision</b></td>
+                        <td style="" width: 20%;"">date</td>
+                        
+                </tr>
+                <tr>
+                        <td><b>Proxima Revision</b></td>
+                        <td>date</td>
+                        
+                </tr>
+                
+            </table>
+        </div>
+            
+    </body>
+</html>";
+
+                // PdfGenerateConfig config = new PdfGenerateConfig();
+                // var doc = PdfGenerator.GeneratePdf(htmlContent, PdfSharp.PageSize.A1);
+                PdfGenerator.AddPdfPages(data, htmlContent, PdfSharp.PageSize.A2);
+                // doc.AddPage(page);
+
+
+                byte[]? response = null;
+                using (MemoryStream ms = new MemoryStream())
+                {
+                    data.Save(ms);
+                    response = ms.ToArray();
+                }
+                string fileName = "Pir" + DateTime.Now + ".pdf";
+                return File(response, "application/pdf", fileName);
+
+            }
+            catch (Exception ex)
+            {
+                return Ok(ex.Message);
+            }
+        }
+
+
+
+
+
+
+
+
+
         [HttpGet]
         public async Task<ActionResult<PirPaginationDto>> Get(int page, double entries, int StsFilter, int? FollowSts, int? sortO, string? sortL, string? filter, DateTime? start, DateTime? end)
         {
