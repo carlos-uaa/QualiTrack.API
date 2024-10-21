@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 using DigitalPIR.Server.Services.DirectoryService;
 using DigitalPIR.Server.Services.Notifications;
 using DigitalPIR.Server.Services.DatabaseFactory;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -83,6 +84,7 @@ builder.Services.AddSingleton<INotificationService, NotificationService>(sp =>
     var config = sp.GetRequiredService<EmailConfiguration>();
     return new NotificationService(scopeFactory, config);
 });
+
 
 var app = builder.Build();
 
