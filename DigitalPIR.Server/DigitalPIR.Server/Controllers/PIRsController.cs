@@ -29,6 +29,9 @@ using PdfSharp.Drawing;
 using Org.BouncyCastle.Ocsp;
 using TheArtOfDev.HtmlRenderer.PdfSharp;
 using System.Text;
+using PuppeteerSharp;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
+using static System.Net.WebRequestMethods;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -51,24 +54,58 @@ namespace DigitalPIR.Server.Controllers
 
         // GET: PIRs
 
-        [HttpGet("PirsPDFGenerator")]
-
-        public  ActionResult GeneteratePDF()
+        [HttpGet("CreatePDF")]
+        public async Task<ActionResult> CreatePDF(string htmlContent)
         {
             try
             {
-                Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+                var pdfOptions = new PdfOptions
+                {
+                    Format = PuppeteerSharp.Media.PaperFormat.A4,
+                    PrintBackground = true
+                };
 
+                using (var browser = await Puppeteer.LaunchAsync(new LaunchOptions
+                {
+                    Headless = true,
+                    ExecutablePath = @".\cache\Chrome\Win64-121.0.6167.85\chrome-win64\chrome.exe"
+                }))
+                {
+                    using (var page = await browser.NewPageAsync())
+                    {
+                        await page.SetContentAsync(htmlContent);
+                        await page.PdfAsync($"pir{DateTime.Now.ToString("dd-MM-yyyy")}.pdf", pdfOptions);
+                    }
+                }
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+                return BadRequest(ex.Message);
+            }
+        }
 
+        [HttpGet("PDFGeneratorInfiniti/{idPIR}")]
 
-                var data = new PdfSharp.Pdf.PdfDocument();
+        public async Task<ActionResult> GeneteratePDF(int idPIR)
+        {
+            try
+            {
+                PIR pir = await _context.PIR.Include(p => p.Parts).ThenInclude(p => p.PartInfo).Include(p => p.MadeBy).ThenInclude(u => u.UserType).Include(p => p.Staff).ThenInclude(u => u.UserType)
+                    .Include(p => p.Supplier).Include(p => p.Model).Include(p => p.TotalTally).FirstOrDefaultAsync(p => p.PIRID == idPIR);
+
+                if(pir == null )
+                {
+                    return NotFound();
+                }
 
                 // PdfPage page = data.AddPage();
                 string htmlContent= "<!DOCTYPE html>";
                 htmlContent += "<html>";
 
                 htmlContent += "<body>";
-                htmlContent += "<div style='padding: 50px; margin: 50px auto;'>";
+                htmlContent += "<div style='padding: 5px; margin: 5px auto; width: 1100px;  height: 1100px;'>";
                 htmlContent += "<table  style='width: 90%; border-collapse: collapse; font-family: Calibri !important;' border='1'>";
                 htmlContent += "<tr>";
                 htmlContent += "<td colspan='8'>";
@@ -87,17 +124,17 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += " <td><b>CONTROL NUMBER</b></t>";
                 htmlContent += " <td><b>MODELO</b></td>";
                 htmlContent += " <td rowspan='2'><b>STATUS OF PIR</b></td>";
-                htmlContent += " <td rowspan='2'>info</td>";
+                htmlContent += " <td rowspan='2'><b>NUEVO</b></td>";
                 htmlContent += " <td><b>CONTINUACION</b></td>";
-                htmlContent += "<td><b>RECURRENT</b></td>";
+                htmlContent += "<td><b>RECURRENTE</b></td>";
                 htmlContent += "<td colspan='2'><b>FECHA</b></td>";
                 htmlContent += "</tr>";
                 htmlContent += "<tr>";
-                htmlContent += "<td><p>info</p></td>";
-                htmlContent += "<td><p>info</p></td>";
+                htmlContent += $"<td style='text-align: center;'><p>{pir.ControlNumber}</p></td>";
+                htmlContent += $"<td style='text-align: center;'><p>{pir.Model.Code}</p></td>";
                 htmlContent += "<td>info</td>";
                 htmlContent += "<td></td>";
-                htmlContent += "<td colspan='2'>fecha</td>";
+                htmlContent += $"<td colspan='2' style='text-align: center;'>{pir.Date.ToString("dd/MM/yyyy")}</td>";
 
                 htmlContent += "</tr>";
                 htmlContent += "<tr style='text-align: center;'>";
@@ -114,17 +151,17 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "<td colspan='2'><b>ORIGEN</b></td>";
                 htmlContent += "</tr>";
                 htmlContent += "<tr>";
-                htmlContent += "<td>info</td>";
-                htmlContent += "<td>info</td>";
-                htmlContent += "<td>info</td>";
-                htmlContent += "<td>info</td>";
-                htmlContent += "<td>info</td>";
-                htmlContent += "<td>info</td>";
-                htmlContent += "<td colspan='2'>info</td>";
+                htmlContent += $"<td style='text-align: center;'>{pir.MadeBy.DisplayName}</td>";
+                htmlContent += $"<td style='text-align: center;'>{pir.MadeBy.JobTitle}</td>";
+                htmlContent += $"<td>info</td>";
+                htmlContent += $"<td style='text-align: center;'>{pir.Staff.DisplayName}</td>";
+                htmlContent += $"<td style='text-align: center;'>{pir.Supplier.SupplierName}</td>";
+                htmlContent += $"<td style='text-align: center;'>{pir.Supplier.SupplierNumber}</td>";
+                htmlContent += $"<td colspan='2' style='text-align: center;'>{pir.Supplier.CountryCode}</td>";
 
                 htmlContent += "</tr>";
                 htmlContent += "<tr>";
-                htmlContent += "<td colspan='8' style='background-color: #1f4e78; height: 10px; padding: 10px;'></td>";
+                htmlContent += "<td colspan='8' style='background-color: #1f4e78; height: 20px; padding: 10px;'></td>";
                 htmlContent += "</tr>";
                 htmlContent += "<tr>";
                 htmlContent += "<td><b> Numero De Parte</b></td>";
@@ -132,42 +169,45 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "<td><b>PDSN/RAN</b></td>";
                 htmlContent += "<td><b>VIN/TRIM</b></td>";
                 htmlContent += "<td><b>Inspeccionadas</b></td>";
-                htmlContent += "<td><b>Rebajadas</b></td>";
+                htmlContent += "<td><b>Retrabajadas</b></td>";
                 htmlContent += "<td><b>Rechazadas</b></td>";
                 htmlContent += "<td><b>Aceptadas</b></td>";
-
-                htmlContent += "</tr>";
-                htmlContent += "<tr>";
-                htmlContent += "<td>info</td>";
-                htmlContent += "<td></td>";
-                htmlContent += "<td></td>";
-                htmlContent += "<td></td>";
-                htmlContent += "<td></td>";
-                htmlContent += "<td></td>";
-                htmlContent += "<td></td>";
-                htmlContent += "<td></td>";
                 htmlContent += "</tr>";
 
+                foreach (var part in pir.Parts)
+                {
+                    htmlContent += "<tr>";
+                    htmlContent += $"<td style='text-align: center;>{part.PartInfo.PartNumber}</td>";
+                    htmlContent += $"<td style='text-align: center;>{part.PartInfo.PartDescription}</td>";
+                    htmlContent += $"<td style='text-align: center;>{part.PDSN_RAN_VIN}</td>";
+                    htmlContent += $"<td style='text-align: center;>{part.VIN_TRIM}</td>";
+                    htmlContent += $"<td style='text-align: center;>{part.Tally.Inspected}</td>";
+                    htmlContent += $"<td style='text-align: center;>{part.Tally.Reworked_Scraped}</td>";
+                    htmlContent += $"<td style='text-align: center;>{part.Tally.Rejected}</td>";
+                    htmlContent += $"<td style='text-align: center;>{part.Tally.Accepted}</td>";
+                    htmlContent += "</tr>";
+                }
 
+                htmlContent += "<td colspan='8' style='background-color: #333; height: 10px; padding: 10px;'></td>";
                 htmlContent += "<tr>";
                 htmlContent += "<td colspan='2'><b>Tiempo De Inspeccion</b></td>";
-                htmlContent += "<td >info</td>";
+                htmlContent += $"<td style='text-align: center;>{pir.InspectionTime}</td>";
                 htmlContent += "<td><b>Minutos</b></td>";
                 htmlContent += "<td colspan='4' style='text-align: center;'><b>Total</b></td>";
 
                 htmlContent += "</tr>";
                 htmlContent += "<tr>";
                 htmlContent += "<td colspan='2'><b>Tiempo de re-trabajo</b></td>";
-                htmlContent += "<td>info</td>";
+                htmlContent += $"<td style='text-align: center;>{pir.ReworkTime}</td>";
                 htmlContent += "<td><b>Minutos</b></td>";
-                htmlContent += "<td rowspan='2'>info</td>";
-                htmlContent += "<td rowspan='2'>info</td>";
-                htmlContent += "<td rowspan='2'>info</td>";
-                htmlContent += "<td rowspan='2'>info</td>";
+                htmlContent += $"<td rowspan='2' style='text-align: center;>{pir.TotalTally.Inspected}</td>";
+                htmlContent += $"<td rowspan='2' style='text-align: center;>{pir.TotalTally.Reworked_Scraped}</td>";
+                htmlContent += $"<td rowspan='2' style='text-align: center;>{pir.TotalTally.Rejected}</td>";
+                htmlContent += $"<td rowspan='2' style='text-align: center;>{pir.TotalTally.Accepted}</td>";
                 htmlContent += "</tr>";
                 htmlContent += "<tr>";
                 htmlContent += "<td colspan='2'><b>Paro En Linea</b></td>";
-                htmlContent += "<td>info</td>";
+                htmlContent += $"<td style='text-align: center;>{pir.ProductionShutdown}</td>";
                 htmlContent += "<td><b>Minutos</b></td>";
                 htmlContent += "<td></td>";
 
@@ -181,14 +221,14 @@ namespace DigitalPIR.Server.Controllers
 
                 htmlContent += "</tr>";
                 htmlContent += "<tr>";
-                htmlContent += "<td colspan='6'>info</td>";
+                htmlContent += $"<td colspan='6' style='text-align: center;>{pir.DefectDescription}</td>";
                 htmlContent += "<td colspan='2' style='padding: 0%;'>";
                 htmlContent += " <table style='width: 100%;border-collapse: collapse;' border='1'>";
                 htmlContent += "<tr>";
                 htmlContent += "<td style='text-align: center;'><b>AREA QUE DETECTA</b></td>";
                 htmlContent += "</tr>";
                 htmlContent += "<tr>";
-                htmlContent += "<td>info</td>";
+                htmlContent += $"<td style='text-align: center;>{pir.Area}</td>";
                 htmlContent += "</tr>";
                 htmlContent += "</table>";
                 htmlContent += "</td>";
@@ -202,97 +242,279 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "</body>";
                 htmlContent += "</html>";
 
+                await CreatePDF(htmlContent);
 
-
-
-
-
-
-                // PdfGenerateConfig config = new PdfGenerateConfig();
-                // var doc = PdfGenerator.GeneratePdf(htmlContent, PdfSharp.PageSize.A1);
-                PdfGenerator.AddPdfPages(data, htmlContent, PdfSharp.PageSize.A2);
-               // doc.AddPage(page);
-                
-                
-                byte[]? response = null;
-                using (MemoryStream ms = new MemoryStream())
-                {
-                    data.Save(ms);
-                    response = ms.ToArray();
-                }
-                string fileName = "Pir" + DateTime.Now+ ".pdf";
-                return  File(response, "application/pdf", fileName);
+                return  Ok();
 
             }
             catch (Exception ex)
             {
-                return Ok(ex.Message);
+                return BadRequest(ex.Message);
             }
         }
 
 
 
-        [HttpGet("PirsPDFGeneratorMercedes")]
-
-        public ActionResult GeneteratePDFMercedes()
+        [HttpGet("PDFGeneratorMercedes/{idPIR}")]
+        public async Task<ActionResult> GeneteratePDFMercedes(int idPIR)
         {
             try
             {
-                Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+                PIR pir = await _context.PIR.Include(p => p.Parts).ThenInclude(p => p.PartInfo).Include(p => p.MadeBy).ThenInclude(u => u.UserType).Include(p => p.Staff).ThenInclude(u => u.UserType)
+                    .Include(p => p.Supplier).Include(p => p.Model).Include(p => p.CompanyStaff).Include(p => p.TotalTally).FirstOrDefaultAsync(p => p.PIRID == idPIR);
 
-
-
-                var data = new PdfSharp.Pdf.PdfDocument();
-
-                // PdfPage page = data.AddPage();
-                string htmlContent = @"<!DOCTYPE html>
-<html>
-    
-        
-    <body>
-        <div style='padding: 50px; margin: 50px auto;'>
-            <table style='border-collapse: collapse;  width: 100%; font-family: Calibri !important; ' border='1' >
-                <tr>
-                    <td colspan='7' rowspan=""3""><b>PART INSPECTION REPORT (PIR) DAI</b></td>
-                    <td colspan='5' style='text-align: center;'><b>REV 8</b></td>
-                    
-                </tr>
-                <tr>
-                        <td><b>Ultima Revision</b></td>
-                        <td style="" width: 20%;"">date</td>
-                        
-                </tr>
-                <tr>
-                        <td><b>Proxima Revision</b></td>
-                        <td>date</td>
-                        
-                </tr>
                 
-            </table>
-        </div>
-            
-    </body>
-</html>";
 
-                // PdfGenerateConfig config = new PdfGenerateConfig();
-                // var doc = PdfGenerator.GeneratePdf(htmlContent, PdfSharp.PageSize.A1);
-                PdfGenerator.AddPdfPages(data, htmlContent, PdfSharp.PageSize.A2);
-                // doc.AddPage(page);
-
-
-                byte[]? response = null;
-                using (MemoryStream ms = new MemoryStream())
+                if (pir == null)
                 {
-                    data.Save(ms);
-                    response = ms.ToArray();
+                    return NotFound();
                 }
-                string fileName = "Pir" + DateTime.Now + ".pdf";
-                return File(response, "application/pdf", fileName);
 
+                bool NEW = false;
+                bool Continuation = false;
+                bool recurrent = false;
+
+                bool option3 = false;
+                bool option4 = false;
+                bool option5 = false;
+                bool option6 = false;
+                bool option7 = false;
+                bool option8 = false;
+                bool option9 = false;
+
+                string htmlContent = "<!DOCTYPE html>";
+                htmlContent += "<html>";
+                htmlContent += "    ";
+                htmlContent += "        ";
+                htmlContent += "    <body>";
+                htmlContent += "        <div style='padding: 50px; width: 1100px;'>";
+                htmlContent += "            <table style='border-collapse: collapse;  width: 100%; font-family: Calibri !important; ' border='1' >";
+                htmlContent += "                <tr>";
+                htmlContent += "                    <td colspan='6' rowspan='3'>";
+                htmlContent += "                    <div style='display: flex; flex-direction: row; align-items: center; width: 100%;'>";
+                htmlContent += "                        <img src='https://th.bing.com/th/id/OIP.ucAWlIig2Nm6xyqQ3xsMvQHaB2?w=319&h=87&c=7&r=0&o=5&dpr=1.3&pid=1.7'  style='width: 200px; height: 60px;' >";
+                htmlContent += "                        <div style='width: 100%; display: flex; flex-direction: row; align-items: center; justify-content: center;'>";
+                htmlContent += "                            <b style='font-size: 20px;'>PARTS INSPECTION REPORT (PIR) DAI</b>";
+                htmlContent += "                        </div>";
+                htmlContent += "                    </div>";
+                htmlContent += "                    </td>";
+                htmlContent += "                    <td colspan='4' style='text-align: center;'><b>REV 8</b></td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr>";
+                htmlContent += "                    <td colspan='2'><b>Ultima Revision</b></td>";
+                htmlContent += $"                    <td colspan='2' style='text-align: center;'>{pir.LastMoveDate.ToString("dd/MM/yyyy")}</td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr>";
+                htmlContent += "                    <td colspan='2'><b>Proxima Revision</b></td>";
+                htmlContent += $"                    <td colspan='2' style='text-align: center;'>{pir.LimitDate.ToString("dd/MM/yyyy")}</td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr style='text-align: center;'>";
+                htmlContent += "                    <td colspan='3' rowspan='2'><b style='font-size: 17px;'>Cooperation Manufacturing Plant Aguascalientes</b></td>";
+                htmlContent += "                    <td><b>CONTROL NUMBER</b></td>";
+                htmlContent += "                    <td rowspan='2'><b>STATUS OF PIR</b></td>";
+                htmlContent += $"                    <td rowspan='2'><input type='checkbox' {(pir.Status == 0 ? "checked" : "")}><b>NEW</b></td>";
+                htmlContent += $"                    <td><input type='checkbox' {(pir.Status == 1 ? "checked" : "")}><b>CONTINUATION</b></td>";
+                htmlContent += $"                    <td><input type='checkbox' {(pir.Status == 2 ? "checked" : "")}><b>RECURRENT</b></td>";
+                htmlContent += "                    <td colspan='2'><b>FECHA</b></td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr>";
+                htmlContent += $"                    <td style='text-align: center;'>{pir.ControlNumber}</td>";
+                                                    if(pir.Status == 1 && !string.IsNullOrEmpty(pir.PreviousPIR))
+                                                    {
+                htmlContent += $"                        <td style='text-align: center;'>{pir.PreviousPIR}</td>";
+                                                    }
+                                                    else
+                                                    {
+                htmlContent += "                        <td></td>";
+                                                    }
+                                                    if (pir.Status == 2 && !string.IsNullOrEmpty(pir.PreviousPIR))
+                                                    {
+                htmlContent += $"                       <td style='text-align: center;'>{pir.PreviousPIR}</td>";
+                                                    }
+                                                    else
+                                                    {
+                htmlContent += "                        <td></td>";
+                                                    }
+                htmlContent += $"                    <td colspan='2' style='text-align: center;'>{pir.Date.ToString("dd/MM/yyyy")}</td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr>";
+                htmlContent += "                    <td colspan='10' style='background-color: #1f4e78; height: 10px; padding: 10px;'></td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr style='text-align: center;'>";
+                htmlContent += "                    <td colspan='4'><b>COMPAS</b></td>";
+                htmlContent += "                    <td colspan='6'><b>SUPPLIER</b></td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr style='text-align: center;'>";
+                htmlContent += "                    <td></td>";
+                htmlContent += "                    <td colspan='2'><b>NAME</b></td>";
+                htmlContent += "                    <td><b>Position</b></td>";
+                htmlContent += "                    <td colspan='3'><b>NAME</b></td>";
+                htmlContent += "                    <td colspan='2'><b>KEY</b></td>";
+                htmlContent += "                    <td><b>COUNTRY</b></td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr>";
+                htmlContent += "                    <td><b>CREATED BY</b></td>";
+                htmlContent += $"                    <td colspan='2' style='text-align: center;'>{pir.MadeBy.DisplayName}</td>";
+                htmlContent += $"                    <td style='text-align: center;'>{pir.MadeBy.JobTitle}</td>";
+                htmlContent += $"                    <td colspan='3' style='text-align: center;'>{pir.Supplier.SupplierName}</td>";
+                htmlContent += $"                    <td colspan='2' style='text-align: center;'>{pir.Supplier.SupplierNumber}</td>";
+                htmlContent += $"                    <td style='text-align: center;'>{pir.Supplier.CountryCode}</td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr>";
+                htmlContent += "                    <td colspan='10' style='background-color: #1f4e78; height: 10px; padding: 10px;'></td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr style='text-align: center;'>";
+                htmlContent += "                    <td rowspan='2'><b>SQE STAFF</b></td>";
+                htmlContent += $"                    <td rowspan='2' >{pir.CompanyStaff.DisplayName}</td>";
+                htmlContent += "                    <td rowspan='2'><b>COMPAS STAFF</b></td>";
+                htmlContent += $"                    <td rowspan='2'>{pir.Staff.DisplayName}</td>";
+                htmlContent += "                    <td rowspan='2'><b>Inspection Detail at Table Below</b></td>";
+                htmlContent += "                    <td></td>";
+                htmlContent += "                    <td><b>INSPECTED</b></td>";
+                htmlContent += "                    <td><b>REPAIR</b></td>";
+                htmlContent += "                    <td><b>SCRAP</b></td>";
+                htmlContent += "                    <td><b>ACCEPTED</b></td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr>";
+                htmlContent += "                    <td><b>Total</b></td>";
+                htmlContent += $"                    <td style='text-align: center;'>{pir.TotalTally.Inspected}</td>";
+                htmlContent += $"                    <td style='text-align: center;'>{pir.TotalTally.Reworked_Scraped}</td>";
+                htmlContent += $"                    <td style='text-align: center;'>{pir.TotalTally.Rejected}</td>";
+                htmlContent += $"                    <td style='text-align: center;'>{pir.TotalTally.Accepted}</td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr>";
+                htmlContent += "                    <td colspan='10' style='background-color: #1f4e78; height: 10px; padding: 10px;'></td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr style='text-align: center;'>";
+                htmlContent += "                    <td colspan='7'><b>CONCERN</b></td>";
+                htmlContent += "                    <td colspan='3'><b>Area Detected</b></td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr>";
+                htmlContent += "";
+                htmlContent += $"                    <td colspan='7' style='text-align: center;'>{pir.DefectDescription}</td>";
+                htmlContent += $"                    <td colspan='3' style='text-align: center;'>{pir.Area}</td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr>";
+                htmlContent += "                    <td colspan='10' style='background-color: #1f4e78; height: 10px; padding: 10px;'></td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr style='text-align: center;'>";
+                htmlContent += "                    <td colspan='10'><b>EVIDENCE OF TECHNICAL ANALYSIS</b></td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr>";
+                htmlContent += "                    <td colspan='10'>";
+                htmlContent += "                        <div style='text-align: center; padding: 10px 0px; display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 20px; margin: 0px 40px;'>";
+                htmlContent += $"                            <img src='https://localhost:7225/Resources/PT2410-0001\Screenshot 2024-07-19 153046.png'  style='width: 350px; height: 200px;' >";
+                htmlContent += "                            <img src='https://th.bing.com/th/id/OIP.ucAWlIig2Nm6xyqQ3xsMvQHaB2?w=319&h=87&c=7&r=0&o=5&dpr=1.3&pid=1.7'  style='width: 350px; height: 200px;' >";
+                htmlContent += "                            <img src='https://th.bing.com/th/id/OIP.ucAWlIig2Nm6xyqQ3xsMvQHaB2?w=319&h=87&c=7&r=0&o=5&dpr=1.3&pid=1.7'  style='width: 350px; height: 200px;' >";
+                htmlContent += "                            <img src='https://th.bing.com/th/id/OIP.ucAWlIig2Nm6xyqQ3xsMvQHaB2?w=319&h=87&c=7&r=0&o=5&dpr=1.3&pid=1.7'  style='width: 350px; height: 200px;' >";
+                htmlContent += "                            <img src='https://th.bing.com/th/id/OIP.ucAWlIig2Nm6xyqQ3xsMvQHaB2?w=319&h=87&c=7&r=0&o=5&dpr=1.3&pid=1.7'  style='width: 350px; height: 200px;' >";
+                htmlContent += "                            <img src='https://th.bing.com/th/id/OIP.ucAWlIig2Nm6xyqQ3xsMvQHaB2?w=319&h=87&c=7&r=0&o=5&dpr=1.3&pid=1.7'  style='width: 350px; height: 200px;' >";
+                htmlContent += "                        </div>";
+                htmlContent += "                    </td>";
+                htmlContent += "                </tr>";
+                htmlContent += "                <tr style='text-align: center;'>";
+                htmlContent += "                    <td><b>DAIMLER PART NUMBER</b></td>";
+                htmlContent += "                    <td><b>COMPAS PART NUMBER</b></td>";
+                htmlContent += "                    <td colspan='2'><b>PART NAME</b></td>";
+                htmlContent += "                    <td><b>PDSN/RAN/VIN</b></td>";
+                htmlContent += "                    <td><b>ORDER</b></td>";
+                htmlContent += "                    <td><b>INSPECTED</b></td>";
+                htmlContent += "                    <td><b>REPAIR</b></td>";
+                htmlContent += "                    <td><b>SCRAP</b></td>";
+                htmlContent += "                    <td><b>ACCEPTED</b></td>";
+                htmlContent += "                </tr>";
+                htmlContent += "";
+                                                foreach(var part in pir.Parts)
+                                                {
+                htmlContent += "                    <tr>";
+                htmlContent += $"                        <td style='text-align: center;'>{part.PartInfo.AditionalPartNumber}</td>";
+                htmlContent += $"                        <td style='text-align: center;'>{part.PartInfo.PartNumber}</td>";
+                htmlContent += $"                        <td style='text-align: center;' colspan='2'>{part.PartInfo.PartDescription}</td>";
+                htmlContent += $"                        <td style='text-align: center;'>{part.PDSN_RAN_VIN}</td>";
+                htmlContent += $"                        <td style='text-align: center;'>{part.Order}</td>";
+                htmlContent += $"                        <td style='text-align: center;'>{part.Tally.Inspected}</td>";
+                htmlContent += $"                        <td style='text-align: center;'>{part.Tally.Reworked_Scraped}</td>";
+                htmlContent += $"                        <td style='text-align: center;'>{part.Tally.Rejected}</td>";
+                htmlContent += $"                        <td style='text-align: center;'>{part.Tally.Accepted}</td>";
+                htmlContent += "                    </tr>";
+                                                }
+                htmlContent += "                <tr>";
+                htmlContent += "                    <td colspan='2' style='vertical-align: top; position: relative; padding: 0%;'>";
+                htmlContent += "                        <table border='1' style='border-collapse: collapse;   width: 100%;'>";
+                htmlContent += "                            <tr>";
+                htmlContent += "                                <td><b>CONCEPT</b></td>";
+                htmlContent += "                            </tr>";
+                htmlContent += "                            <tr>";
+                htmlContent += "                                <td style='padding: 10px;'><b>Inspection Fee</b></td>";
+                htmlContent += "                            </tr>";
+                htmlContent += "                            <tr>";
+                htmlContent += "                                <td style='padding: 10px;'><b>Rework Fee</b></td>";
+                htmlContent += "                            </tr>";
+                htmlContent += "                            <tr>";
+                htmlContent += "                                <td style='padding: 10px;'><b>Production ShutDown</b></td>";
+                htmlContent += "                            </tr>";
+                htmlContent += "                            <tr>";
+                htmlContent += "                                <td style='padding: 10px;'><b>Administrative Charge</b></td>";
+                htmlContent += "                            </tr>";
+                htmlContent += "                        </table>";
+                htmlContent += "                    </td>";
+                htmlContent += "                    <td colspan='2' style='vertical-align: top; position: relative; padding: 0%;  '>";
+                htmlContent += "                            <table border='1' style='border-collapse: collapse; width: 100%;'>";
+                htmlContent += "                                <tr><td colspan='2'><b>QUANTITY</b></td></tr>";
+                htmlContent += "                                <tr>";
+                htmlContent += $"                                    <td style='padding: 10px; text-align: center;'>{pir.InspectionTime}</td>";
+                htmlContent += "                                    <td style='padding: 10px;'><b>Minutes</b></td>";
+                htmlContent += "                                </tr>";
+                htmlContent += "                                <tr>";
+                htmlContent += $"                                    <td style='padding: 10px; text-align: center;'>{pir.ReworkTime}</td>";
+                htmlContent += "                                    <td style='padding: 10px;'><b>Minutes</b></td>";
+                htmlContent += "                                </tr>";
+                htmlContent += "                                <tr>";
+                htmlContent += $"                                    <td style='padding: 10px; text-align: center;'>{pir.ProductionShutdown}</td>";
+                htmlContent += "                                    <td style='padding: 10px;'><b>Minutes</b></td>";
+                htmlContent += "                                </tr>";
+                htmlContent += "                                <tr>";
+                htmlContent += $"                                    <td style='padding: 10px; text-align: center;'>{pir.AdministrativeCharge}</td>";
+                htmlContent += "                                    <td style='padding: 10px;'><b>Minutes</b></td>";
+                htmlContent += "                                </tr>";
+                htmlContent += "                            </table>";
+                htmlContent += "                    </td>";
+                htmlContent += "";
+                htmlContent += "                    <td colspan='6'>";
+                htmlContent += "                            <table border = '1' style = 'border-collapse: collapse; width: 100%;' > ";
+                htmlContent += "                                <tr><td colspan='2'><b>PART DISPOSITION</b></td></tr>";
+                htmlContent += "                                <tr>";
+                htmlContent += "                                    <td>";
+                htmlContent += "                                        <table>";
+                htmlContent += $"                                                <tr><td><input type='checkbox' {(pir.ScrapAt == 3 ? "checked" : "")}><b style='margin-left: 5px;'>Return By Truck</b></td> <td><input type='checkbox' {(pir.ScrapAt == 6 ? "checked" : "")}'><b style='margin-left: 5px;'>Return By Container</b> <br>(Overseas supplier only)</td></tr>";
+                htmlContent += $"                                                <tr><td><input type='checkbox' {(pir.ScrapAt == 4 ? "checked" : "")}><b style='margin-left: 5px;'>Pick Up By Supplier</b></td> <td><input type='checkbox' {(pir.ScrapAt == 7 ? "checked" : "")}'><b style='margin-left: 5px;'>Scrap At COMPAS</b> <br>(Overseas supplier only)</td></tr>";
+                htmlContent += $"                                                <tr><td><input type='checkbox' {(pir.ScrapAt == 5 ? "checked" : "")}><b style='margin-left: 5px;'>Shipping Account</b></td> <td><input type='checkbox' {(pir.ScrapAt == 8 ? "checked" : "")}'><b style='margin-left: 5px;'>By Dollies</b> <br>(Vesta Park only)</td></tr>";
+                htmlContent += $"                                                <tr><td><input type='checkbox' {(pir.ScrapAt == 9 ? "checked" : "")}><b style='margin-left: 5px;'>By Airfreight</b></td></tr>";
+                htmlContent += "                                        </table>";
+                htmlContent += "                                    </td>";
+                htmlContent += "                                    <td style='vertical-align: top;'>";
+                htmlContent += "                                        <table border='1' style='border-collapse: collapse; height: 100%; width: 100%;'>";
+                htmlContent += "                                                <tr><td style='padding-bottom: 5px'><b>NAME: </b></td></tr>";
+                htmlContent += "                                                <tr><td style='padding-bottom: 5px'><b>DATE: </b></td></tr>";
+                htmlContent += "                                                <tr><td style='padding-bottom: 80px; border-bottom: none;'><b>SIGNATURE: </b></td></tr>";
+                htmlContent += "                                        </table>";
+                htmlContent += "                                    </td>";
+                htmlContent += "                                </tr>";
+                htmlContent += "                            </table>";
+                htmlContent += "                    </td>";
+                htmlContent += "                </tr>";
+                htmlContent += "            </table>";
+                htmlContent += "        </div>";
+                htmlContent += "    </body>";
+                htmlContent += "</html>";
+
+                await CreatePDF(htmlContent);
+
+                return Ok();
             }
             catch (Exception ex)
             {
-                return Ok(ex.Message);
+                return BadRequest(ex.Message);
             }
         }
 
