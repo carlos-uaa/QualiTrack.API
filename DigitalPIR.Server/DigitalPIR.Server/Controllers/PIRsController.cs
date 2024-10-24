@@ -57,8 +57,10 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("CreatePDF")]
         public async Task<ActionResult> CreatePDF(string htmlContent)
         {
+
             try
             {
+                byte[] pdfBytes;
                 var pdfOptions = new PdfOptions
                 {
                     Format = PuppeteerSharp.Media.PaperFormat.A4,
@@ -75,9 +77,16 @@ namespace DigitalPIR.Server.Controllers
                     {
                         await page.SetContentAsync(htmlContent);
                         await page.PdfAsync($"pir{DateTime.Now.ToString("dd-MM-yyyy")}.pdf", pdfOptions);
+                        pdfBytes= await page.PdfDataAsync();
+
+
                     }
                 }
-                return Ok();
+
+                return File(pdfBytes, "application/pdf", $"pir{DateTime.Now.ToString("dd-MM-yyyy")}.pdf");
+
+
+                //return Ok();
             }
             catch (Exception ex)
             {
@@ -92,10 +101,13 @@ namespace DigitalPIR.Server.Controllers
         {
             try
             {
+                List<ResourceUri> copyImgMax = new List<ResourceUri>();
                 PIR pir = await _context.PIR.Include(p => p.Parts).ThenInclude(p => p.PartInfo).Include(p => p.MadeBy).ThenInclude(u => u.UserType).Include(p => p.Staff).ThenInclude(u => u.UserType)
                     .Include(p => p.Supplier).Include(p => p.Model).Include(p => p.TotalTally).FirstOrDefaultAsync(p => p.PIRID == idPIR);
 
-                if(pir == null )
+                var imgsPir = await _context.ResourceUris.Where(p => p.Id == idPIR && p.type != "vdo").ToListAsync();
+
+                if (pir == null )
                 {
                     return NotFound();
                 }
@@ -235,6 +247,47 @@ namespace DigitalPIR.Server.Controllers
 
                 htmlContent += "</tr>";
 
+                htmlContent += " <tr>";
+                htmlContent += "<td colspan='8'>";
+                htmlContent += "<div style='text-align: center; padding: 10px 0px; display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 20px; margin: 0px 40px;'>";
+
+
+               
+
+                if (imgsPir.Count > 0 && imgsPir.Count < 6)
+                {
+                    foreach (var img in imgsPir)
+                    {
+                        img.Uri.Replace("\\", "/");
+                        htmlContent += $"<img src='{img.Uri}'  style='width: 350px; height: 200px;' >";
+                    }
+                }
+                else
+                {
+                    if (imgsPir.Count > 6)
+                    {
+
+                        for (int i = 0; i < 6; i++)
+                        {
+                            copyImgMax.Add(imgsPir[i]);
+                        }
+
+                        foreach (var img in copyImgMax)
+                        {
+                            img.Uri.Replace("\\", "/");
+                            htmlContent += $"<img src='{img.Uri}'  style='width: 350px; height: 200px;' >";
+                        }
+                    }
+                }
+
+
+
+
+
+                htmlContent += "</div>";
+                htmlContent += "</td>";
+                htmlContent += "</tr>";
+
 
                 htmlContent += "</table>";
                 htmlContent += "</div>";
@@ -263,7 +316,7 @@ namespace DigitalPIR.Server.Controllers
                 PIR pir = await _context.PIR.Include(p => p.Parts).ThenInclude(p => p.PartInfo).Include(p => p.MadeBy).ThenInclude(u => u.UserType).Include(p => p.Staff).ThenInclude(u => u.UserType)
                     .Include(p => p.Supplier).Include(p => p.Model).Include(p => p.CompanyStaff).Include(p => p.TotalTally).FirstOrDefaultAsync(p => p.PIRID == idPIR);
 
-                
+                var imgsPir = await _context.ResourceUris.Where(p => p.Id == idPIR && p.type != "vdo").ToListAsync();
 
                 if (pir == null)
                 {
@@ -403,16 +456,43 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "                <tr>";
                 htmlContent += "                    <td colspan='10'>";
                 htmlContent += "                        <div style='text-align: center; padding: 10px 0px; display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 20px; margin: 0px 40px;'>";
-                htmlContent += $"                            <img src='https://localhost:7225/Resources/PT2410-0001\Screenshot 2024-07-19 153046.png'  style='width: 350px; height: 200px;' >";
-                htmlContent += "                            <img src='https://th.bing.com/th/id/OIP.ucAWlIig2Nm6xyqQ3xsMvQHaB2?w=319&h=87&c=7&r=0&o=5&dpr=1.3&pid=1.7'  style='width: 350px; height: 200px;' >";
-                htmlContent += "                            <img src='https://th.bing.com/th/id/OIP.ucAWlIig2Nm6xyqQ3xsMvQHaB2?w=319&h=87&c=7&r=0&o=5&dpr=1.3&pid=1.7'  style='width: 350px; height: 200px;' >";
-                htmlContent += "                            <img src='https://th.bing.com/th/id/OIP.ucAWlIig2Nm6xyqQ3xsMvQHaB2?w=319&h=87&c=7&r=0&o=5&dpr=1.3&pid=1.7'  style='width: 350px; height: 200px;' >";
-                htmlContent += "                            <img src='https://th.bing.com/th/id/OIP.ucAWlIig2Nm6xyqQ3xsMvQHaB2?w=319&h=87&c=7&r=0&o=5&dpr=1.3&pid=1.7'  style='width: 350px; height: 200px;' >";
-                htmlContent += "                            <img src='https://th.bing.com/th/id/OIP.ucAWlIig2Nm6xyqQ3xsMvQHaB2?w=319&h=87&c=7&r=0&o=5&dpr=1.3&pid=1.7'  style='width: 350px; height: 200px;' >";
-                htmlContent += "                        </div>";
+
+
+                List<ResourceUri> copyImgMax = new List<ResourceUri>();
+
+                if (imgsPir.Count > 0 && imgsPir.Count<6) {
+                    foreach (var img in imgsPir)
+                    {
+                        img.Uri.Replace("\\", "/");
+                        htmlContent += $"<img src='{img.Uri}'  style='width: 350px; height: 200px;' >";
+                    }
+                }
+                else
+                {
+                    if (imgsPir.Count > 6)
+                    {
+
+                        for (int i = 0; i < 6; i++)
+                        {
+                            copyImgMax.Add(imgsPir[i]);
+                        }
+
+                        foreach (var img in copyImgMax)
+                        {
+                            img.Uri.Replace("\\", "/");
+                            htmlContent += $"<img src='{img.Uri}'  style='width: 350px; height: 200px;' >";
+                        }
+                    }
+                }
+
+
+
+
+
+                htmlContent += "                    </div>";
                 htmlContent += "                    </td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr style='text-align: center;'>";
+                htmlContent += "                    </tr>";
+                htmlContent += "                    <tr style='text-align: center;'>";
                 htmlContent += "                    <td><b>DAIMLER PART NUMBER</b></td>";
                 htmlContent += "                    <td><b>COMPAS PART NUMBER</b></td>";
                 htmlContent += "                    <td colspan='2'><b>PART NAME</b></td>";
