@@ -41,5 +41,8 @@
     <Folder Include="uploads\documentation\CDCP\" />
     <Folder Include="uploads\fPartsEvidence\" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="wwwroot\Imgs\LogoResource.jpeg" />
+  </ItemGroup>
 
 </Project>

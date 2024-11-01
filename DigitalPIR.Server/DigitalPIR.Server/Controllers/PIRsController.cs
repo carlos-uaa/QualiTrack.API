@@ -67,19 +67,26 @@ namespace DigitalPIR.Server.Controllers
                 using (var browser = await Puppeteer.LaunchAsync(new LaunchOptions
                 {
                     Headless = true,
-                    ExecutablePath = @".\cache\Chrome\Win64-121.0.6167.85\chrome-win64\chrome.exe"
+                    //ExecutablePath = @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                    ExecutablePath = @".\cache\Chrome\Win64-121.0.6167.85\chrome-win64\chrome.exe",
+                    Args = new[]
+                    {
+                        "--disable-gpu",
+                        "--no-sandbox",
+                        "--disable-dev-shm-usage",
+                        "--disable-setuid-sandbox",
+                        "--disable-extensions",
+                        "--disable-software-rasterizer",
+                        "--no-first-run",
+                        "--no-zygote"
+                    }
                 }))
                 {
                     using (var page = await browser.NewPageAsync())
                     {
-                        //await page.SetContentAsync(htmlContent);
-                        //await page.PdfAsync($"pir{DateTime.Now.ToString("dd-MM-yyyy")}.pdf", pdfOptions);
-                        //pdfBytes= await page.PdfDataAsync();
-                        //await browser.CloseAsync();
-
                         await page.SetContentAsync(htmlContent);
-                        pdfBytes = await page.PdfDataAsync(pdfOptions); // Genera el PDF en un byte array
-                        await browser.CloseAsync();
+                        pdfBytes = await page.PdfDataAsync(pdfOptions);
+                        await page.CloseAsync();
                     }
                 }
 
@@ -87,6 +94,8 @@ namespace DigitalPIR.Server.Controllers
             }
             catch (Exception ex)
             {
+                throw(ex);
+                Console.WriteLine(ex.ToString() + ex.InnerException);
                 byte[] pdfBytes = new byte[0];
                 return pdfBytes;
             }
@@ -107,6 +116,8 @@ namespace DigitalPIR.Server.Controllers
                 {
                     return NotFound();
                 }
+
+                ResourceUri logoimg = await _context.ResourceUris.FirstOrDefaultAsync(R => R.Uri.Contains("Imgs"));
 
                 // PdfPage page = data.AddPage();
                 string htmlContent = "<!DOCTYPE html>";
@@ -160,8 +171,8 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "";
                 htmlContent += "    .report__logo {";
                 htmlContent += "      position: absolute;";
-                htmlContent += "      left: 10px;";
-                htmlContent += "      top: 4px;";
+                htmlContent += "      left: 0px;";
+                htmlContent += "      top: 6px;";
                 htmlContent += "    }";
                 htmlContent += "";
                 htmlContent += "    .report__logo img {";
@@ -169,7 +180,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "    }";
                 htmlContent += "";
                 htmlContent += "    .report__title {";
-                htmlContent += "      margin: 16px 0;";
+                htmlContent += "      margin: 23px 0;";
                 htmlContent += "      font-weight: 800;";
                 htmlContent += "    }";
                 htmlContent += "";
@@ -276,14 +287,39 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "    .report__row.report__row--area-detected {";
                 htmlContent += "      grid-column: span 2;";
                 htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__information {";
+                htmlContent += "        overflow: hidden;";
+                htmlContent += "        text-overflow: ellipsis;";
+                htmlContent += "        white-space: nowrap;";
+                htmlContent += "    }";
                 htmlContent += "  </style>";
                 htmlContent += "  <body>";
                 htmlContent += "    <section class='report'>";
                 htmlContent += "      <div class='report__header'>";
                 htmlContent += "        <div class='report__logo'>";
-                htmlContent += "          <img src='https://th.bing.com/th/id/OIP.ucAWlIig2Nm6xyqQ3xsMvQHaB2?w=319&h=87&c=7&r=0&o=5&dpr=1.3&pid=1.7' alt='Company Logo' />";
+                htmlContent += $"          <img src='{logoimg.Uri}' alt='Company Logo'/>";
                 htmlContent += "        </div>";
                 htmlContent += "        <h1 class='report__title'>PARTS QUALITY DEFECT REPORT</h1>";
+                htmlContent += "        <table border='2' style='position: absolute; right: -0.1rem; width: 28%; border-collapse: collapse;'>";
+                htmlContent += "          <tr>";
+                htmlContent += "            <th colspan='2' style='font-size: 1.2em; text-align: center;'>Rev</th>";
+                htmlContent += "          </tr>";
+                htmlContent += "          <tr>";
+                htmlContent += "            <td style='width: 50%; padding: 4.7px 0px; text-align: center; border-bottom: 2px #000000;'>";
+                htmlContent += "              <div style='border-bottom: 1px solid #000; padding-bottom: 4px; margin-bottom: 4px;'>";
+                htmlContent += "                <h4><b>Última Revisión:</b></h4>";
+                htmlContent += "              </div>";
+                htmlContent += "              <h4><b>Proxima Revisión:</b></h4>";
+                htmlContent += "            </td>";
+                htmlContent += "            <td style='width: 50%; padding: 4.7px 0px; text-align: center; border-bottom: 2px #000000;'>";
+                htmlContent += "              <div style='border-bottom: 1px solid #000; padding-bottom: 4px; margin-bottom: 4px;'>";
+                htmlContent += "                <h5 class='report__information'></h5>";
+                htmlContent += "              </div>";
+                htmlContent += "              <h5 class='report__information'></h5>";
+                htmlContent += "            </td>";
+                htmlContent += "          </tr>";
+                htmlContent += "        </table>";
                 htmlContent += "      </div>";
                 htmlContent += "      <div class='report__table-body'>";
                 htmlContent += "        <div class='report__row report__row--control-number'>";
@@ -305,14 +341,28 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += $"            <input type='checkbox' name='continue' id='continue-checkbox' {(pir.Status == 1 ? "checked" : "")}/>";
                 htmlContent += "            CONTINUACION";
                 htmlContent += "          </h2>";
-                htmlContent += "          <div class='report__information'>XXX</div>";
+                                        if(pir.Status == 1)
+                                        {
+                htmlContent += $"            <div class='report__information'>{pir.PreviousPIR}</div>";
+                                        }
+                                        else
+                                        {
+                htmlContent += "            <div class='report__information'></div>";
+                                        }
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--recurrent'>";
                 htmlContent += "          <h2 class='report__row-title'>";
                 htmlContent += $"            <input type='checkbox' name='recurrent' id='recurrent-checkbox' {(pir.Status == 2 ? "checked" : "")}/>";
                 htmlContent += "            RECURRENT";
                 htmlContent += "          </h2>";
-                htmlContent += "          <div class='report__information'>XXX</div>";
+                                        if (pir.Status == 2)
+                                        {
+                htmlContent += $"            <div class='report__information'>{pir.PreviousPIR}</div>";
+                                        }
+                                        else
+                                        {
+                htmlContent += "            <div class='report__information'></div>";
+                                        }
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--date'>";
                 htmlContent += "          <h2 class='report__row-title'>FECHA</h2>";
@@ -338,7 +388,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--group'>";
                 htmlContent += "          <h2 class='report__row-title'>GRUPO</h2>";
-                htmlContent += "          <div class='report__information'></div>";
+                htmlContent += "          <div class='report__information'>1</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--staff'>";
                 htmlContent += "          <h2 class='report__row-title'>STAFF</h2>";
@@ -546,135 +596,552 @@ namespace DigitalPIR.Server.Controllers
                     return NotFound();
                 }
 
+                ResourceUri logoimg = await _context.ResourceUris.FirstOrDefaultAsync(R => R.Uri.Contains("Imgs"));
+
                 string htmlContent = "<!DOCTYPE html>";
-                htmlContent += "<html>";
-                htmlContent += "    ";
-                htmlContent += "        ";
-                htmlContent += "    <body>";
-                htmlContent += "        <div style='padding: 50px; width: 1100px;'>";
-                htmlContent += "            <table style='border-collapse: collapse;  width: 100%; font-family: Calibri !important; ' border='1' >";
-                htmlContent += "                <tr>";
-                htmlContent += "                    <td colspan='6' rowspan='3'>";
-                htmlContent += "                    <div style='display: flex; flex-direction: row; align-items: center; width: 100%;'>";
-                htmlContent += "                        <img src='https://th.bing.com/th/id/OIP.ucAWlIig2Nm6xyqQ3xsMvQHaB2?w=319&h=87&c=7&r=0&o=5&dpr=1.3&pid=1.7'  style='width: 200px; height: 60px;' >";
-                htmlContent += "                        <div style='width: 100%; display: flex; flex-direction: row; align-items: center; justify-content: center;'>";
-                htmlContent += "                            <b style='font-size: 20px;'>PARTS INSPECTION REPORT (PIR) DAI</b>";
-                htmlContent += "                        </div>";
-                htmlContent += "                    </div>";
-                htmlContent += "                    </td>";
-                htmlContent += "                    <td colspan='4' style='text-align: center;'><b>REV 8</b></td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr>";
-                htmlContent += "                    <td colspan='2'><b>Ultima Revision</b></td>";
-                htmlContent += $"                    <td colspan='2' style='text-align: center;'>{pir.LastMoveDate.ToString("dd/MM/yyyy")}</td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr>";
-                htmlContent += "                    <td colspan='2'><b>Proxima Revision</b></td>";
-                htmlContent += $"                    <td colspan='2' style='text-align: center;'>{pir.LimitDate.ToString("dd/MM/yyyy")}</td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr style='text-align: center;'>";
-                htmlContent += "                    <td colspan='3' rowspan='2'><b style='font-size: 17px;'>Cooperation Manufacturing Plant Aguascalientes</b></td>";
-                htmlContent += "                    <td><b>CONTROL NUMBER</b></td>";
-                htmlContent += "                    <td rowspan='2'><b>STATUS OF PIR</b></td>";
-                htmlContent += $"                    <td rowspan='2'><input type='checkbox' {(pir.Status == 0 ? "checked" : "")}><b>NEW</b></td>";
-                htmlContent += $"                    <td><input type='checkbox' {(pir.Status == 1 ? "checked" : "")}><b>CONTINUATION</b></td>";
-                htmlContent += $"                    <td><input type='checkbox' {(pir.Status == 2 ? "checked" : "")}><b>RECURRENT</b></td>";
-                htmlContent += "                    <td colspan='2'><b>FECHA</b></td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr>";
-                htmlContent += $"                    <td style='text-align: center;'>{pir.ControlNumber}</td>";
-                                                    if(pir.Status == 1 && !string.IsNullOrEmpty(pir.PreviousPIR))
-                                                    {
-                htmlContent += $"                        <td style='text-align: center;'>{pir.PreviousPIR}</td>";
-                                                    }
-                                                    else
-                                                    {
-                htmlContent += "                        <td></td>";
-                                                    }
-                                                    if (pir.Status == 2 && !string.IsNullOrEmpty(pir.PreviousPIR))
-                                                    {
-                htmlContent += $"                       <td style='text-align: center;'>{pir.PreviousPIR}</td>";
-                                                    }
-                                                    else
-                                                    {
-                htmlContent += "                        <td></td>";
-                                                    }
-                htmlContent += $"                    <td colspan='2' style='text-align: center;'>{pir.Date.ToString("dd/MM/yyyy")}</td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr>";
-                htmlContent += "                    <td colspan='10' style='background-color: #1f4e78; height: 10px; padding: 10px;'></td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr style='text-align: center;'>";
-                htmlContent += "                    <td colspan='4'><b>COMPAS</b></td>";
-                htmlContent += "                    <td colspan='6'><b>SUPPLIER</b></td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr style='text-align: center;'>";
-                htmlContent += "                    <td></td>";
-                htmlContent += "                    <td colspan='2'><b>NAME</b></td>";
-                htmlContent += "                    <td><b>Position</b></td>";
-                htmlContent += "                    <td colspan='3'><b>NAME</b></td>";
-                htmlContent += "                    <td colspan='2'><b>KEY</b></td>";
-                htmlContent += "                    <td><b>COUNTRY</b></td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr>";
-                htmlContent += "                    <td><b>CREATED BY</b></td>";
-                htmlContent += $"                    <td colspan='2' style='text-align: center;'>{pir.MadeBy.DisplayName}</td>";
-                htmlContent += $"                    <td style='text-align: center;'>{pir.MadeBy.JobTitle}</td>";
-                htmlContent += $"                    <td colspan='3' style='text-align: center;'>{pir.Supplier.SupplierName}</td>";
-                htmlContent += $"                    <td colspan='2' style='text-align: center;'>{pir.Supplier.SupplierNumber}</td>";
-                htmlContent += $"                    <td style='text-align: center;'>{pir.Supplier.CountryCode}</td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr>";
-                htmlContent += "                    <td colspan='10' style='background-color: #1f4e78; height: 10px; padding: 10px;'></td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr style='text-align: center;'>";
-                htmlContent += "                    <td rowspan='2'><b>SQE STAFF</b></td>";
-                htmlContent += $"                    <td rowspan='2' >{pir.CompanyStaff.DisplayName}</td>";
-                htmlContent += "                    <td rowspan='2'><b>COMPAS STAFF</b></td>";
-                htmlContent += $"                    <td rowspan='2'>{pir.Staff.DisplayName}</td>";
-                htmlContent += "                    <td rowspan='2'><b>Inspection Detail at Table Below</b></td>";
-                htmlContent += "                    <td></td>";
-                htmlContent += "                    <td><b>INSPECTED</b></td>";
-                htmlContent += "                    <td><b>REPAIR</b></td>";
-                htmlContent += "                    <td><b>SCRAP</b></td>";
-                htmlContent += "                    <td><b>ACCEPTED</b></td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr>";
-                htmlContent += "                    <td><b>Total</b></td>";
-                htmlContent += $"                    <td style='text-align: center;'>{pir.TotalTally.Inspected}</td>";
-                htmlContent += $"                    <td style='text-align: center;'>{pir.TotalTally.Reworked_Scraped}</td>";
-                htmlContent += $"                    <td style='text-align: center;'>{pir.TotalTally.Rejected}</td>";
-                htmlContent += $"                    <td style='text-align: center;'>{pir.TotalTally.Accepted}</td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr>";
-                htmlContent += "                    <td colspan='10' style='background-color: #1f4e78; height: 10px; padding: 10px;'></td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr style='text-align: center;'>";
-                htmlContent += "                    <td colspan='7'><b>CONCERN</b></td>";
-                htmlContent += "                    <td colspan='3'><b>Area Detected</b></td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr>";
+                htmlContent += "<html lang='en'>";
+                htmlContent += "  <head>";
+                htmlContent += "    <meta charset='UTF-8' />";
+                htmlContent += "    <meta name='viewport' content='width=device-width, initial-scale=1.0' />";
+                htmlContent += "    <title>Document</title>";
+                htmlContent += "  </head>";
                 htmlContent += "";
-                htmlContent += $"                    <td colspan='7' style='text-align: center;'>{pir.DefectDescription}</td>";
-                htmlContent += $"                    <td colspan='3' style='text-align: center;'>{pir.Area}</td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr>";
-                htmlContent += "                    <td colspan='10' style='background-color: #1f4e78; height: 10px; padding: 10px;'></td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr style='text-align: center;'>";
-                htmlContent += "                    <td colspan='10'><b>EVIDENCE OF TECHNICAL ANALYSIS</b></td>";
-                htmlContent += "                </tr>";
-                htmlContent += "                <tr>";
-                htmlContent += "                    <td colspan='10'>";
-                htmlContent += "                        <div style='text-align: center; padding: 10px 0px; display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 20px; margin: 0px 40px;'>";
+                htmlContent += "  <style>";
+                htmlContent += "    * {";
+                htmlContent += "      margin: 0;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    body {";
+                htmlContent += "      margin-top: 50px;";
+                htmlContent += "      margin-left: 20px;";
+                htmlContent += "      margin-bottom: 50px;";
+                htmlContent += "      font-family: Calibri, sans-serif;";
+                htmlContent += "      justify-content: center;";
+                htmlContent += "      display: flex;";
+                htmlContent += "      position: relative;";
+                htmlContent += "      max-width: 845px;";
+                htmlContent += "      max-height: 1047px;";
+                htmlContent += "      width: 845px;";
+                htmlContent += "      height: 1047px;";
+                htmlContent += "      font-size: 12px;";
+                htmlContent += "      border: 2px solid black;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    h1 {";
+                htmlContent += "      font-size: 18px;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    h2 {";
+                htmlContent += "      font-size: 14px;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report {";
+                htmlContent += "      background: transparent;";
+                htmlContent += "      width: 100%;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    /* Table body */";
+                htmlContent += "    .report__table-body {";
+                htmlContent += "      display: grid;";
+                htmlContent += "      grid-template-columns: 10% 8% 8% 8% 8% 8% 8% 8% 8% 10% 8% 8%;";
+                htmlContent += "      position: relative;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row {";
+                htmlContent += "      border-bottom: 1px solid black;";
+                htmlContent += "      border-right: 1px solid black;";
+                htmlContent += "      display: grid;";
+                htmlContent += "      width: 100%;";
+                htmlContent += "      text-align: center;";
+                htmlContent += "      align-items: center;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row-title {";
+                htmlContent += "      display: flex;";
+                htmlContent += "      align-items: center;";
+                htmlContent += "      justify-content: center;";
+                htmlContent += "      padding: 3px 2px;";
+                htmlContent += "      border-bottom: 1px solid black;";
+                htmlContent += "      height: 10px;";
+                htmlContent += "      white-space: nowrap;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__subtitle {";
+                htmlContent += "      font-weight: 600;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__separator {";
+                htmlContent += "      background: #1f4e78;";
+                htmlContent += "      height: 20px;";
+                htmlContent += "      grid-column: span 12;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    /* HEADER */";
+                htmlContent += "    .report__row.report__row--header {";
+                htmlContent += "      grid-column: span 9;";
+                htmlContent += "      grid-row: span 3;";
+                htmlContent += "      display: flex;";
+                htmlContent += "      justify-content: center;";
+                htmlContent += "      align-items: center;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--header .report__title--header {";
+                htmlContent += "      margin-left: 15%;";
+                htmlContent += "      font-size: 22px;";
+                htmlContent += "      margin-top: 16px;";
+                htmlContent += "      margin-bottom: 16px;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row .report__logo {";
+                htmlContent += "      position: absolute;";
+                htmlContent += "      left: 0px;";
+                htmlContent += "      top: 5px;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row .report__logo img {";
+                htmlContent += "      width: 185px;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--revision {";
+                htmlContent += "      grid-column: span 3;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--last-revision {";
+                htmlContent += "      justify-content: left;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--next-revision {";
+                htmlContent += "      justify-content: left;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--date-string {";
+                htmlContent += "      grid-column: span 2;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    /* CONTROL NUMBER, STATUS, CONTINUATION, DATE */";
+                htmlContent += "    .report__row.report__row--coperation {";
+                htmlContent += "      grid-column: span 2;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--coperation h2 {";
+                htmlContent += "      border-bottom: 0;";
+                htmlContent += "      font-size: 12px;";
+                htmlContent += "      white-space: normal;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--control-number {";
+                htmlContent += "      grid-column: span 2;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--status {";
+                htmlContent += "      grid-column: span 1;";
+                htmlContent += "      display: flex;";
+                htmlContent += "      justify-content: center;";
+                htmlContent += "      gap: 4px;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--continuacion {";
+                htmlContent += "      grid-column: span 2;";
+                htmlContent += "      display: flex;";
+                htmlContent += "      justify-content: center;";
+                htmlContent += "      gap: 4px;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--recurrent {";
+                htmlContent += "      grid-column: span 2;";
+                htmlContent += "      display: flex;";
+                htmlContent += "      justify-content: center;";
+                htmlContent += "      gap: 4px;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--date {";
+                htmlContent += "      grid-column: span 2;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    /* COMPAS SUPPLIER */";
+                htmlContent += "    .report__row.report__row--compas {";
+                htmlContent += "      grid-column: span 5;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--supplier {";
+                htmlContent += "      grid-column: span 7;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    /* NAME, POSITION, KEY, COUNTRY */";
+                htmlContent += "    .report__row.report__row--created-by {";
+                htmlContent += "      grid-column: span 1;";
+                htmlContent += "      font-weight: 600;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--name {";
+                htmlContent += "      grid-column: span 2;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--position {";
+                htmlContent += "      grid-column: span 2;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--name-left {";
+                htmlContent += "      grid-column: span 4;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--key {";
+                htmlContent += "      grid-column: span 1;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--country {";
+                htmlContent += "      grid-column: span 2;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    /* SQE STAFF, COMPAS STAFF, INSPECTED, REPAIR  */";
+                htmlContent += "    .report__row.report__row--sqe-staff {";
+                htmlContent += "      grid-column: span 1;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--sqe-staff .report__row-title {";
+                htmlContent += "      border-bottom: 0;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--empty {";
+                htmlContent += "      grid-column: span 1;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--empty .report__row-title {";
+                htmlContent += "      border-bottom: 0;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--compas-staff {";
+                htmlContent += "      grid-column: span 1;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--compas-staff .report__row-title {";
+                htmlContent += "      border-bottom: 0;";
+                htmlContent += "      white-space: normal;";
+                htmlContent += "      height: auto;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--name-user {";
+                htmlContent += "      grid-column: span 2;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--inspection-detail {";
+                htmlContent += "      grid-column: span 2;";
+                htmlContent += "      font-size: 11px;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--total {";
+                htmlContent += "      grid-column: span 1;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--total .report__information {";
+                htmlContent += "      font-weight: 600;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--concern {";
+                htmlContent += "      grid-column: span 8;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--area-detected {";
+                htmlContent += "      grid-column: span 4;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--concern .report__information {";
+                htmlContent += "      min-height: 40px;";
+                htmlContent += "      display: flex;";
+                htmlContent += "      justify-content: center;";
+                htmlContent += "      align-items: center;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--area-detected .report__information {";
+                htmlContent += "      min-height: 40px;";
+                htmlContent += "      display: flex;";
+                htmlContent += "      justify-content: center;";
+                htmlContent += "      align-items: center;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--evidence {";
+                htmlContent += "      grid-column: span 12;";
+                htmlContent += "      border-bottom: 0;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--evidence .report__row-title {";
+                htmlContent += "      border-bottom: 0;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row-evidence-img {";
+                htmlContent += "      grid-column: span 12;";
+                htmlContent += "      display: grid;";
+                htmlContent += "      grid-template-columns: 50% 50%;";
+                htmlContent += "      row-gap: 1rem;";
+                htmlContent += "      height: 480px;";
+                htmlContent += "      padding-bottom: 5px;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row-evidence-img img {";
+                htmlContent += "      height: 150px;";
+                htmlContent += "      width: 350px;";
+                htmlContent += "      margin: auto;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    /* DAIMLER PART NUMBER, COMPAS PART, PART NAME */";
+                htmlContent += "";
+                htmlContent += "    .report__row.bottom .report__row-title {";
+                htmlContent += "      font-size: 12px;";
+                htmlContent += "      border-bottom: 0;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--daimler {";
+                htmlContent += "      grid-column: span 1;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--daimler .report__row-title {";
+                htmlContent += "      height: 100%;";
+                htmlContent += "      white-space: normal;";
+                htmlContent += "      font-size: 10px;";
+                htmlContent += "      border-bottom: 0;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--compas-part {";
+                htmlContent += "      grid-column: span 1;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--compas-part .report__row-title {";
+                htmlContent += "      height: 100%;";
+                htmlContent += "      white-space: normal;";
+                htmlContent += "      font-size: 10px;";
+                htmlContent += "      border-bottom: 0;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--part-name {";
+                htmlContent += "      grid-column: span 3;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--pdsn {";
+                htmlContent += "      grid-column: span 2;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--order {";
+                htmlContent += "      grid-column: span 1;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--inspected-b {";
+                htmlContent += "      grid-column: span 1;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--repair-b {";
+                htmlContent += "      grid-column: span 1;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--scrap-b {";
+                htmlContent += "      grid-column: span 1;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--accepted-b {";
+                htmlContent += "      grid-column: span 1;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.report__row--concept {";
+                htmlContent += "      grid-column: span 2;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--quantity {";
+                htmlContent += "      grid-column: span 3;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.report__row--part-disposition {";
+                htmlContent += "      grid-column: span 7;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__row.bottom.report__row--concept-count {";
+                htmlContent += "      grid-column: span 1;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.bottom.report__row--minutes {";
+                htmlContent += "      grid-column: span 2;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.bottom.report__row--data-boxes {";
+                htmlContent += "      grid-column: span 4;";
+                htmlContent += "      grid-row: span 6;";
+                htmlContent += "      display: grid;";
+                htmlContent += "      grid-template-columns: 48% 48%;";
+                htmlContent += "      justify-content: center;";
+                htmlContent += "      text-align: left;";
+                htmlContent += "    }";
+                htmlContent += "    .report__row.bottom.report__row--data-information {";
+                htmlContent += "      grid-column: span 3;";
+                htmlContent += "      grid-row: span 6;";
+                htmlContent += "      display: grid;";
+                htmlContent += "      align-items: normal;";
+                htmlContent += "      text-align: left;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .report__information {";
+                htmlContent += "        overflow: hidden;";
+                htmlContent += "        text-overflow: ellipsis;";
+                htmlContent += "        white-space: wrap;";
+                htmlContent += "    }";
+                htmlContent += "  </style>";
+                htmlContent += "  <body>";
+                htmlContent += "    <section class='report'>";
+                htmlContent += "      <div class='report__table-body'>";
+                htmlContent += "        <div class='report__row report__row--header'>";
+                htmlContent += "          <div class='report__logo'>";
+                htmlContent += $"            <img src='{logoimg.Uri}' alt='Company Logo' />";
+                htmlContent += "          </div>";
+                htmlContent += "          <h1 class='report__title report__title--header'>";
+                htmlContent += "            PARTS INSPECTION REPORT (PIR) DAI";
+                htmlContent += "          </h1>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--revision'>";
+                htmlContent += "          <div class='report__information'>Rev. </div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--last-revision'>";
+                htmlContent += "          <div class='report__information'>Ultima revision</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--date-string'>";
+                htmlContent += "          <div class='report__information'></div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--next-revision'>";
+                htmlContent += "          <div class='report__information'>Proxima revision</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--date-string'>";
+                htmlContent += "          <div class='report__information'></div>";
+                htmlContent += "        </div>";
+                htmlContent += "";
+                htmlContent += "        <!-- CONTROL NUMBER, STATUS, CONTINUATION, DATE -->";
+                htmlContent += "        <div class='report__row report__row--coperation'>";
+                htmlContent += "          <h2 class='report__row-title'>";
+                htmlContent += "            Cooperation Manufacturing Plant Aguascalientes";
+                htmlContent += "          </h2>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--control-number'>";
+                htmlContent += "          <h2 class='report__row-title'>CONTROL NUMBER</h2>";
+                htmlContent += $"          <div class='report__information'>{pir.ControlNumber}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--status-img'>Status of PIR</div>";
+                htmlContent += "        <div class='report__row report__row--status'>";
+                htmlContent += $"          <input type='checkbox' name='continue' id='continue-checkbox' {(pir.Status == 0 ? "checked" : "")}/>";
+                htmlContent += "          NEW";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--control-number'>";
+                htmlContent += "            <div class='report__row report__row--continuacion'>";
+                htmlContent += $"                <input type='checkbox' name='continue' id='continue-checkbox' {(pir.Status == 1 ? "checked" : "")}/>";
+                htmlContent += "                CONTINUACION";
+                htmlContent += "                </div>";
+                                        if(pir.Status == 1)
+                                        {
+                htmlContent += $"            <div class='report__information'>{pir.PreviousPIR}</div>";
+                                        }
+                                        else
+                                        {
+                htmlContent += "            <div class='report__information'></div>";
+
+                                        }
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--control-number'>";
+                htmlContent += "            <div class='report__row report__row--recurrent'>";
+                htmlContent += $"                <input type='checkbox' name='continue' id='continue-checkbox' {(pir.Status == 2 ? "checked" : "")}/>";
+                htmlContent += "                RECURRENT";
+                htmlContent += "                </div>";
+                                        if(pir.Status == 2)
+                                        {
+                htmlContent += $"            <div class='report__information'>{pir.PreviousPIR}</div>";
+                                        }
+                                        else
+                                        {
+                htmlContent += "            <div class='report__information'></div>";
+
+                                        }
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--date'>";
+                htmlContent += "          <h2 class='report__row-title'>DATE</h2>";
+                htmlContent += $"          <div class='report__information'>{pir.Date.ToString("dd/MM/yyyy")}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "";
+                htmlContent += "        <!-- SEPARATOR -->";
+                htmlContent += "        <div class='report__separator'></div>";
+                htmlContent += "";
+                htmlContent += "        <!-- COMPAS SUPPLIER -->";
+                htmlContent += "        <div class='report__row report__row--compas'>";
+                htmlContent += "          <h2 class='report__row-title'>COMPAS</h2>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--supplier'>";
+                htmlContent += "          <h2 class='report__row-title'>SUPPLIER</h2>";
+                htmlContent += "        </div>";
+                htmlContent += "";
+                htmlContent += "        <!-- NAME, POSITION, KEY, COUNTRY -->";
+                htmlContent += "        <div class='report__row report__row--created-by'>";
+                htmlContent += "          <h2 class='report__row-title'></h2>";
+                htmlContent += "          <div class='report__information'>CREATED BY</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--name'>";
+                htmlContent += "          <h2 class='report__row-title'>NAME</h2>";
+                htmlContent += $"          <div class='report__information'>{pir.MadeBy.DisplayName}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--position'>";
+                htmlContent += "          <h2 class='report__row-title'>POSITION</h2>";
+                htmlContent += $"          <div class='report__information'>{pir.MadeBy.JobTitle}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--name-left'>";
+                htmlContent += "          <h2 class='report__row-title'>NAME</h2>";
+                htmlContent += $"          <div class='report__information'>{pir.Supplier.SupplierName}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--key'>";
+                htmlContent += "          <h2 class='report__row-title'>KEY</h2>";
+                htmlContent += $"          <div class='report__information'>{pir.Supplier.SupplierNumber}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--country'>";
+                htmlContent += "          <h2 class='report__row-title'>COUNTRY</h2>";
+                htmlContent += $"          <div class='report__information'>{pir.Supplier.CountryCode}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "";
+                htmlContent += "        <!-- SEPARATOR -->";
+                htmlContent += "        <div class='report__separator'></div>";
+                htmlContent += "";
+                htmlContent += "        <!-- SQE STAFF, COMPAS STAFF, INSPECTED, REPAIR -->";
+                htmlContent += "        <div class='report__row report__row--sqe-staff'>";
+                htmlContent += "          <h2 class='report__row-title'>SQE STAFF</h2>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--empty'>";
+                htmlContent += $"          <div class='report__information'>{pir.CompanyStaff.DisplayName}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--compas-staff'>";
+                htmlContent += "          <h2 class='report__row-title'>COMPAS STAFF</h2>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--name-user'>";
+                htmlContent += $"          <div class='report__information'>{pir.Staff.DisplayName}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--inspection-detail'>";
+                htmlContent += "          <div class='report__information'>";
+                htmlContent += "            Inspection Detail at Table Below";
+                htmlContent += "          </div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--total'>";
+                htmlContent += "          <h2 class='report__row-title'></h2>";
+                htmlContent += "          <div class='report__information'>Total:</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--inspected'>";
+                htmlContent += "          <h2 class='report__row-title'>INSPECTED</h2>";
+                htmlContent += $"          <div class='report__information'>{pir.TotalTally.Inspected}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--repair'>";
+                htmlContent += "          <h2 class='report__row-title'>REPAIR</h2>";
+                htmlContent += $"          <div class='report__information'>{pir.TotalTally.Reworked_Scraped}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--scrap'>";
+                htmlContent += "          <h2 class='report__row-title'>SCRAP</h2>";
+                htmlContent += $"          <div class='report__information'>{pir.TotalTally.Rejected}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--accepted'>";
+                htmlContent += "          <h2 class='report__row-title'>ACCEPTED</h2>";
+                htmlContent += $"          <div class='report__information'>{pir.TotalTally.Accepted}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "";
+                htmlContent += "        <!-- SEPARATOR -->";
+                htmlContent += "        <div class='report__separator'></div>";
+                htmlContent += "";
+                htmlContent += "        <!-- CONCERN, AREA DETECTED-->";
+                htmlContent += "        <div class='report__row report__row--concern'>";
+                htmlContent += "          <h2 class='report__row-title'>CONCERN</h2>";
+                htmlContent += $"          <div class='report__information'>{pir.DefectDescription}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--area-detected'>";
+                htmlContent += "          <h2 class='report__row-title'>AREA DETECTED</h2>";
+                htmlContent += $"          <div class='report__information'>{pir.Area}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "";
+                htmlContent += "        <!-- SEPARATOR -->";
+                htmlContent += "        <div class='report__separator'></div>";
+                htmlContent += "";
+                htmlContent += "        <!-- EVIDENCE -->";
+                htmlContent += "        <div class='report__row report__row--evidence'>";
+                htmlContent += "          <h2 class='report__row-title'>EVIDENCE OF TECHNICAL ANALYSIS</h2>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row-evidence-img'>";
 
                 List<ResourceUri> copyImgMax = new List<ResourceUri>();
 
-                if (imgsPir.Count > 0 && imgsPir.Count<6) {
+                if (imgsPir.Count > 0 && imgsPir.Count < 6)
+                {
                     foreach (var img in imgsPir)
                     {
                         img.Uri.Replace("\\", "/");
-                        htmlContent += $"<img src='{img.Uri}'  style='width: 350px; height: 200px;' >";
+                        htmlContent += $"<img src='{img.Uri}'>";
                     }
                 }
                 else
@@ -690,109 +1157,166 @@ namespace DigitalPIR.Server.Controllers
                         foreach (var img in copyImgMax)
                         {
                             img.Uri.Replace("\\", "/");
-                            htmlContent += $"<img src='{img.Uri}'  style='width: 350px; height: 200px;' >";
+                            htmlContent += $"<img src='{img.Uri}'>";
                         }
                     }
                 }
 
-                htmlContent += "                    </div>";
-                htmlContent += "                    </td>";
-                htmlContent += "                    </tr>";
-                htmlContent += "                    <tr style='text-align: center;'>";
-                htmlContent += "                    <td><b>DAIMLER PART NUMBER</b></td>";
-                htmlContent += "                    <td><b>COMPAS PART NUMBER</b></td>";
-                htmlContent += "                    <td colspan='2'><b>PART NAME</b></td>";
-                htmlContent += "                    <td><b>PDSN/RAN/VIN</b></td>";
-                htmlContent += "                    <td><b>ORDER</b></td>";
-                htmlContent += "                    <td><b>INSPECTED</b></td>";
-                htmlContent += "                    <td><b>REPAIR</b></td>";
-                htmlContent += "                    <td><b>SCRAP</b></td>";
-                htmlContent += "                    <td><b>ACCEPTED</b></td>";
-                htmlContent += "                </tr>";
-                htmlContent += "";
-                                                foreach(var part in pir.Parts)
-                                                {
-                htmlContent += "                    <tr>";
-                htmlContent += $"                        <td style='text-align: center;'>{part.PartInfo.AditionalPartNumber}</td>";
-                htmlContent += $"                        <td style='text-align: center;'>{part.PartInfo.PartNumber}</td>";
-                htmlContent += $"                        <td style='text-align: center;' colspan='2'>{part.PartInfo.PartDescription}</td>";
-                htmlContent += $"                        <td style='text-align: center;'>{part.PDSN_RAN_VIN}</td>";
-                htmlContent += $"                        <td style='text-align: center;'>{part.Order}</td>";
-                htmlContent += $"                        <td style='text-align: center;'>{part.Tally.Inspected}</td>";
-                htmlContent += $"                        <td style='text-align: center;'>{part.Tally.Reworked_Scraped}</td>";
-                htmlContent += $"                        <td style='text-align: center;'>{part.Tally.Rejected}</td>";
-                htmlContent += $"                        <td style='text-align: center;'>{part.Tally.Accepted}</td>";
-                htmlContent += "                    </tr>";
-                                                }
-                htmlContent += "                <tr>";
-                htmlContent += "                    <td colspan='2' style='vertical-align: top; position: relative; padding: 0%;'>";
-                htmlContent += "                        <table border='1' style='border-collapse: collapse;   width: 100%;'>";
-                htmlContent += "                            <tr>";
-                htmlContent += "                                <td><b>CONCEPT</b></td>";
-                htmlContent += "                            </tr>";
-                htmlContent += "                            <tr>";
-                htmlContent += "                                <td style='padding: 10px;'><b>Inspection Fee</b></td>";
-                htmlContent += "                            </tr>";
-                htmlContent += "                            <tr>";
-                htmlContent += "                                <td style='padding: 10px;'><b>Rework Fee</b></td>";
-                htmlContent += "                            </tr>";
-                htmlContent += "                            <tr>";
-                htmlContent += "                                <td style='padding: 10px;'><b>Production ShutDown</b></td>";
-                htmlContent += "                            </tr>";
-                htmlContent += "                            <tr>";
-                htmlContent += "                                <td style='padding: 10px;'><b>Administrative Charge</b></td>";
-                htmlContent += "                            </tr>";
-                htmlContent += "                        </table>";
-                htmlContent += "                    </td>";
-                htmlContent += "                    <td colspan='2' style='vertical-align: top; position: relative; padding: 0%;  '>";
-                htmlContent += "                            <table border='1' style='border-collapse: collapse; width: 100%;'>";
-                htmlContent += "                                <tr><td colspan='2'><b>QUANTITY</b></td></tr>";
-                htmlContent += "                                <tr>";
-                htmlContent += $"                                    <td style='padding: 10px; text-align: center;'>{pir.InspectionTime}</td>";
-                htmlContent += "                                    <td style='padding: 10px;'><b>Minutes</b></td>";
-                htmlContent += "                                </tr>";
-                htmlContent += "                                <tr>";
-                htmlContent += $"                                    <td style='padding: 10px; text-align: center;'>{pir.ReworkTime}</td>";
-                htmlContent += "                                    <td style='padding: 10px;'><b>Minutes</b></td>";
-                htmlContent += "                                </tr>";
-                htmlContent += "                                <tr>";
-                htmlContent += $"                                    <td style='padding: 10px; text-align: center;'>{pir.ProductionShutdown}</td>";
-                htmlContent += "                                    <td style='padding: 10px;'><b>Minutes</b></td>";
-                htmlContent += "                                </tr>";
-                htmlContent += "                                <tr>";
-                htmlContent += $"                                    <td style='padding: 10px; text-align: center;'>{pir.AdministrativeCharge}</td>";
-                htmlContent += "                                    <td style='padding: 10px;'><b>Minutes</b></td>";
-                htmlContent += "                                </tr>";
-                htmlContent += "                            </table>";
-                htmlContent += "                    </td>";
-                htmlContent += "";
-                htmlContent += "                    <td colspan='6'>";
-                htmlContent += "                            <table border = '1' style = 'border-collapse: collapse; width: 100%;' > ";
-                htmlContent += "                                <tr><td colspan='2'><b>PART DISPOSITION</b></td></tr>";
-                htmlContent += "                                <tr>";
-                htmlContent += "                                    <td>";
-                htmlContent += "                                        <table>";
-                htmlContent += $"                                                <tr><td><input type='checkbox' {(pir.ScrapAt == 3 ? "checked" : "")}><b style='margin-left: 5px;'>Return By Truck</b></td> <td><input type='checkbox' {(pir.ScrapAt == 6 ? "checked" : "")}'><b style='margin-left: 5px;'>Return By Container</b> <br>(Overseas supplier only)</td></tr>";
-                htmlContent += $"                                                <tr><td><input type='checkbox' {(pir.ScrapAt == 4 ? "checked" : "")}><b style='margin-left: 5px;'>Pick Up By Supplier</b></td> <td><input type='checkbox' {(pir.ScrapAt == 7 ? "checked" : "")}'><b style='margin-left: 5px;'>Scrap At COMPAS</b> <br>(Overseas supplier only)</td></tr>";
-                htmlContent += $"                                                <tr><td><input type='checkbox' {(pir.ScrapAt == 5 ? "checked" : "")}><b style='margin-left: 5px;'>Shipping Account</b></td> <td><input type='checkbox' {(pir.ScrapAt == 8 ? "checked" : "")}'><b style='margin-left: 5px;'>By Dollies</b> <br>(Vesta Park only)</td></tr>";
-                htmlContent += $"                                                <tr><td><input type='checkbox' {(pir.ScrapAt == 9 ? "checked" : "")}><b style='margin-left: 5px;'>By Airfreight</b></td></tr>";
-                htmlContent += "                                        </table>";
-                htmlContent += "                                    </td>";
-                htmlContent += "                                    <td style='vertical-align: top;'>";
-                htmlContent += "                                        <table border='1' style='border-collapse: collapse; height: 100%; width: 100%;'>";
-                htmlContent += "                                                <tr><td style='padding-bottom: 5px'><b>NAME: </b></td></tr>";
-                htmlContent += "                                                <tr><td style='padding-bottom: 5px'><b>DATE: </b></td></tr>";
-                htmlContent += "                                                <tr><td style='padding-bottom: 80px; border-bottom: none;'><b>SIGNATURE: </b></td></tr>";
-                htmlContent += "                                        </table>";
-                htmlContent += "                                    </td>";
-                htmlContent += "                                </tr>";
-                htmlContent += "                            </table>";
-                htmlContent += "                    </td>";
-                htmlContent += "                </tr>";
-                htmlContent += "            </table>";
                 htmlContent += "        </div>";
-                htmlContent += "    </body>";
+                htmlContent += "";
+                htmlContent += "        <!-- DAIMLER PART NUMBER, COMPAS PART, PART NAME -->";
+                htmlContent += "        <div class='report__row bottom report__row--daimler'>";
+                htmlContent += "          <h2 class='report__row-title'>DAIMLER PART NUMBER</h2>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--compas-part'>";
+                htmlContent += "          <h2 class='report__row-title'>COMPAS PART NUMBER</h2>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--part-name'>";
+                htmlContent += "          <h2 class='report__row-title'>PART NAME</h2>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--pdsn'>";
+                htmlContent += "          <h2 class='report__row-title'>PDSN / RAN/ VIN</h2>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--order'>";
+                htmlContent += "          <h2 class='report__row-title'>ORDER</h2>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--inspected-b'>";
+                htmlContent += "          <h2 class='report__row-title'>INSPECTED</h2>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--repair-b'>";
+                htmlContent += "          <h2 class='report__row-title'>REPAIR</h2>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--scrap-b'>";
+                htmlContent += "          <h2 class='report__row-title'>SCRAP</h2>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--accepted-b'>";
+                htmlContent += "          <h2 class='report__row-title'>ACCEPTED</h2>";
+                htmlContent += "        </div>";
+                htmlContent += "";
+                                        foreach(var part in pir.Parts)
+                                        {
+                htmlContent += "        <!-- DATA -->";
+                htmlContent += "        <div class='report__row bottom report__row--daimler'>";
+                htmlContent += $"          <div class='report__information'>{part.PartInfo.AditionalPartNumber}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--compas-part'>";
+                htmlContent += $"          <div class='report__information'>{part.PartInfo.PartNumber}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--part-name'>";
+                htmlContent += $"          <div class='report__information'>{part.PartInfo.PartDescription}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--pdsn'>";
+                htmlContent += $"          <div class='report__information'>{part.PDSN_RAN_VIN}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--order'>";
+                htmlContent += $"          <div class='report__information'>{part.Order}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--inspected-b'>";
+                htmlContent += $"          <div class='report__information'>{part.Tally.Inspected}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--repair-b'>";
+                htmlContent += $"          <div class='report__information'>{part.Tally.Reworked_Scraped}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--scrap-b'>";
+                htmlContent += $"          <div class='report__information'>{part.Tally.Rejected}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--accepted-b'>";
+                htmlContent += $"          <div class='report__information'>{part.Tally.Accepted}</div>";
+                htmlContent += "        </div>";
+                                        }
+                htmlContent += "";
+                htmlContent += "        <!-- CONCEPT, QUANTITY , PARTS DISPOSITION-->";
+                htmlContent += "        <div class='report__row report__row--concept'>";
+                htmlContent += "          <h2 class='report__row-title'>CONCEPT</h2>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--quantity'>";
+                htmlContent += "          <h2 class='report__row-title'>QUANTITY</h2>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row report__row--part-disposition'>";
+                htmlContent += "          <h2 class='report__row-title'>PARTS DISPOSITION</h2>";
+                htmlContent += "        </div>";
+                htmlContent += "";
+                htmlContent += "        <!-- DATA CONCEPT -->";
+                htmlContent += "        <div class='report__row bottom report__row--concept'>";
+                htmlContent += "          <div class='report__information'>Inspection Fee</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--concept-count'>";
+                htmlContent += $"          <div class='report__information'>{pir.InspectionTime}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--minutes'>";
+                htmlContent += "          <div class='report__information'>Minutes</div>";
+                htmlContent += "        </div>";
+                htmlContent += "";
+                htmlContent += "        <div class='report__row bottom report__row--data-boxes'>";
+                htmlContent += "          <div class='report__box'>";
+                htmlContent += $"            <input type='checkbox' name=' id=' {(pir.ScrapAt == 3 ? "checked" : "")}/> Return by truck";
+                htmlContent += "          </div>";
+                htmlContent += "          <div class='report__box'>";
+                htmlContent += $"            <input type='checkbox' name=' id=' {(pir.ScrapAt == 6 ? "checked" : "")}/> Return by container";
+                htmlContent += "          </div>";
+                htmlContent += "          <div class='report__box'>";
+                htmlContent += $"            <input type='checkbox' name=' id=' {(pir.ScrapAt == 4 ? "checked" : "")}/> Pick up by supplier";
+                htmlContent += "          </div>";
+                htmlContent += "          <div class='report__box'>";
+                htmlContent += $"            <input type='checkbox' name=' id=' {(pir.ScrapAt == 7 ? "checked" : "")}/> Scrap at COMPAS";
+                htmlContent += "          </div>";
+                htmlContent += "          <div class='report__box'>";
+                htmlContent += $"            <input type='checkbox' name=' id=' {(pir.ScrapAt == 5 ? "checked" : "")}/> Shipping account";
+                htmlContent += "          </div>";
+                htmlContent += "          <div class='report__box'>";
+                htmlContent += $"            <input type='checkbox' name=' id=' {(pir.ScrapAt == 8 ? "checked" : "")}/> By dollies";
+                htmlContent += "          </div>";
+                htmlContent += "          <div class='report__box'>";
+                htmlContent += $"            <input type='checkbox' name=' id=' {(pir.ScrapAt == 9 ? "checked" : "")}/> By airfreight";
+                htmlContent += "          </div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--data-information'>";
+                htmlContent += "          <div class='report__information report__information--name'>";
+                htmlContent += "            <b>Name:</b> ";
+                htmlContent += "          </div>";
+                htmlContent += "          <div class='report__information report__information--date'>";
+                htmlContent += "            <b>Date:</b> ";
+                htmlContent += "          </div>";
+                htmlContent += "          <div class='report__information report__information--signature'>";
+                htmlContent += "            <b>Signature:</b> ";
+                htmlContent += "          </div>";
+                htmlContent += "        </div>";
+                htmlContent += "";
+                htmlContent += "        <div class='report__row bottom report__row--concept'>";
+                htmlContent += "          <div class='report__information'>Rework Fee</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--concept-count'>";
+                htmlContent += $"          <div class='report__information'>{pir.ReworkTime}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--minutes'>";
+                htmlContent += "          <div class='report__information'>Minutes</div>";
+                htmlContent += "        </div>";
+                htmlContent += "";
+                htmlContent += "        <div class='report__row bottom report__row--concept'>";
+                htmlContent += "          <div class='report__information'>Production Shutdown</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--concept-count'>";
+                htmlContent += $"          <div class='report__information'>{pir.ProductionShutdown}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--minutes'>";
+                htmlContent += "          <div class='report__information'>Minutes</div>";
+                htmlContent += "        </div>";
+                htmlContent += "";
+                htmlContent += "        <div class='report__row bottom report__row--concept'>";
+                htmlContent += "          <div class='report__information'>Administrative Charge</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--concept-count'>";
+                htmlContent += $"          <div class='report__information'>{pir.AdministrativeCharge}</div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--minutes' style='padding-bottom: 5px;'>";
+                htmlContent += "          <div class='report__information'>Minutes</div>";
+                htmlContent += "        </div>";
+                htmlContent += "";
+                htmlContent += "      </div>";
+                htmlContent += "    </section>";
+                htmlContent += "  </body>";
                 htmlContent += "</html>";
+
 
                 byte[] pdfBytes = await CreatePDF(htmlContent);
 
@@ -805,7 +1329,7 @@ namespace DigitalPIR.Server.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                return BadRequest(ex.Message + ex.InnerException);
             }
         }
 
@@ -2356,7 +2880,7 @@ namespace DigitalPIR.Server.Controllers
                     keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);
                     break;
                 case "mb_field":
-                    propExp = Expression.PropertyOrField(paramExp, "MadeBy");
+                    propExp = Expression.PropertyOrField(paramExp, "Staff");
                     var innerPropExp = Expression.PropertyOrField(propExp, "DisplayName");
                     convertedExp = Expression.Convert(innerPropExp, typeof(object));
                     keySelectorExp = Expression.Lambda<Func<T, object>>(convertedExp, paramExp);

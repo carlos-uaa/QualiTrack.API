@@ -112,6 +112,8 @@ app.UseStaticFiles();
 
 app.UseHttpsRedirection();
 
+app.UseStaticFiles();
+
 //app.UseStaticFiles();
 
 app.UseAuthorization();
