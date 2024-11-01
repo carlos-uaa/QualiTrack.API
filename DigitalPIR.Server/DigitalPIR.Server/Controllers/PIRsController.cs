@@ -67,8 +67,11 @@ namespace DigitalPIR.Server.Controllers
                 using (var browser = await Puppeteer.LaunchAsync(new LaunchOptions
                 {
                     Headless = true,
-                    //ExecutablePath = @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-                    ExecutablePath = @".\cache\Chrome\Win64-121.0.6167.85\chrome-win64\chrome.exe",
+                    //Prod
+                    ExecutablePath = @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                    
+                    //Dev
+                    //ExecutablePath = @".\cache\Chrome\Win64-121.0.6167.85\chrome-win64\chrome.exe",
                     Args = new[]
                     {
                         "--disable-gpu",
