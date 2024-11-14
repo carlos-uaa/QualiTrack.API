@@ -29,6 +29,7 @@ namespace DigitalPIR.Server.DTOs
         public SuppPirResp? Supplier { get; set; }
         public NGTicket? Ticket { get; set; }
         public VehicleModel? Model { get; set; }
+        public int LocalizationType { get; set; }
     }
 
     public class UsrPirResp

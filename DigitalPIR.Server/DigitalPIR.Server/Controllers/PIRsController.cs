@@ -72,6 +72,7 @@ namespace DigitalPIR.Server.Controllers
                     
                     //Dev
                     //ExecutablePath = @".\cache\Chrome\Win64-121.0.6167.85\chrome-win64\chrome.exe",
+
                     Args = new[]
                     {
                         "--disable-gpu",
@@ -292,6 +293,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "    }";
                 htmlContent += "";
                 htmlContent += "    .report__information {";
+                htmlContent += "        font-size: 8px !important;";
                 htmlContent += "        overflow: hidden;";
                 htmlContent += "        text-overflow: ellipsis;";
                 htmlContent += "        white-space: nowrap;";
@@ -954,6 +956,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "    }";
                 htmlContent += "";
                 htmlContent += "    .report__information {";
+                htmlContent += "        font-size: 8px !important;";
                 htmlContent += "        overflow: hidden;";
                 htmlContent += "        text-overflow: ellipsis;";
                 htmlContent += "        white-space: wrap;";
@@ -1383,7 +1386,8 @@ namespace DigitalPIR.Server.Controllers
                             Ticket = s.Ticket,
                             Model = s.Model,
                             _3rdLevelEscalation = s._3rdLevelEscalation,
-                            _3rdLevelEscalationDate = s._3rdLevelEscalationDate
+                            _3rdLevelEscalationDate = s._3rdLevelEscalationDate,
+                            LocalizationType = s.LocalizationType
                         }).ToListAsync();
             
             return Ok(new PirPaginationDto
@@ -1449,7 +1453,8 @@ namespace DigitalPIR.Server.Controllers
                         LastMoveDate = s.LastMoveDate,
                         Ticket = s.Ticket,
                         _3rdLevelEscalation = s._3rdLevelEscalation,
-                        _3rdLevelEscalationDate = s._3rdLevelEscalationDate
+                        _3rdLevelEscalationDate = s._3rdLevelEscalationDate,
+                        LocalizationType = s.LocalizationType
                     })
                     .ToListAsync();
                 Total += temp.Count;
@@ -1501,7 +1506,8 @@ namespace DigitalPIR.Server.Controllers
                             LastMoveDate = s.LastMoveDate,
                             Ticket = s.Ticket,
                             _3rdLevelEscalation = s._3rdLevelEscalation,
-                            _3rdLevelEscalationDate = s._3rdLevelEscalationDate
+                            _3rdLevelEscalationDate = s._3rdLevelEscalationDate,
+                            LocalizationType = s.LocalizationType
                         }).ToListAsync();
 
                     Total += temp2.Count;
@@ -1548,7 +1554,8 @@ namespace DigitalPIR.Server.Controllers
                             LastMoveDate = s.LastMoveDate,
                             Ticket = s.Ticket,
                             _3rdLevelEscalation = s._3rdLevelEscalation,
-                            _3rdLevelEscalationDate = s._3rdLevelEscalationDate
+                            _3rdLevelEscalationDate = s._3rdLevelEscalationDate,
+                            LocalizationType = s.LocalizationType
                         }).ToListAsync();
 
                     Total += temp3.Count;
@@ -1596,7 +1603,8 @@ namespace DigitalPIR.Server.Controllers
                                 LastMoveDate = s.LastMoveDate,
                                 Ticket = s.Ticket,
                                 _3rdLevelEscalation = s._3rdLevelEscalation,
-                                _3rdLevelEscalationDate = s._3rdLevelEscalationDate
+                                _3rdLevelEscalationDate = s._3rdLevelEscalationDate,
+                                LocalizationType = s.LocalizationType
                             }).ToListAsync();
 
                         Total += temp1.Count;
@@ -1653,7 +1661,8 @@ namespace DigitalPIR.Server.Controllers
                             LastMoveDate = s.LastMoveDate,
                             Ticket = s.Ticket,
                             _3rdLevelEscalation = s._3rdLevelEscalation,
-                            _3rdLevelEscalationDate = s._3rdLevelEscalationDate
+                            _3rdLevelEscalationDate = s._3rdLevelEscalationDate,
+                            LocalizationType = s.LocalizationType
                         }).ToListAsync();
 
             return Ok(new PirPaginationDto
@@ -1878,6 +1887,37 @@ namespace DigitalPIR.Server.Controllers
             }
 
             return action;
+        }
+
+        [HttpGet("LocalizationInformation/{pirid}", Name = "getLocInfo")]
+        public async Task<ActionResult<LocalizationInformation>> GetLocalizationData(int pirid)
+        {
+            LocalizationInformation locinfo = await _context.LocalizationInformation.Where(l => l.IsActive == true).FirstOrDefaultAsync(l => l.PIRID == pirid);
+
+            if (locinfo == null)
+                return null;
+
+            return locinfo;
+        }
+
+        [HttpPost("CreateLocalizationInformation")]
+        public async Task<ActionResult> CreateLocalizationInformation(LocalizationInformation locinfo)
+        {
+            if (locinfo == null)
+                return BadRequest();
+
+            LocalizationInformation info = new LocalizationInformation {
+                PIRID = locinfo.PIRID,
+                Floor = locinfo.Floor,
+                Shelf = locinfo.Shelf,
+                Level = locinfo.Level,
+                Box = locinfo.Box,
+                TRP = locinfo.TRP
+            };
+
+            _context.Add(info);
+            await _context.SaveChangesAsync();
+            return Ok();
         }
 
         [HttpPost("ActionHistory")]
@@ -2391,16 +2431,54 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
+        [HttpPut("UpdateLocalizationInformation")]
+        public async Task<ActionResult> UpdateLocalizationInformation(LocalizationInformation locinfo)
+        {
+            if (locinfo == null)
+                return BadRequest();
+
+            LocalizationInformation info = new LocalizationInformation
+            {
+                ID = locinfo.ID,
+                PIRID = locinfo.PIRID,
+                Floor = locinfo.Floor,
+                Shelf = locinfo.Shelf,
+                Level = locinfo.Level,
+                Box = locinfo.Box,
+                TRP = locinfo.TRP
+            };
+
+            _context.Entry(info).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            return Ok();
+        }
+
         [EnableCors]
         [HttpPatch]
         public async Task<ActionResult> ChangeState(PatchPirState request)
         {
             var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
             pir.Status = request.state;
-            if((request.state == 1 || request.state == 2) && !string.IsNullOrEmpty(request.CtrlNmbr))
+            if ((request.state == 1 || request.state == 2) && !string.IsNullOrEmpty(request.CtrlNmbr))
             {
                 pir.PreviousPIR = request.CtrlNmbr;
             }
+
+            _context.Entry(pir).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            return Ok();
+        }
+
+        [EnableCors]
+        [HttpPatch("SetLocalizationType")]
+        public async Task<ActionResult> SetLocalizationType(int PIRID, int locType)
+        {
+            var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == PIRID);
+
+            if(pir == null) 
+                return NotFound();
+
+            pir.LocalizationType = locType;
 
             _context.Entry(pir).State = EntityState.Modified;
             await _context.SaveChangesAsync();
@@ -2797,6 +2875,15 @@ namespace DigitalPIR.Server.Controllers
             _context.Remove(pir);
             await _context.SaveChangesAsync();
 
+            return Ok();
+        }
+
+        [HttpDelete("DeleteLocalizationInfo/{id}")]
+        public async Task<ActionResult> DeleteLocalizationInfo(int pirid)
+        {
+            LocalizationInformation locinfo = await _context.LocalizationInformation.FirstOrDefaultAsync(p => p.PIRID == pirid);
+
+            _context.Remove(locinfo);
             return Ok();
         }
 

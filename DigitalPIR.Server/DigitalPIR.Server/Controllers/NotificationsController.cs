@@ -131,14 +131,14 @@ namespace DigitalPIR.Server.Controllers
                                 try
                                 {
 
-                                    //emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                                    //emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
-                                    //emailMessage.Subject = "DigitalPIR@no-reply.com";
-                                    //emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n {NotiMessage}" };
-                                    //client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                                    //client.Send(emailMessage);
-                                    //client.Disconnect(true);
-                                    //client.Dispose();
+                                    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                                    emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+                                    emailMessage.Subject = "DigitalPIR@no-reply.com";
+                                    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n {NotiMessage}" };
+                                    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                                    client.Send(emailMessage);
+                                    client.Disconnect(true);
+                                    client.Dispose();
 
                                 }
                                 catch (Exception ex)
@@ -170,7 +170,7 @@ namespace DigitalPIR.Server.Controllers
                                 TargetRelation = pir.PIRID,
                                 NotificationType = "LimitDate",
                                 Message = $"The PIR {pir.ControlNumber} exceeded the deadline in the status {FollowStatus}",
-                                Staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == pir.MadeBy.UserID),
+                                Staff = await context.Users.Include(u => u.Superiror).FirstOrDefaultAsync(u => u.UserID == pir.MadeBy.UserID),
                                 IsAccepted = false,
                                 EntryDate = DateTime.Now
 
@@ -181,14 +181,14 @@ namespace DigitalPIR.Server.Controllers
                                 try
                                 {
 
-                                    //emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                                    //emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
-                                    //emailMessage.Subject = "DigitalPIR@no-reply.com";
-                                    //emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n {NotiMessage}" };
-                                    //client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                                    //client.Send(emailMessage);
-                                    //client.Disconnect(true);
-                                    //client.Dispose();
+                                    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                                    emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
+                                    emailMessage.Subject = "DigitalPIR@no-reply.com";
+                                    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n {NotiMessage}" };
+                                    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                                    client.Send(emailMessage);
+                                    client.Disconnect(true);
+                                    client.Dispose();
 
                                 }
                                 catch (Exception ex)
@@ -203,33 +203,38 @@ namespace DigitalPIR.Server.Controllers
                         context.Notifications.Add(_noti);
                         await context.SaveChangesAsync();
 
+                        if(_noti.Staff.Superiror != null && _noti.Staff.Superiror.UserID > 0) 
+                        {
+                            await NotifySuperior(_noti.Staff.Superiror.UserID, _noti);
+                        }
+
                         pir.OutOfLimitNotified = true;
 
                         context.PIR.Entry(pir).State = EntityState.Modified;
                         await context.SaveChangesAsync();
                         notified++;
 
-                        if (await ValidateEmail(_noti.Staff.Email))
-                        {
-                            try
-                            {
+                        //if (await ValidateEmail(_noti.Staff.Email))
+                        //{
+                        //    try
+                        //    {
 
-                                //emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                                //emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
-                                //emailMessage.Subject = "DigitalPIR@no-reply.com";
-                                //emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n\n {NotiMessage}" };
-                                //client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                                //client.Send(emailMessage);
-                                //client.Disconnect(true);
-                                //client.Dispose();
+                        //        emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                        //        emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+                        //        emailMessage.Subject = "DigitalPIR@no-reply.com";
+                        //        emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n\n {NotiMessage}" };
+                        //        client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                        //        client.Send(emailMessage);
+                        //        client.Disconnect(true);
+                        //        client.Dispose();
 
-                            }
-                            catch (Exception ex)
-                            {
-                                Console.WriteLine(ex);
-                                statusCode = 206; resultMessage = $"Connection failed: {ex.Message} \n {ex.StackTrace}";
-                            }
-                        }
+                        //    }
+                        //    catch (Exception ex)
+                        //    {
+                        //        Console.WriteLine(ex);
+                        //        statusCode = 206; resultMessage = $"Connection failed: {ex.Message} \n {ex.StackTrace}";
+                        //    }
+                        //}
                     }
                 }
             }
@@ -262,7 +267,7 @@ namespace DigitalPIR.Server.Controllers
                 MadeBy = notification.MadeBy,
                 TargetRelation = notification.TargetRelation,
                 NotificationType = notification.NotificationType,
-                Staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == notification.StaffId),
+                Staff = await context.Users.Include(u=> u.Superiror).FirstOrDefaultAsync(u => u.UserID == notification.StaffId),
                 IsAccepted = notification.IsAccepted,
                 EntryDate = notification.EntryDate
             };
@@ -312,6 +317,11 @@ namespace DigitalPIR.Server.Controllers
             context.Add(_noti);
             await context.SaveChangesAsync();
 
+            if (_noti.Staff.Superiror != null && _noti.Staff.Superiror.UserID > 0)
+            {
+                await NotifySuperior(_noti.Staff.Superiror.UserID, _noti);
+            }
+
             if (await ValidateEmail(_noti.Staff.Email)) 
             {
                 try
@@ -348,7 +358,7 @@ namespace DigitalPIR.Server.Controllers
 
             string NotiMessage = "";
 
-            staff = await context.Users.FirstOrDefaultAsync(u => u.UserID == notification.StaffId);
+            staff = await context.Users.Include(u => u.Superiror).FirstOrDefaultAsync(u => u.UserID == notification.StaffId);
 
             if (staff == null)
                 return NotFound();
@@ -418,6 +428,11 @@ namespace DigitalPIR.Server.Controllers
             context.Add(_noti);
             await context.SaveChangesAsync();
 
+            if (_noti.Staff.Superiror != null && _noti.Staff.Superiror.UserID > 0)
+            {
+                await NotifySuperior(_noti.Staff.Superiror.UserID, _noti);
+            }
+
             if (await ValidateEmail(staff.Email))
             {
                 try
@@ -455,11 +470,11 @@ namespace DigitalPIR.Server.Controllers
 
             if (template.position != null)
             {
-                users = await context.Users.Include(p => p.UserType).Where(p => p.UserType.Position == template.position).ToListAsync();
+                users = await context.Users.Include(p => p.UserType).Include(u => u.Superiror).Where(p => p.UserType.Position == template.position).ToListAsync();
             }
             else if (template.typeId != null)
             {
-                users = await context.Users.Include(p => p.UserType).Where(p => p.UserType.UserTypeID == template.typeId).ToListAsync();
+                users = await context.Users.Include(p => p.UserType).Include(u => u.Superiror).Where(p => p.UserType.UserTypeID == template.typeId).ToListAsync();
             }
             else
             {
@@ -531,6 +546,11 @@ namespace DigitalPIR.Server.Controllers
                         EntryDate = template.notification.EntryDate
                     };
                     context.Add(_noti);
+
+                    if (_noti.Staff.Superiror != null && _noti.Staff.Superiror.UserID > 0)
+                    {
+                        await NotifySuperior(_noti.Staff.Superiror.UserID, _noti);
+                    }
 
                     try
                     {
@@ -675,6 +695,62 @@ namespace DigitalPIR.Server.Controllers
             catch
             {
                 return false;
+            }
+        }
+
+        protected async Task NotifySuperior(int UserID, Notification notiOfSubordinate)
+        {
+            Models.Users Superior = await context.Users.FirstOrDefaultAsync(u => u.UserID == UserID);
+
+            if (Superior == null)
+                return;
+
+            var emailMessage = new MimeMessage();
+            var client = new SmtpClient();
+
+            Notification notiOfSuperior = new Notification
+            {
+                MadeBy = notiOfSubordinate.MadeBy,
+                TargetRelation = notiOfSubordinate.TargetRelation,
+                NotificationType = notiOfSubordinate.NotificationType,
+                Message = $"Your user {notiOfSubordinate.Staff.DisplayName} received a notification \"{notiOfSubordinate.Message}\"",
+                Staff = Superior,
+                IsAccepted = false,
+                EntryDate = DateTime.Now
+            };
+
+            context.Notifications.Add(notiOfSuperior);
+            await context.SaveChangesAsync();
+
+            string NotiMessage = $"Your user {notiOfSubordinate.Staff.DisplayName} received a notification \"{notiOfSubordinate.Message}\", you can check more in the DigitalPIR system \n" +
+                "Please log in into: 10.91.117.12/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact: Eric.MontanezValadez@compas-mx.com \r\n\r\n" +
+                "AVISO DE PRIVACIDAD: \r\nLos datos personales de los cuales Cooperation Manufacturing Plant Aguascalientes, S.A.P.I. de C.V. es responsable son procesados y manejados de conformidad " +
+                "con las disposiciones y principios aplicables de la Ley Federal de Protección de Datos Personales en Posesión de Particulares y su Reglamento. COMPAS tomará todas las medidas necesarias " +
+                "para proteger la información personal en los términos de dicha Ley. \r\nPara mayor información acerca del tratamiento y de los derechos que puede hacer valer, usted puede acceder al Aviso " +
+                "de Privacidad completo solicitándolo al correo electrónico: Data.Privacy@compas-mx.com  \r\n \r\nPRIVACY NOTICE: \r\nThe personal data of which Cooperation Manufacturing Plant Aguascalientes, " +
+                "S.A.P.I. de C.V. is responsible for, is processed and handled in accordance with the provisions and principles of the Data Protection Act and its Regulations. COMPAS will take all necessary " +
+                "measures to protect personal information in the terms established by the Act. \r\nFor more information about the treatment and rights that you may exercise, you can request our complete " +
+                "Privacy Notice to the email: Data.Privacy@compas-mx.com ";
+
+            if (await ValidateEmail(Superior.Email))
+            {
+                try
+                {
+
+                    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                    emailMessage.To.Add(MailboxAddress.Parse(Superior.Email));
+                    emailMessage.Subject = "DigitalPIR@no-reply.com";
+                    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {notiOfSuperior.MadeBy} \n\n {NotiMessage}" };
+                    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                    client.Send(emailMessage);
+                    client.Disconnect(true);
+                    client.Dispose();
+
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex.ToString());
+                }
             }
         }
     }
