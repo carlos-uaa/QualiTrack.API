@@ -85,6 +85,8 @@ namespace DigitalPIR.Server.Models.PIR_Models
 
         public Transport? Transport { get; set; }
         public NGTicket? Ticket { get; set; }
+
+        public int LocalizationType { get; set; } = 0;
     }
 
     [Owned]

@@ -77,6 +77,9 @@ namespace DigitalPIR.Server.Controllers
             foreach (var file in request.Files)
             {
                 dtTable = await GetDataTableFromExcel(file);
+                int counter = 0;
+                int updated = 0;
+                int added = 0;
 
                 foreach (var row in dtTable)
                 {
@@ -102,12 +105,25 @@ namespace DigitalPIR.Server.Controllers
                     _part.SupplierInfo = await context.Suppliers.FirstOrDefaultAsync(s => s.SupplierID == row.SupplierInfoID);
 
                     if (_part.PartID != 0)
+                    {
                         context.Update(_part);
+                        updated++;
+                    }
                     else
+                    {
                         context.Add(_part);
+                        added++;
+                    }
+                        
+
+                    counter++;
+                    Console.WriteLine(counter);
 
                 }
                 await context.SaveChangesAsync();
+                Console.WriteLine($"Parts Added: {added}");
+                Console.WriteLine($"Parts Updated: {updated}");
+                Console.WriteLine($"Total Parts: {updated}");
             }
 
             this.users = null;
@@ -852,7 +868,7 @@ namespace DigitalPIR.Server.Controllers
                     //Loop through the Worksheet rows.
                     bool firstRow = true;
 
-                    foreach (IXLRow row in workSheet.Rows())
+                    foreach (IXLRow row in workSheet.RowsUsed())
                     {
                         //Use the first row to add columns to DataTable.
                         if (firstRow)
@@ -960,8 +976,8 @@ namespace DigitalPIR.Server.Controllers
                                         {
                                             var muta = new Models.Users
                                             {
-                                                UserPrincipalName = MCStaffText,
-                                                DisplayName = MCStaffText.Split(" ")[0],
+                                                UserPrincipalName = $"Temporal{DateTime.Now.Ticks}@compasdcpcs.local",
+                                                DisplayName = MCStaffText,
                                                 Email = string.Empty,
                                                 PhoneNumber = string.Empty,
                                                 JobTitle = string.Empty,

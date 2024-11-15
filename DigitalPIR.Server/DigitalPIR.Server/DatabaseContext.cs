@@ -42,6 +42,7 @@ namespace DigitalPIR.Server
         public DbSet<SortReport> SortReports { get; set; }
         public DbSet<ReportEntry> ReportEntries { get; set; }
         public DbSet<Groups> Groups { get; set; }
+        public DbSet<LocalizationInformation> LocalizationInformation { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

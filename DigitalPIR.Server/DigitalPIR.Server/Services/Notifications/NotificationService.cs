@@ -40,7 +40,7 @@ namespace DigitalPIR.Server.Services.Notifications
 
             Notification _noti = new Notification();
             string NotiMessage = "A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system \n" +
-                "Please log in into: 10.91.117.12/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact: cristian.laravargas@compas-mx.com \r\n\r\n" +
+                "Please log in into: 10.91.117.12/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact: Eric.MontanezValadez@compas-mx.com \r\n\r\n" +
                 "AVISO DE PRIVACIDAD: \r\nLos datos personales de los cuales Cooperation Manufacturing Plant Aguascalientes, S.A.P.I. de C.V. es responsable son procesados y manejados de conformidad " +
                 "con las disposiciones y principios aplicables de la Ley Federal de Protección de Datos Personales en Posesión de Particulares y su Reglamento. COMPAS tomará todas las medidas necesarias " +
                 "para proteger la información personal en los términos de dicha Ley. \r\nPara mayor información acerca del tratamiento y de los derechos que puede hacer valer, usted puede acceder al Aviso " +
