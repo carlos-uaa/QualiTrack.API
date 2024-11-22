@@ -58,6 +58,9 @@ namespace DigitalPIR.Server
             CreateMap<ReviewedParts, ReviewedPartsDto>();
             CreateMap<ReviewedPartsDto, ReviewedParts>();
 
+            CreateMap<ColateralDamage, ColateralDamagesDto>();
+            CreateMap<ColateralDamagesDto, ColateralDamage>();
+
             CreateMap<PartsTally, PartsTallyDto>();
             CreateMap<PartsTallyDto, PartsTally>();
 

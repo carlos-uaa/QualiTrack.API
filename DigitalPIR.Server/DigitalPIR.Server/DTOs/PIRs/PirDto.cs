@@ -18,6 +18,7 @@ namespace DigitalPIR.Server.DTOs
         public int? CompanyStaffUserID { get; set; }
         public int? SupplierID { get; set; }
         public string PartsString { get; set; }
+        public string? ColateralDamageString { get; set; }
         public PartsTallyDto TotalTally { get; set; }
         public int InspectionTime { get; set; }
         public int ReworkTime { get; set; }
