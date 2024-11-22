@@ -38,6 +38,7 @@ namespace DigitalPIR.Server.Models.PIR_Models
         public Supplier? Supplier { get; set; }
 
         public ICollection<ReviewedParts> Parts { get; set; } = new List<ReviewedParts>();
+        public ICollection<ColateralDamage>? ColateralDamages { get; set; } = new List<ColateralDamage>();
 
         public PartsTally? TotalTally { get; set; }
 

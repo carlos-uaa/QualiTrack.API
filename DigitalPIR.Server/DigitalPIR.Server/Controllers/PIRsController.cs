@@ -29,6 +29,7 @@ using System.Text;
 using PuppeteerSharp;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using static System.Net.WebRequestMethods;
+using DocumentFormat.OpenXml.InkML;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -1708,6 +1709,8 @@ namespace DigitalPIR.Server.Controllers
                 .Include(e => e.Supplier.Contacts)
                 .Include(e => e.Parts)
                 .ThenInclude(e => e.PartInfo)
+                .Include(e => e.ColateralDamages)
+                .ThenInclude(e => e.Part)
                 .FirstOrDefaultAsync(m => m.PIRID == id);
             if (pIR == null)
             {
@@ -1749,6 +1752,8 @@ namespace DigitalPIR.Server.Controllers
                 .Include(e => e.Supplier.Contacts)
                 .Include(e => e.Parts)
                 .ThenInclude(e => e.PartInfo)
+                .Include(e => e.ColateralDamages)
+                .ThenInclude(e => e.Part)
                 .FirstOrDefaultAsync(m => m.ControlNumber == cnumber);
             if (pIR == null)
             {
@@ -1963,6 +1968,11 @@ namespace DigitalPIR.Server.Controllers
              int LastCNInt = 0;
 
             List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.PartsString);
+            List<ColateralDamagesDto>? colateralDamages = new List<ColateralDamagesDto>();
+            if (string.IsNullOrEmpty(request.pir.ColateralDamageString))
+                colateralDamages = null;
+            else
+                colateralDamages = System.Text.Json.JsonSerializer.Deserialize<List<ColateralDamagesDto>>(request.pir.ColateralDamageString);
             List<FileUpload>? TicketAttachments = null;
             ResourceUri? TicketEvidence = null;
             
@@ -2067,6 +2077,15 @@ namespace DigitalPIR.Server.Controllers
                 _pir.Parts.Add(part);
             }
 
+            if (colateralDamages != null && colateralDamages.Count > 0)
+                foreach (var item in colateralDamages)
+                {
+                    var damaged = new ColateralDamage();
+                    damaged = mapper.Map<ColateralDamage>(item);
+                    damaged.Part = await _context.PartsMaster.FirstOrDefaultAsync(p => p.PartID == item.PartID);
+                    _pir.ColateralDamages.Add(damaged);
+                }
+
             #region local
             try
             {
@@ -2165,10 +2184,20 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult> Put([FromForm] PostPirDataDto request)
         {
             List<ReviewedPartsDto> revieweds = System.Text.Json.JsonSerializer.Deserialize<List<ReviewedPartsDto>>(request.pir.PartsString);
-            
+
             PIR pir = await _context.PIR.Include(p => p.Resources)
                                         .Include(p => p.Parts).ThenInclude(p => p.PartInfo)
+                                        .Include(p => p.ColateralDamages).ThenInclude(p => p.Part)
                                         .FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+
+            List<ColateralDamagesDto>? colateralDamages = new List<ColateralDamagesDto>();
+            if (request.pir.ColateralDamageString == "null")
+                pir.ColateralDamages = null;
+            else
+                if (string.IsNullOrEmpty(request.pir.ColateralDamageString))
+                    colateralDamages = null;
+                else
+                    colateralDamages = System.Text.Json.JsonSerializer.Deserialize<List<ColateralDamagesDto>>(request.pir.ColateralDamageString);
           
             pir.PreviousPIR = request.pir.PreviousPIR;
             pir.TotalTally = mapper.Map<PartsTally>(request.pir.TotalTally);
@@ -2337,6 +2366,26 @@ namespace DigitalPIR.Server.Controllers
                 }
             }
 
+            if(pir.ColateralDamages != null)
+                foreach (var part in pir.ColateralDamages)
+                {
+                    ColateralDamage tempDamage = await _context.ColateralDamages.FirstOrDefaultAsync(p => p.ColateralDamageID == part.ColateralDamageID);
+                    if (tempDamage != null)
+                        _context.ColateralDamages.Remove(tempDamage);
+                }
+
+            pir.ColateralDamages = new List<ColateralDamage>();
+
+            if (colateralDamages != null && colateralDamages.Count > 0)
+                foreach (var item in colateralDamages)
+                {
+                    var damaged = new ColateralDamage();
+                    damaged = mapper.Map<ColateralDamage>(item);
+                    damaged.Part = await _context.PartsMaster.FirstOrDefaultAsync(p => p.PartID == item.PartID);
+                    
+                    pir.ColateralDamages.Add(damaged);
+                }
+
             if (request.pir.OldFileIDs.IsNullOrEmpty())
             {
                 pir.Resources.Clear();
@@ -2504,6 +2553,50 @@ namespace DigitalPIR.Server.Controllers
             pir.ShippingInformation.Email = request.Email;
             pir.ShippingInformation.Phone = request.Phone;
             pir.ShippingInformation.PackInstructions = request.PackInstructions;
+
+            _context.Entry(pir).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            return Ok();
+        }
+
+        [HttpPatch("AddColateralDamages")]
+        public async Task<ActionResult> AddColateralDammages(ColateralDamageDto request)
+        {
+            var pir = await _context.PIR.Include(p => p.ColateralDamages).ThenInclude(c => c.Part).FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+
+            if (pir.ColateralDamages == null)
+            {
+                pir.ColateralDamages = new List<ColateralDamage>();
+            }
+
+            foreach(var damage in request.ColateralDamages)
+            {
+                pir.ColateralDamages.Add(damage);
+            }
+
+            _context.Entry(pir).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            return Ok();
+        }
+
+        [HttpPatch("UpdateColateralDamage")]
+        public async Task<ActionResult> UpdateColateralDammage(ColateralDamageDto request)
+        {
+            var pir = await _context.PIR.Include(p => p.ColateralDamages).ThenInclude(c => c.Part).FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+
+            if (pir.ColateralDamages == null)
+            {
+                return BadRequest();
+            }
+
+            List<ColateralDamage> damagesNew = new List<ColateralDamage>();
+
+            foreach (var damage in request.ColateralDamages)
+            {
+                damagesNew.Add(damage);
+            }
+
+            pir.ColateralDamages = damagesNew;
 
             _context.Entry(pir).State = EntityState.Modified;
             await _context.SaveChangesAsync();
@@ -2875,6 +2968,26 @@ namespace DigitalPIR.Server.Controllers
             _context.Remove(pir);
             await _context.SaveChangesAsync();
 
+            return Ok();
+        }
+
+        [HttpDelete("DeleteColateralDamage")]
+        public async Task<ActionResult> DeleteColateralDammage(int PIRID, int ColateralDamageID)
+        {
+            var pir = await _context.PIR.Include(p => p.ColateralDamages).ThenInclude(c => c.Part).FirstOrDefaultAsync(p => p.PIRID == PIRID);
+
+            if (pir.ColateralDamages == null)
+                return BadRequest();
+
+            ColateralDamage oldDamage = pir.ColateralDamages.FirstOrDefault(c => c.ColateralDamageID == ColateralDamageID);
+
+            if (oldDamage == null)
+                return NotFound();
+
+            pir.ColateralDamages.Remove(oldDamage);
+
+            _context.Entry(pir).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
             return Ok();
         }
 
