@@ -583,9 +583,7 @@ namespace DigitalPIR.Server.Controllers
             {
                 return BadRequest(ex.Message);
             }
-        }
-
-
+        }        
 
         [HttpGet("PDFGeneratorMercedes/{idPIR}")]
         public async Task<ActionResult> GeneteratePDFMercedes(int idPIR)
@@ -1337,6 +1335,127 @@ namespace DigitalPIR.Server.Controllers
             catch (Exception ex)
             {
                 return BadRequest(ex.Message + ex.InnerException);
+            }
+        }
+
+        [HttpGet("GetQRLabel/{PIRID}")]
+        public async Task<ActionResult> GetQRLabel(int PIRID)
+        {
+            try
+            {
+                if (PIRID == 0)
+                    return BadRequest();
+
+                PIR pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == PIRID);
+
+                if (pir == null)
+                    return NotFound();
+
+                ActionResult<string> result = await GenerateQRCode(PIRID);
+                string imageSRC = result.Value;
+
+                if (imageSRC == null)
+                    return BadRequest();
+
+                string htmlContent = "<!DOCTYPE html>";
+                htmlContent += "<html lang='en'>";
+                htmlContent += "<head>";
+                htmlContent += "    <meta charset='UTF-8'>";
+                htmlContent += "    <meta name='viewport' content='width=device-width, initial-scale=1.0'>";
+                htmlContent += "    <title>Document</title>";
+                htmlContent += "</head>";
+                htmlContent += "<style>";
+                htmlContent += "    body{";
+                htmlContent += "        font-family: Calibri, sans-serif;";
+                htmlContent += "    }";
+                htmlContent += "";
+                htmlContent += "    .container {";
+                htmlContent += "        width: 57mm;";
+                htmlContent += "        height: 80mm;";
+                htmlContent += "        border: 1px solid black;";
+                htmlContent += "        display: flex;";
+                htmlContent += "        flex-direction: column;";
+                htmlContent += "        align-items: center;";
+                htmlContent += "        justify-content: center;";
+                htmlContent += "    }";
+                htmlContent += "</style>";
+                htmlContent += "<body>";
+                htmlContent += "    <div class='container'>";
+                htmlContent += "        <div class='qr'>";
+                htmlContent += $"            <img src='{imageSRC}' height='210mm' width='210mm' alt='Qr-Source'>";
+                htmlContent += "        </div>";
+                htmlContent += $"        <div class='ControlNumber'><h2>{pir.ControlNumber}</h2></div>";
+                htmlContent += "    </div>";
+                htmlContent += "</body>";
+                htmlContent += "</html>";
+
+                byte[] pdfBytes = await CreatePDFofQR(htmlContent);
+
+                if (pdfBytes == null || pdfBytes.Length == 0)
+                {
+                    return BadRequest("Error al generar el PDF.");
+                }
+
+                return File(pdfBytes, "application/pdf", $"QRLabel{pir.ControlNumber}{DateTime.Now:dd-MM-yyyy}.pdf");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet("CreateQRLabel")]
+        public async Task<byte[]> CreatePDFofQR(string htmlContent)
+        {
+
+            try
+            {
+                byte[] pdfBytes;
+                var pdfOptions = new PdfOptions
+                {
+                    Width = "60mm",
+                    Height = "86mm",
+                    PrintBackground = true
+                };
+
+                using (var browser = await Puppeteer.LaunchAsync(new LaunchOptions
+                {
+                    Headless = true,
+                    //Prod
+                    ExecutablePath = @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+
+                    //Dev
+                    //ExecutablePath = @".\cache\Chrome\Win64-121.0.6167.85\chrome-win64\chrome.exe",
+
+                    Args = new[]
+                    {
+                        "--disable-gpu",
+                        "--no-sandbox",
+                        "--disable-dev-shm-usage",
+                        "--disable-setuid-sandbox",
+                        "--disable-extensions",
+                        "--disable-software-rasterizer",
+                        "--no-first-run",
+                        "--no-zygote"
+                    }
+                }))
+                {
+                    using (var page = await browser.NewPageAsync())
+                    {
+                        await page.SetContentAsync(htmlContent);
+                        pdfBytes = await page.PdfDataAsync(pdfOptions);
+                        await page.CloseAsync();
+                    }
+                }
+
+                return pdfBytes;
+            }
+            catch (Exception ex)
+            {
+                throw (ex);
+                Console.WriteLine(ex.ToString() + ex.InnerException);
+                byte[] pdfBytes = new byte[0];
+                return pdfBytes;
             }
         }
 
