@@ -122,6 +122,8 @@ namespace DigitalPIR.Server.Controllers
                     return NotFound();
                 }
 
+                RevisionDates revisionDate = await _context.RevisionDates.OrderByDescending(r => r.RevisionDateID).LastOrDefaultAsync();
+
                 ResourceUri logoimg = await _context.ResourceUris.FirstOrDefaultAsync(R => R.Uri.Contains("Imgs"));
 
                 // PdfPage page = data.AddPage();
@@ -158,7 +160,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "    }";
                 htmlContent += "";
                 htmlContent += "    h2 {";
-                htmlContent += "      font-size: 14px;";
+                htmlContent += "      font-size: 11px;";
                 htmlContent += "    }";
                 htmlContent += "";
                 htmlContent += "    .report {";
@@ -298,6 +300,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        overflow: hidden;";
                 htmlContent += "        text-overflow: ellipsis;";
                 htmlContent += "        white-space: nowrap;";
+                htmlContent += "        padding: 3px 0px;";
                 htmlContent += "    }";
                 htmlContent += "  </style>";
                 htmlContent += "  <body>";
@@ -309,7 +312,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        <h1 class='report__title'>PARTS QUALITY DEFECT REPORT</h1>";
                 htmlContent += "        <table border='2' style='position: absolute; right: -0.1rem; width: 28%; border-collapse: collapse;'>";
                 htmlContent += "          <tr>";
-                htmlContent += "            <th colspan='2' style='font-size: 1.2em; text-align: center;'>Rev</th>";
+                htmlContent += $"            <th colspan='2' style='font-size: 1.2em; text-align: center;'>Rev {revisionDate.RevisionNumber}</th>";
                 htmlContent += "          </tr>";
                 htmlContent += "          <tr>";
                 htmlContent += "            <td style='width: 50%; padding: 4.7px 0px; text-align: center; border-bottom: 2px #000000;'>";
@@ -318,11 +321,11 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "              </div>";
                 htmlContent += "              <h4><b>Proxima Revisión:</b></h4>";
                 htmlContent += "            </td>";
-                htmlContent += "            <td style='width: 50%; padding: 4.7px 0px; text-align: center; border-bottom: 2px #000000;'>";
+                htmlContent += "            <td style='width: 50%; padding: 3.2px 0px; text-align: center; border-bottom: 2px #000000;'>";
                 htmlContent += "              <div style='border-bottom: 1px solid #000; padding-bottom: 4px; margin-bottom: 4px;'>";
-                htmlContent += "                <h5 class='report__information'></h5>";
+                htmlContent += $"                <h5 class='report__information'>{revisionDate.LastRevision.ToString("MMMM yyyy")}</h5>";
                 htmlContent += "              </div>";
-                htmlContent += "              <h5 class='report__information'></h5>";
+                htmlContent += $"              <h5 class='report__information'>{revisionDate.LastRevision.ToString("MMMM yyyy")}</h5>";
                 htmlContent += "            </td>";
                 htmlContent += "          </tr>";
                 htmlContent += "        </table>";
@@ -338,8 +341,8 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--status-pir'>";
                 htmlContent += "          <div class='report__arrow'></div>";
-                htmlContent += "          <div class='report__information'>";
-                htmlContent += $"            <input type='checkbox' name='status' id='status-new' {(pir.Status == 0 ? "checked" : "")}/> NUEVO";
+                htmlContent += "          <div class='report__row-title' style='padding: 12px 0px;'>";
+                htmlContent += $"            <input type='checkbox' name='status' id='status-new' {(pir.Status == 0 ? "checked" : "")}/>&nbsp;<b>NUEVO</b>";
                 htmlContent += "          </div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--continue'>";
@@ -533,7 +536,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--area-detected'>";
                 htmlContent += "          <h2 class='report__row-title'>AREA QUE DETECTA</h2>";
-                htmlContent += $"          <div class='report__information'>{pir.Area}</div>";
+                htmlContent += $"          <div class='report__information' style='padding: 6px 0px'>{pir.Area}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div style='text-align: center; padding: 10px 0px; display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 20px; margin: 10px 20px;'>";
                 
@@ -544,7 +547,7 @@ namespace DigitalPIR.Server.Controllers
                     foreach (var img in imgsPir)
                     {
                         img.Uri.Replace("\\", "/");
-                        htmlContent += $"<img src='{img.Uri}'  style='width: 350px; height: 200px;' >";
+                        htmlContent += $"<img src='{img.Uri}'  style='max-width: 350px; max-height: 200px;' >";
                     }
                 }
                 else
@@ -560,7 +563,7 @@ namespace DigitalPIR.Server.Controllers
                         foreach (var img in copyImgMax)
                         {
                             img.Uri.Replace("\\", "/");
-                            htmlContent += $"<img src='{img.Uri}'  style='width: 350px; height: 200px;' >";
+                            htmlContent += $"<img src='{img.Uri}'  style='max-width: 350px; max-height: 200px;' >";
                         }
                     }
                 }
@@ -600,6 +603,8 @@ namespace DigitalPIR.Server.Controllers
                     return NotFound();
                 }
 
+                RevisionDates revisionDate = await _context.RevisionDates.OrderByDescending(r => r.RevisionDateID).LastOrDefaultAsync();
+
                 ResourceUri logoimg = await _context.ResourceUris.FirstOrDefaultAsync(R => R.Uri.Contains("Imgs"));
 
                 string htmlContent = "<!DOCTYPE html>";
@@ -636,7 +641,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "    }";
                 htmlContent += "";
                 htmlContent += "    h2 {";
-                htmlContent += "      font-size: 14px;";
+                htmlContent += "      font-size: 12px;";
                 htmlContent += "    }";
                 htmlContent += "";
                 htmlContent += "    .report {";
@@ -866,8 +871,8 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "    }";
                 htmlContent += "";
                 htmlContent += "    .report__row.report__row-evidence-img img {";
-                htmlContent += "      height: 150px;";
-                htmlContent += "      width: 350px;";
+                htmlContent += "      max-height: 150px;";
+                htmlContent += "      max-width: 350px;";
                 htmlContent += "      margin: auto;";
                 htmlContent += "    }";
                 htmlContent += "";
@@ -955,10 +960,11 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "    }";
                 htmlContent += "";
                 htmlContent += "    .report__information {";
-                htmlContent += "        font-size: 8px !important;";
+                htmlContent += "        font-size: 9px !important;";
                 htmlContent += "        overflow: hidden;";
                 htmlContent += "        text-overflow: ellipsis;";
                 htmlContent += "        white-space: wrap;";
+                htmlContent += "        padding: 3px 0px";
                 htmlContent += "    }";
                 htmlContent += "  </style>";
                 htmlContent += "  <body>";
@@ -973,19 +979,19 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "          </h1>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--revision'>";
-                htmlContent += "          <div class='report__information'>Rev. </div>";
+                htmlContent += $"          <div class='report__information'>Rev. {revisionDate.RevisionNumber}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--last-revision'>";
                 htmlContent += "          <div class='report__information'>Ultima revision</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--date-string'>";
-                htmlContent += "          <div class='report__information'></div>";
+                htmlContent += $"          <div class='report__information'>{revisionDate.LastRevision.ToString("MMMM yyyy")}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--next-revision'>";
                 htmlContent += "          <div class='report__information'>Proxima revision</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--date-string'>";
-                htmlContent += "          <div class='report__information'></div>";
+                htmlContent += $"          <div class='report__information'>{revisionDate.LastRevision.ToString("MMMM yyyy")}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "";
                 htmlContent += "        <!-- CONTROL NUMBER, STATUS, CONTINUATION, DATE -->";
@@ -1006,7 +1012,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        <div class='report__row report__row--control-number'>";
                 htmlContent += "            <div class='report__row report__row--continuacion'>";
                 htmlContent += $"                <input type='checkbox' name='continue' id='continue-checkbox' {(pir.Status == 1 ? "checked" : "")}/>";
-                htmlContent += "                CONTINUACION";
+                htmlContent += "                CONTINUATION";
                 htmlContent += "                </div>";
                                         if(pir.Status == 1)
                                         {
@@ -1313,8 +1319,18 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        <div class='report__row bottom report__row--concept-count'>";
                 htmlContent += $"          <div class='report__information'>{pir.AdministrativeCharge}</div>";
                 htmlContent += "        </div>";
-                htmlContent += "        <div class='report__row bottom report__row--minutes' style='padding-bottom: 5px;'>";
+                htmlContent += "        <div class='report__row bottom report__row--minutes'>";
                 htmlContent += "          <div class='report__information'>Minutes</div>";
+                htmlContent += "        </div>";
+                htmlContent += "";
+                htmlContent += "        <div class='report__row bottom report__row--concept'>";
+                htmlContent += "          <div class='report__information'></div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--concept-count'>";
+                htmlContent += "          <div class='report__information'></div>";
+                htmlContent += "        </div>";
+                htmlContent += "        <div class='report__row bottom report__row--minutes' style='padding-bottom: 5px>";
+                htmlContent += "          <div class='report__information'></div>";
                 htmlContent += "        </div>";
                 htmlContent += "";
                 htmlContent += "      </div>";
@@ -1894,11 +1910,11 @@ namespace DigitalPIR.Server.Controllers
             string staff = pir.Staff != null && pir.Staff.UserPrincipalName != null ? pir.Staff.DisplayName : string.Empty;
             string controlnumber = pir.ControlNumber != null ? pir.ControlNumber : string.Empty;
             string suppname = pir.Supplier != null ? pir.Supplier.SupplierName : string.Empty;
-            string pnumber = pir.Parts != null ? pir.Parts.FirstOrDefault().PartInfo.PartNumber : string.Empty;
-            string pname = pir.Parts != null ? pir.Parts.FirstOrDefault().PartInfo.PartDescription : string.Empty;
+            string pnumber = (pir.Parts != null && pir.Parts.Count > 0) ? pir.Parts.FirstOrDefault().PartInfo.PartNumber : string.Empty;
+            string pname = (pir.Parts != null && pir.Parts.Count > 0) ? pir.Parts.FirstOrDefault().PartInfo.PartDescription : string.Empty;
             string model = pir.Model != null ? pir.Model.Code : string.Empty;
             string defect = pir.Category != null ? pir.Category.Code : string.Empty;
-            string NGparts = pir.Parts != null ? pir.Parts.FirstOrDefault().Tally.Rejected.ToString() : string.Empty;
+            string NGparts = (pir.Parts != null && pir.Parts.Count > 0) ? pir.Parts.FirstOrDefault().Tally.Rejected.ToString() : string.Empty;
             string area = pir.Area != null ? pir.Area : string.Empty;
 
             string data = $"{{\"PIR ID\": \"{PIRID}\", \"Date\": \"{date}\", \"PIR_Created_By\": \"{madeby}\", \"Staff\": \"{staff}\", \"PIR_Number\": \"{controlnumber}\", \"Supplier_Name\": \"{suppname}\", \"Part_Number\": \"{pnumber}\", \"Part_Name\": \"{pname}\", \"Model\": \"{model}\", \"Defect\": \"{defect}\", \"Initial_Reject_Count\": \"{NGparts}\", \"Location\": \"{area}\"}}";
@@ -3176,6 +3192,92 @@ namespace DigitalPIR.Server.Controllers
 
             _context.Update(pir.Plan);
 
+            await _context.SaveChangesAsync();
+
+            return Ok();
+        }
+
+        [HttpGet("GetRevisionDates")]
+        public async Task<ActionResult<List<RevisionDates>>> GetRevisionDates()
+        {
+            List<RevisionDates> revisionDates = await _context.RevisionDates.ToListAsync();
+
+            if (revisionDates == null || revisionDates.Count == 0)
+                revisionDates = new List<RevisionDates>();
+
+            return revisionDates;
+        }
+
+        [HttpGet("GetRevisionDateByID/{id}")]
+        public async Task<ActionResult<RevisionDates>> GetRevisionDateByID(int id)
+        {
+            RevisionDates revisionDate = await _context.RevisionDates.FirstOrDefaultAsync(r => r.RevisionDateID == id);
+
+            if (revisionDate == null)
+                return NotFound();
+
+            return revisionDate;
+        }
+
+        [HttpPost("CreateRevisionDate")]
+        public async Task<ActionResult> CreateRevisionDate(RevisionDates request)
+        {
+            try
+            {
+                RevisionDates revisioDate = new RevisionDates
+                {
+                    RevisionDateID = 0,
+                    RevisionNumber = request.RevisionNumber,
+                    LastRevision = request.LastRevision,
+                    NextRevision = request.NextRevision
+                };
+
+                _context.Add(revisioDate);
+                await _context.SaveChangesAsync();
+
+                return Ok();
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPut("UpdateRevisionDate")]
+        public async Task<ActionResult> UpdateRevisionDate(RevisionDates request)
+        {
+            try
+            {
+                RevisionDates revisioDate = new RevisionDates
+                {
+                    RevisionDateID = request.RevisionDateID,
+                    RevisionNumber = request.RevisionNumber,
+                    LastRevision = request.LastRevision,
+                    NextRevision = request.NextRevision
+                };
+
+                _context.Entry(revisioDate).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpDelete("DeleteRevisionDate/{id}")]
+        public async Task<ActionResult> DeleteRevisionDate(int id)
+        {
+            RevisionDates revisionDate = await _context.RevisionDates.FirstOrDefaultAsync(r => r.RevisionDateID == id);
+
+            if (revisionDate == null)
+                return NotFound();
+
+            _context.Remove(revisionDate);
             await _context.SaveChangesAsync();
 
             return Ok();
