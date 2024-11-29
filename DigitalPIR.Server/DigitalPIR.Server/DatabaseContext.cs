@@ -44,6 +44,7 @@ namespace DigitalPIR.Server
         public DbSet<Groups> Groups { get; set; }
         public DbSet<LocalizationInformation> LocalizationInformation { get; set; }
         public DbSet<ColateralDamage> ColateralDamages { get; set; }
+        public DbSet<RevisionDates> RevisionDates { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
