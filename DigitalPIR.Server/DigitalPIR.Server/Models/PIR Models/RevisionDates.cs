@@ -8,8 +8,9 @@ namespace DigitalPIR.Server.Models.PIR_Models
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int RevisionDateID { get; set; }
-        public int RevisionNumber { get; set; }
+        public string RevisionNumber { get; set; }
         public DateTime LastRevision { get; set; }
         public DateTime NextRevision { get; set; }
+        public int CompanyID { get; set; }
     }
 }
