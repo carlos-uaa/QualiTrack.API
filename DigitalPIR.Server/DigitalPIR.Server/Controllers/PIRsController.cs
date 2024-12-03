@@ -112,7 +112,7 @@ namespace DigitalPIR.Server.Controllers
         {
             try
             {
-                PIR pir = await _context.PIR.Include(p => p.Parts).ThenInclude(p => p.PartInfo).Include(p => p.MadeBy).ThenInclude(u => u.UserType).Include(p => p.Staff).ThenInclude(u => u.UserType)
+                PIR pir = await _context.PIR.Include(p => p.Parts).ThenInclude(p => p.PartInfo).Include(p => p.Company).Include(p => p.MadeBy).ThenInclude(u => u.UserType).Include(p => p.Staff).ThenInclude(u => u.UserType)
                     .Include(p => p.Supplier).Include(p => p.Model).Include(p => p.TotalTally).FirstOrDefaultAsync(p => p.PIRID == idPIR);
 
                 var imgsPir = await _context.ResourceUris.Where(p => p.PIRID == idPIR && p.type != "vdo").ToListAsync();
@@ -122,7 +122,10 @@ namespace DigitalPIR.Server.Controllers
                     return NotFound();
                 }
 
-                RevisionDates revisionDate = await _context.RevisionDates.OrderByDescending(r => r.RevisionDateID).LastOrDefaultAsync();
+                RevisionDates revisionDate = await _context.RevisionDates.Where(r => r.CompanyID == pir.Company.CompanyID).OrderByDescending(r => r.RevisionDateID).LastOrDefaultAsync();
+
+                if (revisionDate == null)
+                    return BadRequest("No Revision Date for this Company");
 
                 ResourceUri logoimg = await _context.ResourceUris.FirstOrDefaultAsync(R => R.Uri.Contains("Imgs"));
 
@@ -538,37 +541,107 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "          <h2 class='report__row-title'>AREA QUE DETECTA</h2>";
                 htmlContent += $"          <div class='report__information' style='padding: 6px 0px'>{pir.Area}</div>";
                 htmlContent += "        </div>";
-                htmlContent += "        <div style='text-align: center; padding: 10px 0px; display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 20px; margin: 10px 20px;'>";
-                
-                List<ResourceUri> copyImgMax = new List<ResourceUri>();
-                
-                if (imgsPir.Count > 0 && imgsPir.Count < 6)
-                {
-                    foreach (var img in imgsPir)
-                    {
-                        img.Uri.Replace("\\", "/");
-                        htmlContent += $"<img src='{img.Uri}'  style='max-width: 350px; max-height: 200px;' >";
-                    }
-                }
-                else
-                {
-                    if (imgsPir.Count > 6)
-                    {
+                //htmlContent += "        <div style='text-align: center; padding: 10px 0px; display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 20px; margin: 10px 20px;'>";
 
-                        for (int i = 0; i < 6; i++)
-                        {
-                            copyImgMax.Add(imgsPir[i]);
-                        }
+                //List<ResourceUri> copyImgMax = new List<ResourceUri>();
 
-                        foreach (var img in copyImgMax)
-                        {
-                            img.Uri.Replace("\\", "/");
-                            htmlContent += $"<img src='{img.Uri}'  style='max-width: 350px; max-height: 200px;' >";
-                        }
-                    }
-                }
-                htmlContent += "        </div>";
+                //if (imgsPir.Count > 0 && imgsPir.Count < 6)
+                //{
+                //    foreach (var img in imgsPir)
+                //    {
+                //        img.Uri.Replace("\\", "/");
+                //        htmlContent += $"<img src='{img.Uri}'  style='max-width: 350px; max-height: 200px;' >";
+                //    }
+                //}
+                //else
+                //{
+                //    if (imgsPir.Count > 6)
+                //    {
+
+                //        for (int i = 0; i < 6; i++)
+                //        {
+                //            copyImgMax.Add(imgsPir[i]);
+                //        }
+
+                //        foreach (var img in copyImgMax)
+                //        {
+                //            img.Uri.Replace("\\", "/");
+                //            htmlContent += $"<img src='{img.Uri}'  style='max-width: 350px; max-height: 200px;' >";
+                //        }
+                //    }
+                //}
+                //htmlContent += "        </div>";
+
                 htmlContent += "      </div>";
+
+                htmlContent += "<div style='width: 100%; height: 682px;'>";
+                htmlContent += "<div style='width: 100%; height: 100%; text-align: center; padding: 10px 0px;'";
+
+                if (imgsPir.Count > 6)
+                    imgsPir = imgsPir.Take(6).ToList();
+
+                switch (imgsPir.Count)
+                {
+                    case 1: // Una imagen, ocupa todo el espacio
+                        htmlContent += " display: flex; justify-content: center; align-items: center; flex-direction: column;'>";
+                        break;
+                    case 2: // Dos imágenes, divididas en dos filas
+                        htmlContent += " display: grid; grid-template-rows: 1fr 1fr; grid-gap: 20px;'>";
+                        break;
+                    case 3: // Tres imágenes, divididas en tres filas
+                        htmlContent += " display: grid; grid-template-rows: 1fr 1fr 1fr; grid-gap: 10px;'>";
+                        break;
+                    case 4: // Cuatro imágenes, dos filas y dos columnas
+                        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; grid-gap: 2px;'>";
+                        break;
+                    case 5: // Cinco imágenes, tres filas y dos columnas, tercera fila ocupa ambas columnas
+                        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; grid-gap: 2px;'>";
+                        break;
+                    case 6: // Seis imágenes, tres filas y dos columnas
+                        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; grid-gap: 2px;'>";
+                        break;
+                }
+
+                if (imgsPir.Count > 0)
+                {
+                    for (int i = 0; i < Math.Min(imgsPir.Count, 6); i++)
+                    {
+                        var img = imgsPir[i];
+                        img.Uri = img.Uri.Replace("\\", "/");
+
+                        // Imágenes normales, ajustamos tamaño
+                        if (imgsPir.Count == 1)
+                        {
+                            // Una imagen ocupa todo el espacio
+                            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 100%; object-fit: contain;' />";
+                        }
+                        else if (imgsPir.Count == 2)
+                        {
+                            // Dos o tres imágenes, se ajustan a las filas
+                            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 49.5%; object-fit: contain;' />";
+                        }
+                        else if (imgsPir.Count == 3)
+                        {
+                            // Dos o tres imágenes, se ajustan a las filas
+                            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 33%; object-fit: contain;' />";
+                        }
+                        else if (imgsPir.Count == 4)
+                        {
+                            // Cuatro, cinco o seis imágenes, divididas en filas y columnas
+                            htmlContent += $"<img src='{img.Uri}' style='width: 49.5%; height: 49.5%; object-fit: contain;' />";
+                        }
+                        else if (imgsPir.Count == 5 || imgsPir.Count == 6)
+                        {
+                            // Cuatro, cinco o seis imágenes, divididas en filas y columnas
+                            htmlContent += $"<img src='{img.Uri}' style='width: 49.5%; height: 28%; object-fit: contain;' />";
+                        }
+                    }
+                }
+
+                htmlContent += "</div>";
+                htmlContent += "</div>";
+
+
                 htmlContent += "    </section>";
                 htmlContent += "  </body>";
                 htmlContent += "</html>";
@@ -593,7 +666,7 @@ namespace DigitalPIR.Server.Controllers
         {
             try
             {
-                PIR pir = await _context.PIR.Include(p => p.Parts).ThenInclude(p => p.PartInfo).Include(p => p.MadeBy).ThenInclude(u => u.UserType).Include(p => p.Staff).ThenInclude(u => u.UserType)
+                PIR pir = await _context.PIR.Include(p => p.Parts).ThenInclude(p => p.PartInfo).Include(p => p.Company).Include(p => p.MadeBy).ThenInclude(u => u.UserType).Include(p => p.Staff).ThenInclude(u => u.UserType)
                     .Include(p => p.Supplier).Include(p => p.Model).Include(p => p.CompanyStaff).Include(p => p.TotalTally).FirstOrDefaultAsync(p => p.PIRID == idPIR);
 
                 var imgsPir = await _context.ResourceUris.Where(p => p.PIRID == idPIR && p.type != "vdo").ToListAsync();
@@ -603,7 +676,10 @@ namespace DigitalPIR.Server.Controllers
                     return NotFound();
                 }
 
-                RevisionDates revisionDate = await _context.RevisionDates.OrderByDescending(r => r.RevisionDateID).LastOrDefaultAsync();
+                RevisionDates revisionDate = await _context.RevisionDates.Where(r => r.CompanyID == pir.Company.CompanyID).OrderByDescending(r => r.RevisionDateID).LastOrDefaultAsync();
+
+                if (revisionDate == null)
+                    return BadRequest("No Revision Date for this Company");
 
                 ResourceUri logoimg = await _context.ResourceUris.FirstOrDefaultAsync(R => R.Uri.Contains("Imgs"));
 
@@ -647,6 +723,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "    .report {";
                 htmlContent += "      background: transparent;";
                 htmlContent += "      width: 100%;";
+                htmlContent += "      height: 100%;";
                 htmlContent += "    }";
                 htmlContent += "";
                 htmlContent += "    /* Table body */";
@@ -863,18 +940,16 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "";
                 htmlContent += "    .report__row.report__row-evidence-img {";
                 htmlContent += "      grid-column: span 12;";
-                htmlContent += "      display: grid;";
-                htmlContent += "      grid-template-columns: 50% 50%;";
                 htmlContent += "      row-gap: 1rem;";
                 htmlContent += "      height: 480px;";
                 htmlContent += "      padding-bottom: 5px;";
                 htmlContent += "    }";
                 htmlContent += "";
-                htmlContent += "    .report__row.report__row-evidence-img img {";
-                htmlContent += "      max-height: 150px;";
-                htmlContent += "      max-width: 350px;";
-                htmlContent += "      margin: auto;";
-                htmlContent += "    }";
+                //htmlContent += "    .report__row.report__row-evidence-img img {";
+                //htmlContent += "      max-height: 150px;";
+                //htmlContent += "      max-width: 350px;";
+                //htmlContent += "      margin: auto;";
+                //htmlContent += "    }";
                 htmlContent += "";
                 htmlContent += "    /* DAIMLER PART NUMBER, COMPAS PART, PART NAME */";
                 htmlContent += "";
@@ -929,6 +1004,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "";
                 htmlContent += "    .report__row.report__row--concept {";
                 htmlContent += "      grid-column: span 2;";
+                htmlContent += "     border-left: 1px solid black;";
                 htmlContent += "    }";
                 htmlContent += "    .report__row.report__row--quantity {";
                 htmlContent += "      grid-column: span 3;";
@@ -1143,35 +1219,100 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        <div class='report__row report__row--evidence'>";
                 htmlContent += "          <h2 class='report__row-title'>EVIDENCE OF TECHNICAL ANALYSIS</h2>";
                 htmlContent += "        </div>";
-                htmlContent += "        <div class='report__row report__row-evidence-img'>";
+                htmlContent += "        <div class='report__row report__row-evidence-img' style='width: 840px; height: 630px;>";
 
-                List<ResourceUri> copyImgMax = new List<ResourceUri>();
+                htmlContent += "<div style='width: 100%; height: 630px; text-align: center; padding: 10px 0px;'";
 
-                if (imgsPir.Count > 0 && imgsPir.Count < 6)
+                if (imgsPir.Count > 6)
+                    imgsPir = imgsPir.Take(6).ToList();
+
+                switch (imgsPir.Count)
                 {
-                    foreach (var img in imgsPir)
+                    case 1: // Una imagen, ocupa todo el espacio
+                        htmlContent += " display: flex; justify-content: center; align-items: center; flex-direction: column;'>";
+                        break;
+                    case 2: // Dos imágenes, divididas en dos filas
+                        htmlContent += " display: grid; grid-template-rows: 1fr 1fr; grid-gap: 20px;'>";
+                        break;
+                    case 3: // Tres imágenes, divididas en tres filas
+                        htmlContent += " display: grid; grid-template-rows: 1fr 1fr 1fr; grid-gap: 10px;'>";
+                        break;
+                    case 4: // Cuatro imágenes, dos filas y dos columnas
+                        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; grid-gap: 2px;'>";
+                        break;
+                    case 5: // Cinco imágenes, tres filas y dos columnas, tercera fila ocupa ambas columnas
+                        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; grid-gap: 2px;'>";
+                        break;
+                    case 6: // Seis imágenes, tres filas y dos columnas
+                        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; grid-gap: 2px;'>";
+                        break;
+                }
+
+                if (imgsPir.Count > 0)
+                {
+                    for (int i = 0; i < Math.Min(imgsPir.Count, 6); i++)
                     {
-                        img.Uri.Replace("\\", "/");
-                        htmlContent += $"<img src='{img.Uri}'>";
+                        var img = imgsPir[i];
+                        img.Uri = img.Uri.Replace("\\", "/");
+
+                        // Imágenes normales, ajustamos tamaño
+                        if (imgsPir.Count == 1)
+                        {
+                            // Una imagen ocupa todo el espacio
+                            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 100%; object-fit: contain;' />";
+                        }
+                        else if (imgsPir.Count == 2)
+                        {
+                            // Dos o tres imágenes, se ajustan a las filas
+                            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 48%; object-fit: contain;' />";
+                        }
+                        else if (imgsPir.Count == 3)
+                        {
+                            // Dos o tres imágenes, se ajustan a las filas
+                            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 30%; object-fit: contain;' />";
+                        }
+                        else if (imgsPir.Count == 4)
+                        {
+                            // Cuatro, cinco o seis imágenes, divididas en filas y columnas
+                            htmlContent += $"<img src='{img.Uri}' style='width: 48%; height: 48%; object-fit: contain;' />";
+                        }
+                        else if (imgsPir.Count == 5 || imgsPir.Count == 6)
+                        {
+                            // Cuatro, cinco o seis imágenes, divididas en filas y columnas
+                            htmlContent += $"<img src='{img.Uri}' style='width: 49.5%; height: 30%; object-fit: contain;' />";
+                        }
                     }
                 }
-                else
-                {
-                    if (imgsPir.Count > 6)
-                    {
 
-                        for (int i = 0; i < 6; i++)
-                        {
-                            copyImgMax.Add(imgsPir[i]);
-                        }
+                htmlContent += "</div>";
 
-                        foreach (var img in copyImgMax)
-                        {
-                            img.Uri.Replace("\\", "/");
-                            htmlContent += $"<img src='{img.Uri}'>";
-                        }
-                    }
-                }
+                //List<ResourceUri> copyImgMax = new List<ResourceUri>();
+
+                //if (imgsPir.Count > 0 && imgsPir.Count < 6)
+                //{
+                //    foreach (var img in imgsPir)
+                //    {
+                //        img.Uri.Replace("\\", "/");
+                //        htmlContent += $"<img src='{img.Uri}'>";
+                //    }
+                //}
+                //else
+                //{
+                //    if (imgsPir.Count > 6)
+                //    {
+
+                //        for (int i = 0; i < 6; i++)
+                //        {
+                //            copyImgMax.Add(imgsPir[i]);
+                //        }
+
+                //        foreach (var img in copyImgMax)
+                //        {
+                //            img.Uri.Replace("\\", "/");
+                //            htmlContent += $"<img src='{img.Uri}'>";
+                //        }
+                //    }
+                //}
 
                 htmlContent += "        </div>";
                 htmlContent += "";
@@ -3219,6 +3360,17 @@ namespace DigitalPIR.Server.Controllers
             return revisionDate;
         }
 
+        [HttpGet("GetRevisionDateByCompanyID/{id}")]
+        public async Task<ActionResult<RevisionDates>> GetRevisionDateByCompanyID(int id)
+        {
+            RevisionDates revisionDate = await _context.RevisionDates.FirstOrDefaultAsync(r => r.CompanyID == id);
+
+            if (revisionDate == null)
+                return new RevisionDates();
+
+            return revisionDate;
+        }
+
         [HttpPost("CreateRevisionDate")]
         public async Task<ActionResult> CreateRevisionDate(RevisionDates request)
         {
@@ -3229,7 +3381,8 @@ namespace DigitalPIR.Server.Controllers
                     RevisionDateID = 0,
                     RevisionNumber = request.RevisionNumber,
                     LastRevision = request.LastRevision,
-                    NextRevision = request.NextRevision
+                    NextRevision = request.NextRevision,
+                    CompanyID = request.CompanyID
                 };
 
                 _context.Add(revisioDate);
@@ -3254,7 +3407,8 @@ namespace DigitalPIR.Server.Controllers
                     RevisionDateID = request.RevisionDateID,
                     RevisionNumber = request.RevisionNumber,
                     LastRevision = request.LastRevision,
-                    NextRevision = request.NextRevision
+                    NextRevision = request.NextRevision,
+                    CompanyID = request.CompanyID
                 };
 
                 _context.Entry(revisioDate).State = EntityState.Modified;
