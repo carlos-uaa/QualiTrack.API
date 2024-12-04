@@ -328,7 +328,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "              <div style='border-bottom: 1px solid #000; padding-bottom: 4px; margin-bottom: 4px;'>";
                 htmlContent += $"                <h5 class='report__information'>{revisionDate.LastRevision.ToString("MMMM yyyy")}</h5>";
                 htmlContent += "              </div>";
-                htmlContent += $"              <h5 class='report__information'>{revisionDate.LastRevision.ToString("MMMM yyyy")}</h5>";
+                htmlContent += $"              <h5 class='report__information'>{revisionDate.NextRevision.ToString("MMMM yyyy")}</h5>";
                 htmlContent += "            </td>";
                 htmlContent += "          </tr>";
                 htmlContent += "        </table>";
@@ -1067,7 +1067,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "          <div class='report__information'>Proxima revision</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--date-string'>";
-                htmlContent += $"          <div class='report__information'>{revisionDate.LastRevision.ToString("MMMM yyyy")}</div>";
+                htmlContent += $"          <div class='report__information'>{revisionDate.NextRevision.ToString("MMMM yyyy")}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "";
                 htmlContent += "        <!-- CONTROL NUMBER, STATUS, CONTINUATION, DATE -->";
@@ -1219,9 +1219,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        <div class='report__row report__row--evidence'>";
                 htmlContent += "          <h2 class='report__row-title'>EVIDENCE OF TECHNICAL ANALYSIS</h2>";
                 htmlContent += "        </div>";
-                htmlContent += "        <div class='report__row report__row-evidence-img' style='width: 840px; height: 630px;>";
-
-                htmlContent += "<div style='width: 100%; height: 630px; text-align: center; padding: 10px 0px;'";
+                htmlContent += "        <div class='report__row report__row-evidence-img' style='width: 840px; height: 630px; text-align: center;>";
 
                 if (imgsPir.Count > 6)
                     imgsPir = imgsPir.Take(6).ToList();
@@ -1283,8 +1281,6 @@ namespace DigitalPIR.Server.Controllers
                         }
                     }
                 }
-
-                htmlContent += "</div>";
 
                 //List<ResourceUri> copyImgMax = new List<ResourceUri>();
 
