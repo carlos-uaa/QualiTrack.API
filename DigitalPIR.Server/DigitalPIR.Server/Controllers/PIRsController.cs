@@ -574,69 +574,75 @@ namespace DigitalPIR.Server.Controllers
 
                 htmlContent += "      </div>";
 
-                htmlContent += "<div style='width: 100%; height: 682px;'>";
-                htmlContent += "<div style='width: 100%; height: 100%; text-align: center; padding: 10px 0px;'";
+                htmlContent += "<div style='width: 100%; height: 450px;'>";
+                htmlContent += "<div style='width: 100%; height: 100%; text-align: center; padding: 10px 0px;'>";
 
-                if (imgsPir.Count > 6)
-                    imgsPir = imgsPir.Take(6).ToList();
+                var img = imgsPir.FirstOrDefault();
 
-                switch (imgsPir.Count)
-                {
-                    case 1: // Una imagen, ocupa todo el espacio
-                        htmlContent += " display: flex; justify-content: center; align-items: center; flex-direction: column;'>";
-                        break;
-                    case 2: // Dos imágenes, divididas en dos filas
-                        htmlContent += " display: grid; grid-template-rows: 1fr 1fr; grid-gap: 20px;'>";
-                        break;
-                    case 3: // Tres imágenes, divididas en tres filas
-                        htmlContent += " display: grid; grid-template-rows: 1fr 1fr 1fr; grid-gap: 10px;'>";
-                        break;
-                    case 4: // Cuatro imágenes, dos filas y dos columnas
-                        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; grid-gap: 2px;'>";
-                        break;
-                    case 5: // Cinco imágenes, tres filas y dos columnas, tercera fila ocupa ambas columnas
-                        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; grid-gap: 2px;'>";
-                        break;
-                    case 6: // Seis imágenes, tres filas y dos columnas
-                        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; grid-gap: 2px;'>";
-                        break;
-                }
+                img.Uri = img.Uri.Replace("\\", "/");
 
-                if (imgsPir.Count > 0)
-                {
-                    for (int i = 0; i < Math.Min(imgsPir.Count, 6); i++)
-                    {
-                        var img = imgsPir[i];
-                        img.Uri = img.Uri.Replace("\\", "/");
+                htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 100%; object-fit: contain;' />";
 
-                        // Imágenes normales, ajustamos tamaño
-                        if (imgsPir.Count == 1)
-                        {
-                            // Una imagen ocupa todo el espacio
-                            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 100%; object-fit: contain;' />";
-                        }
-                        else if (imgsPir.Count == 2)
-                        {
-                            // Dos o tres imágenes, se ajustan a las filas
-                            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 49.5%; object-fit: contain;' />";
-                        }
-                        else if (imgsPir.Count == 3)
-                        {
-                            // Dos o tres imágenes, se ajustan a las filas
-                            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 33%; object-fit: contain;' />";
-                        }
-                        else if (imgsPir.Count == 4)
-                        {
-                            // Cuatro, cinco o seis imágenes, divididas en filas y columnas
-                            htmlContent += $"<img src='{img.Uri}' style='width: 49.5%; height: 49.5%; object-fit: contain;' />";
-                        }
-                        else if (imgsPir.Count == 5 || imgsPir.Count == 6)
-                        {
-                            // Cuatro, cinco o seis imágenes, divididas en filas y columnas
-                            htmlContent += $"<img src='{img.Uri}' style='width: 49.5%; height: 28%; object-fit: contain;' />";
-                        }
-                    }
-                }
+                //if (imgsPir.Count > 6)
+                //    imgsPir = imgsPir.Take(6).ToList();
+
+                //switch (imgsPir.Count)
+                //{
+                //    case 1: // Una imagen, ocupa todo el espacio
+                //        htmlContent += " display: flex; justify-content: center; align-items: center; flex-direction: column;'>";
+                //        break;
+                //    case 2: // Dos imágenes, divididas en dos filas
+                //        htmlContent += " display: grid; grid-template-rows: 1fr 1fr; grid-gap: 20px;'>";
+                //        break;
+                //    case 3: // Tres imágenes, divididas en tres filas
+                //        htmlContent += " display: grid; grid-template-rows: 1fr 1fr 1fr; grid-gap: 10px;'>";
+                //        break;
+                //    case 4: // Cuatro imágenes, dos filas y dos columnas
+                //        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; grid-gap: 2px;'>";
+                //        break;
+                //    case 5: // Cinco imágenes, tres filas y dos columnas, tercera fila ocupa ambas columnas
+                //        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; grid-gap: 2px;'>";
+                //        break;
+                //    case 6: // Seis imágenes, tres filas y dos columnas
+                //        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; grid-gap: 2px;'>";
+                //        break;
+                //}
+
+                //if (imgsPir.Count > 0)
+                //{
+                //    for (int i = 0; i < Math.Min(imgsPir.Count, 6); i++)
+                //    {
+                //        var img = imgsPir[i];
+                //        img.Uri = img.Uri.Replace("\\", "/");
+
+                //        // Imágenes normales, ajustamos tamaño
+                //        if (imgsPir.Count == 1)
+                //        {
+                //            // Una imagen ocupa todo el espacio
+                //            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 100%; object-fit: contain;' />";
+                //        }
+                //        else if (imgsPir.Count == 2)
+                //        {
+                //            // Dos o tres imágenes, se ajustan a las filas
+                //            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 49.5%; object-fit: contain;' />";
+                //        }
+                //        else if (imgsPir.Count == 3)
+                //        {
+                //            // Dos o tres imágenes, se ajustan a las filas
+                //            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 33%; object-fit: contain;' />";
+                //        }
+                //        else if (imgsPir.Count == 4)
+                //        {
+                //            // Cuatro, cinco o seis imágenes, divididas en filas y columnas
+                //            htmlContent += $"<img src='{img.Uri}' style='width: 49.5%; height: 49.5%; object-fit: contain;' />";
+                //        }
+                //        else if (imgsPir.Count == 5 || imgsPir.Count == 6)
+                //        {
+                //            // Cuatro, cinco o seis imágenes, divididas en filas y columnas
+                //            htmlContent += $"<img src='{img.Uri}' style='width: 49.5%; height: 28%; object-fit: contain;' />";
+                //        }
+                //    }
+                //}
 
                 htmlContent += "</div>";
                 htmlContent += "</div>";
@@ -705,7 +711,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "      display: flex;";
                 htmlContent += "      position: relative;";
                 htmlContent += "      max-width: 845px;";
-                htmlContent += "      max-height: 1047px;";
+                htmlContent += "      max-height: 1247px;";
                 htmlContent += "      width: 845px;";
                 htmlContent += "      height: 1047px;";
                 htmlContent += "      font-size: 12px;";
@@ -1219,68 +1225,71 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        <div class='report__row report__row--evidence'>";
                 htmlContent += "          <h2 class='report__row-title'>EVIDENCE OF TECHNICAL ANALYSIS</h2>";
                 htmlContent += "        </div>";
-                htmlContent += "        <div class='report__row report__row-evidence-img' style='width: 840px; height: 630px; text-align: center;>";
+                htmlContent += "        <div class='report__row report__row-evidence-img' style='width: 840px; height: 400px; text-align: center; display: flex; justify-content: center; align-items: center; flex-direction: column;>";
+                htmlContent += " '>";
 
-                if (imgsPir.Count > 6)
-                    imgsPir = imgsPir.Take(6).ToList();
+                var img = imgsPir.FirstOrDefault();
 
-                switch (imgsPir.Count)
-                {
-                    case 1: // Una imagen, ocupa todo el espacio
-                        htmlContent += " display: flex; justify-content: center; align-items: center; flex-direction: column;'>";
-                        break;
-                    case 2: // Dos imágenes, divididas en dos filas
-                        htmlContent += " display: grid; grid-template-rows: 1fr 1fr; grid-gap: 20px;'>";
-                        break;
-                    case 3: // Tres imágenes, divididas en tres filas
-                        htmlContent += " display: grid; grid-template-rows: 1fr 1fr 1fr; grid-gap: 10px;'>";
-                        break;
-                    case 4: // Cuatro imágenes, dos filas y dos columnas
-                        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; grid-gap: 2px;'>";
-                        break;
-                    case 5: // Cinco imágenes, tres filas y dos columnas, tercera fila ocupa ambas columnas
-                        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; grid-gap: 2px;'>";
-                        break;
-                    case 6: // Seis imágenes, tres filas y dos columnas
-                        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; grid-gap: 2px;'>";
-                        break;
-                }
+                img.Uri = img.Uri.Replace("\\", "/");
 
-                if (imgsPir.Count > 0)
-                {
-                    for (int i = 0; i < Math.Min(imgsPir.Count, 6); i++)
-                    {
-                        var img = imgsPir[i];
-                        img.Uri = img.Uri.Replace("\\", "/");
+                htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 100%; object-fit: contain;' />";
+                //switch (imgsPir.Count)
+                //{
+                //    case 1: // Una imagen, ocupa todo el espacio
+                //        htmlContent += " display: flex; justify-content: center; align-items: center; flex-direction: column;'>";
+                //        break;
+                //    case 2: // Dos imágenes, divididas en dos filas
+                //        htmlContent += " display: grid; grid-template-rows: 1fr 1fr; grid-gap: 20px;'>";
+                //        break;
+                //    case 3: // Tres imágenes, divididas en tres filas
+                //        htmlContent += " display: grid; grid-template-rows: 1fr 1fr 1fr; grid-gap: 10px;'>";
+                //        break;
+                //    case 4: // Cuatro imágenes, dos filas y dos columnas
+                //        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; grid-gap: 2px;'>";
+                //        break;
+                //    case 5: // Cinco imágenes, tres filas y dos columnas, tercera fila ocupa ambas columnas
+                //        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; grid-gap: 2px;'>";
+                //        break;
+                //    case 6: // Seis imágenes, tres filas y dos columnas
+                //        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; grid-gap: 2px;'>";
+                //        break;
+                //}
 
-                        // Imágenes normales, ajustamos tamaño
-                        if (imgsPir.Count == 1)
-                        {
-                            // Una imagen ocupa todo el espacio
-                            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 100%; object-fit: contain;' />";
-                        }
-                        else if (imgsPir.Count == 2)
-                        {
-                            // Dos o tres imágenes, se ajustan a las filas
-                            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 48%; object-fit: contain;' />";
-                        }
-                        else if (imgsPir.Count == 3)
-                        {
-                            // Dos o tres imágenes, se ajustan a las filas
-                            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 30%; object-fit: contain;' />";
-                        }
-                        else if (imgsPir.Count == 4)
-                        {
-                            // Cuatro, cinco o seis imágenes, divididas en filas y columnas
-                            htmlContent += $"<img src='{img.Uri}' style='width: 48%; height: 48%; object-fit: contain;' />";
-                        }
-                        else if (imgsPir.Count == 5 || imgsPir.Count == 6)
-                        {
-                            // Cuatro, cinco o seis imágenes, divididas en filas y columnas
-                            htmlContent += $"<img src='{img.Uri}' style='width: 49.5%; height: 30%; object-fit: contain;' />";
-                        }
-                    }
-                }
+                //if (imgsPir.Count > 0)
+                //{
+                //    for (int i = 0; i < Math.Min(imgsPir.Count, 6); i++)
+                //    {
+                //        var img = imgsPir[i];
+                //        img.Uri = img.Uri.Replace("\\", "/");
+
+                //        // Imágenes normales, ajustamos tamaño
+                //        if (imgsPir.Count == 1)
+                //        {
+                //            // Una imagen ocupa todo el espacio
+                //            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 100%; object-fit: contain;' />";
+                //        }
+                //        else if (imgsPir.Count == 2)
+                //        {
+                //            // Dos o tres imágenes, se ajustan a las filas
+                //            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 48%; object-fit: contain;' />";
+                //        }
+                //        else if (imgsPir.Count == 3)
+                //        {
+                //            // Dos o tres imágenes, se ajustan a las filas
+                //            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 30%; object-fit: contain;' />";
+                //        }
+                //        else if (imgsPir.Count == 4)
+                //        {
+                //            // Cuatro, cinco o seis imágenes, divididas en filas y columnas
+                //            htmlContent += $"<img src='{img.Uri}' style='width: 48%; height: 48%; object-fit: contain;' />";
+                //        }
+                //        else if (imgsPir.Count == 5 || imgsPir.Count == 6)
+                //        {
+                //            // Cuatro, cinco o seis imágenes, divididas en filas y columnas
+                //            htmlContent += $"<img src='{img.Uri}' style='width: 49.5%; height: 30%; object-fit: contain;' />";
+                //        }
+                //    }
+                //}
 
                 //List<ResourceUri> copyImgMax = new List<ResourceUri>();
 
