@@ -39,7 +39,7 @@ namespace DigitalPIR.Server.Controllers
 
             if (!string.IsNullOrWhiteSpace(query))
             {
-                defectsQuery = defectsQuery.Where(d => d.Code.Contains(query));
+                defectsQuery = defectsQuery.Where(d => d.Code.Contains(query) || d.Description.Contains(query));
             }
 
             var defects = await defectsQuery

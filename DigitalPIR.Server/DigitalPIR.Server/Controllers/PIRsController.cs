@@ -1395,7 +1395,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "";
                 htmlContent += "        <!-- DATA CONCEPT -->";
                 htmlContent += "        <div class='report__row bottom report__row--concept'>";
-                htmlContent += "          <div class='report__information'>Inspection Fee</div>";
+                htmlContent += "          <div class='report__information'>Inspection Time</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row bottom report__row--concept-count'>";
                 htmlContent += $"          <div class='report__information'>{pir.InspectionTime}</div>";
@@ -1440,7 +1440,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        </div>";
                 htmlContent += "";
                 htmlContent += "        <div class='report__row bottom report__row--concept'>";
-                htmlContent += "          <div class='report__information'>Rework Fee</div>";
+                htmlContent += "          <div class='report__information'>Rework Time</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row bottom report__row--concept-count'>";
                 htmlContent += $"          <div class='report__information'>{pir.ReworkTime}</div>";
