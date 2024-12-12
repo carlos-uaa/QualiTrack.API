@@ -577,11 +577,18 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "<div style='width: 100%; height: 450px;'>";
                 htmlContent += "<div style='width: 100%; height: 100%; text-align: center; padding: 10px 0px;'>";
 
-                var img = imgsPir.FirstOrDefault();
+                if(imgsPir == null || imgsPir.Count == 0)
+                {
+                    htmlContent += $"<img src='' style='width: 100%; height: 100%; object-fit: contain;' />";
+                }
+                else
+                {
+                    var img = imgsPir.FirstOrDefault();
 
-                img.Uri = img.Uri.Replace("\\", "/");
+                    img.Uri = img.Uri.Replace("\\", "/");
 
-                htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 100%; object-fit: contain;' />";
+                    htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 100%; object-fit: contain;' />";
+                }
 
                 //if (imgsPir.Count > 6)
                 //    imgsPir = imgsPir.Take(6).ToList();
@@ -1228,11 +1235,18 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        <div class='report__row report__row-evidence-img' style='width: 840px; height: 400px; text-align: center; display: flex; justify-content: center; align-items: center; flex-direction: column;>";
                 htmlContent += " '>";
 
-                var img = imgsPir.FirstOrDefault();
+                if (imgsPir == null || imgsPir.Count == 0)
+                {
+                    htmlContent += $"<img src='' style='width: 100%; height: 100%; object-fit: contain;' />";
+                }
+                else
+                {
+                    var img = imgsPir.FirstOrDefault();
 
-                img.Uri = img.Uri.Replace("\\", "/");
+                    img.Uri = img.Uri.Replace("\\", "/");
 
-                htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 100%; object-fit: contain;' />";
+                    htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 100%; object-fit: contain;' />";
+                }
                 //switch (imgsPir.Count)
                 //{
                 //    case 1: // Una imagen, ocupa todo el espacio
