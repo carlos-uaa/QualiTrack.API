@@ -579,7 +579,7 @@ namespace DigitalPIR.Server.Controllers
 
                 if(imgsPir == null || imgsPir.Count == 0)
                 {
-                    htmlContent += $"<img src='' style='width: 100%; height: 100%; object-fit: contain;' />";
+                    htmlContent += $"<div style='width: 100%; height: 100%; object-fit: contain;' />";
                 }
                 else
                 {
@@ -1237,7 +1237,7 @@ namespace DigitalPIR.Server.Controllers
 
                 if (imgsPir == null || imgsPir.Count == 0)
                 {
-                    htmlContent += $"<img src='' style='width: 100%; height: 100%; object-fit: contain;' />";
+                    htmlContent += $"<div style='width: 100%; height: 100%; object-fit: contain;' />";
                 }
                 else
                 {

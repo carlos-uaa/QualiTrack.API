@@ -38,6 +38,25 @@ namespace DigitalPIR.Server.Controllers
                 }).ToListAsync();
         }
 
+        [HttpGet("GetInactiveUsers")]
+        public async Task<ActionResult<List<Users>>> GetInactiveUsers()
+        {
+            return await context.Users.Include(c => c.UserType).Include(c => c.Superiror).Where(p => p.IsActive == false).OrderByDescending(u => u.UserID)
+                .Select(s => new Users
+                {
+                    UserID = s.UserID,
+                    ID = s.ID,
+                    DisplayName = s.DisplayName,
+                    Email = s.Email,
+                    PhoneNumber = s.PhoneNumber,
+                    UserPrincipalName = s.UserPrincipalName,
+                    JobTitle = s.JobTitle,
+                    UserType = s.UserType,
+                    UserTypeID = s.UserTypeID,
+                    IsActive = true
+                }).ToListAsync();
+        }
+
         [HttpGet("GetforNG")]
         public async Task<ActionResult<List<Users>>> GetforNG(string? search)
         {
@@ -264,6 +283,26 @@ namespace DigitalPIR.Server.Controllers
 			}
 		}
 
+        [HttpDelete("ReactivateUser/{id}")]
+        public async Task<ActionResult> ReactivateUser(int id)
+        {
+            var item = await context.Users.FirstOrDefaultAsync(p => p.UserID == id);
+
+            item.IsActive = true;
+            await context.SaveChangesAsync();
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> LogicDelete(int id)
+        {
+            var item = await context.Users.FirstOrDefaultAsync(p => p.UserID == id);
+
+            item.IsActive = false;
+            await context.SaveChangesAsync();
+            return Ok();
+        }
+
         [HttpDelete("Remove/{id}")]
         [EnableCors]
         public async Task<ActionResult> Delete(int id)
@@ -293,16 +332,6 @@ namespace DigitalPIR.Server.Controllers
             await context.SaveChangesAsync();
 
             context.Users.Remove(user);
-            await context.SaveChangesAsync();
-            return Ok();
-        }
-
-        [HttpDelete("{id}")]
-        public async Task<ActionResult> LogicDelete(int id)
-        {
-            var item = await context.Users.FirstOrDefaultAsync(p => p.UserID == id);
-
-            item.IsActive = false;
             await context.SaveChangesAsync();
             return Ok();
         }
