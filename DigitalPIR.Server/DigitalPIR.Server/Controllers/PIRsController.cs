@@ -2096,7 +2096,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("TimingStatus")]
         public async Task<ActionResult<int>> GetTimingStatus(int pirId)
         {
-            PIR pir = await _context.PIR.Include(e => e.FollowUpStatus).FirstOrDefaultAsync(p => p.PIRID ==  pirId);
+            PIR pir = await _context.PIR.Include(e => e.FollowUpStatus).Include(e => e.Supplier).Include(p => p.Company).ThenInclude(p => p.Flags).FirstOrDefaultAsync(p => p.PIRID ==  pirId);
             AlertTimeLimit times = new AlertTimeLimit();
             int timingStatus = 0;
 

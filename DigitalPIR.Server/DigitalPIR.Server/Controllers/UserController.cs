@@ -38,6 +38,25 @@ namespace DigitalPIR.Server.Controllers
                 }).ToListAsync();
         }
 
+        [HttpGet("GetUsersByPosition/{position}")]
+        public async Task<ActionResult<List<Users>>> GetUsersByPosition(int position)
+        {
+            return await context.Users.Include(c => c.UserType).Where(p => p.IsActive == true && p.UserType.Position == position).OrderByDescending(u => u.UserID)
+                .Select(s => new Users
+                {
+                    UserID = s.UserID,
+                    ID = s.ID,
+                    DisplayName = s.DisplayName,
+                    Email = s.Email,
+                    PhoneNumber = s.PhoneNumber,
+                    UserPrincipalName = s.UserPrincipalName,
+                    JobTitle = s.JobTitle,
+                    UserType = s.UserType,
+                    UserTypeID = s.UserTypeID,
+                    IsActive = true
+                }).ToListAsync();
+        }
+
         [HttpGet("GetInactiveUsers")]
         public async Task<ActionResult<List<Users>>> GetInactiveUsers()
         {
