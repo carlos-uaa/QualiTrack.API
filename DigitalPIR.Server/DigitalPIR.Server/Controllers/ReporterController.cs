@@ -63,6 +63,72 @@ namespace DigitalPIR.Server.Controllers
             return reportData;
         }
 
+        [HttpGet("GetCompanyPIRs/{CompanyID}")]
+        public async Task<List<GeneralPIRsDto>> GetCompanyPIRs(int CompanyID)
+        {
+            List<PIR> pirs = await _context.PIR.Include(p => p.Category).Include(p => p.Supplier).Include(p => p.Company).ThenInclude(p => p.Flags).Where(p => p.IsActive == true && p.Company.CompanyID == CompanyID).ToListAsync();
+            List<GeneralPIRsDto> reportData = new List<GeneralPIRsDto>();
+
+            foreach (var item in pirs)
+            {
+                int timeStatus = await GetTimingStatusReport(item);
+                reportData.Add(new GeneralPIRsDto
+                {
+                    PIRID = item.PIRID,
+                    ControlNumber = item.ControlNumber,
+                    Status = item.FollowUpStatus,
+                    TimeStatus = timeStatus,
+                    Defect = item.Category?.Code ?? "None"
+                });
+            }
+
+            return reportData;
+        }
+        
+        [HttpGet("GetSupplierPIRs/{SupplierID}")]
+        public async Task<List<GeneralPIRsDto>> GetSupplierPIRs(int SupplierID)
+        {
+            List<PIR> pirs = await _context.PIR.Include(p => p.Category).Include(p => p.Supplier).Include(p => p.Company).ThenInclude(p => p.Flags).Where(p => p.IsActive == true && p.Supplier.SupplierID == SupplierID).ToListAsync();
+            List<GeneralPIRsDto> reportData = new List<GeneralPIRsDto>();
+
+            foreach (var item in pirs)
+            {
+                int timeStatus = await GetTimingStatusReport(item);
+                reportData.Add(new GeneralPIRsDto
+                {
+                    PIRID = item.PIRID,
+                    ControlNumber = item.ControlNumber,
+                    Status = item.FollowUpStatus,
+                    TimeStatus = timeStatus,
+                    Defect = item.Category?.Code ?? "None"
+                });
+            }
+
+            return reportData;
+        }
+
+        [HttpGet("GetModelPIRs/{ModelID}")]
+        public async Task<List<GeneralPIRsDto>> GetModelPIRs(int ModelID)
+        {
+            List<PIR> pirs = await _context.PIR.Include(p => p.Model).Include(p => p.Category).Include(p => p.Supplier).Include(p => p.Company).ThenInclude(p => p.Flags).Where(p => p.IsActive == true && p.Model.ModelID == ModelID).ToListAsync();
+            List<GeneralPIRsDto> reportData = new List<GeneralPIRsDto>();
+
+            foreach (var item in pirs)
+            {
+                int timeStatus = await GetTimingStatusReport(item);
+                reportData.Add(new GeneralPIRsDto
+                {
+                    PIRID = item.PIRID,
+                    ControlNumber = item.ControlNumber,
+                    Status = item.FollowUpStatus,
+                    TimeStatus = timeStatus,
+                    Defect = item.Category?.Code ?? "None"
+                });
+            }
+
+            return reportData;
+        }
+
         [HttpGet("GetTimingStatusReport")]
         public async Task<int> GetTimingStatusReport(PIR pir)
         {
