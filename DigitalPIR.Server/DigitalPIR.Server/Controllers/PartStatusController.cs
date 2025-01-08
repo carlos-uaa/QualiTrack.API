@@ -90,8 +90,7 @@ namespace DigitalPIR.Server.Controllers
                 var part = new ReviewedParts()
                 {
                     PartInfo = new PartMaster() { PartID = p.PartInfo.PartID, PartNumber = p.PartInfo.PartNumber, PartDescription = p.PartInfo.PartDescription },
-                    PDSN_RAN_VIN = p.PDSN_RAN_VIN,
-                    VIN_TRIM = p.VIN_TRIM,
+                    PDSN_RAN_VIN_TRIM = p.PDSN_RAN_VIN_TRIM,
                     Tally = p.Tally,
                     Order = p.Order,
                     ReviewdPartID = p.ReviewdPartID
