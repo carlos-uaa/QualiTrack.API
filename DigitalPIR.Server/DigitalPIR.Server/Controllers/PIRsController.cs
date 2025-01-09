@@ -265,6 +265,10 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "      grid-column: span 2;";
                 htmlContent += "    }";
                 htmlContent += "";
+                htmlContent += "    .report__row.report__row--part-name {";
+                htmlContent += "      grid-column: span 2;";
+                htmlContent += "    }";
+                htmlContent += "";
                 htmlContent += "    .report__row.report__row--total {";
                 htmlContent += "      grid-column: span 4;";
                 htmlContent += "    }";
@@ -299,7 +303,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "    }";
                 htmlContent += "";
                 htmlContent += "    .report__information {";
-                htmlContent += "        font-size: 8px !important;";
+                htmlContent += "        font-size: 9px !important;";
                 htmlContent += "        overflow: hidden;";
                 htmlContent += "        text-overflow: ellipsis;";
                 htmlContent += "        white-space: nowrap;";
@@ -426,7 +430,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        <div class='report__row report__row--number-part'>";
                 htmlContent += "          <h2 class='report__row-title'>Numero de parte</h2>";
                 htmlContent += "        </div>";
-                htmlContent += "        <div class='report__row report__row--name-part'>";
+                htmlContent += "        <div class='report__row report__row--part-name report__row--name-part'>";
                 htmlContent += "          <h2 class='report__row-title'>Nombre de parte</h2>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--pdsn'>";
@@ -454,7 +458,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "            <div class='report__row'>";
                 htmlContent += $"              <div class='report__information'>{part.PartInfo.PartNumber}</div>";
                 htmlContent += "            </div>";
-                htmlContent += "            <div class='report__row'>";
+                htmlContent += "            <div class='report__row report__row--part-name'>";
                 htmlContent += $"              <div class='report__information'>{part.PartInfo.PartDescription}</div>";
                 htmlContent += "            </div>";
                 htmlContent += "            <div class='report__row'>";
@@ -711,7 +715,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "";
                 htmlContent += "    body {";
                 htmlContent += "      margin-top: 50px;";
-                htmlContent += "      margin-left: 20px;";
+                htmlContent += "      margin-left: 9px;";
                 htmlContent += "      margin-bottom: 50px;";
                 htmlContent += "      font-family: Calibri, sans-serif;";
                 htmlContent += "      justify-content: center;";
@@ -719,7 +723,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "      position: relative;";
                 htmlContent += "      max-width: 845px;";
                 htmlContent += "      max-height: 1247px;";
-                htmlContent += "      width: 845px;";
+                htmlContent += "      width: 830px;";
                 htmlContent += "      height: 1047px;";
                 htmlContent += "      font-size: 12px;";
                 htmlContent += "      border: 2px solid black;";
@@ -1071,13 +1075,13 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += $"          <div class='report__information'>Rev. {revisionDate.RevisionNumber}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--last-revision'>";
-                htmlContent += "          <div class='report__information'>Ultima revision</div>";
+                htmlContent += "          <div class='report__information' style='margin-left: 10px'>Ultima revision</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--date-string'>";
                 htmlContent += $"          <div class='report__information'>{revisionDate.LastRevision.ToString("MMMM yyyy")}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--next-revision'>";
-                htmlContent += "          <div class='report__information'>Proxima revision</div>";
+                htmlContent += "          <div class='report__information' style='margin-left: 10px'>Proxima revision</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--date-string'>";
                 htmlContent += $"          <div class='report__information'>{revisionDate.NextRevision.ToString("MMMM yyyy")}</div>";
@@ -1346,7 +1350,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "          <h2 class='report__row-title'>PART NAME</h2>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row bottom report__row--pdsn'>";
-                htmlContent += "          <h2 class='report__row-title'>PDSN / RAN/ VIN</h2>";
+                htmlContent += "          <h2 class='report__row-title'>PDSN / RAN / VIN / TRIM</h2>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row bottom report__row--order'>";
                 htmlContent += "          <h2 class='report__row-title'>ORDER</h2>";
@@ -1443,13 +1447,13 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row bottom report__row--data-information'>";
                 htmlContent += "          <div class='report__information report__information--name'>";
-                htmlContent += "            <b>Name:</b> ";
+                htmlContent += "            <b style='margin-left: 7px'>Name:</b> ";
                 htmlContent += "          </div>";
                 htmlContent += "          <div class='report__information report__information--date'>";
-                htmlContent += "            <b>Date:</b> ";
+                htmlContent += "            <b style='margin-left: 7px'>Date:</b> ";
                 htmlContent += "          </div>";
                 htmlContent += "          <div class='report__information report__information--signature'>";
-                htmlContent += "            <b>Signature:</b> ";
+                htmlContent += "            <b style='margin-left: 7px'>Signature:</b> ";
                 htmlContent += "          </div>";
                 htmlContent += "        </div>";
                 htmlContent += "";
