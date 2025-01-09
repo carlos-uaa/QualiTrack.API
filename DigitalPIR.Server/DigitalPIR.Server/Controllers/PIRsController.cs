@@ -1068,7 +1068,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += $"            <img src='{logoimg.Uri}' alt='Company Logo' />";
                 htmlContent += "          </div>";
                 htmlContent += "          <h1 class='report__title report__title--header'>";
-                htmlContent += "            PARTS INSPECTION REPORT (PIR) DAI";
+                htmlContent += "            PARTS INSPECTION REPORT (PIR) MBMI";
                 htmlContent += "          </h1>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--revision'>";
