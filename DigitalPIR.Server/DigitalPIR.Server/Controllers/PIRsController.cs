@@ -430,11 +430,11 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "          <h2 class='report__row-title'>Nombre de parte</h2>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--pdsn'>";
-                htmlContent += "          <h2 class='report__row-title'>PDSN/RAN</h2>";
+                htmlContent += "          <h2 class='report__row-title'>PDSN/RAN/VIN/TRIM</h2>";
                 htmlContent += "        </div>";
-                htmlContent += "        <div class='report__row report__row--vin'>";
-                htmlContent += "          <h2 class='report__row-title'>VIN/TRIM</h2>";
-                htmlContent += "        </div>";
+                //htmlContent += "        <div class='report__row report__row--vin'>";
+                //htmlContent += "          <h2 class='report__row-title'>VIN/TRIM</h2>";
+                //htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--inspection'>";
                 htmlContent += "          <h2 class='report__row-title'>Inspeccionadas</h2>";
                 htmlContent += "        </div>";
@@ -458,11 +458,11 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += $"              <div class='report__information'>{part.PartInfo.PartDescription}</div>";
                 htmlContent += "            </div>";
                 htmlContent += "            <div class='report__row'>";
-                htmlContent += $"              <div class='report__information'>{part.PDSN_RAN_VIN}</div>";
+                htmlContent += $"              <div class='report__information'>{part.PDSN_RAN_VIN_TRIM}</div>";
                 htmlContent += "            </div>";
-                htmlContent += "            <div class='report__row'>";
-                htmlContent += $"              <div class='report__information'>{part.VIN_TRIM}</div>";
-                htmlContent += "            </div>";
+                //htmlContent += "            <div class='report__row'>";
+                //htmlContent += $"              <div class='report__information'>{part.VIN_TRIM}</div>";
+                //htmlContent += "            </div>";
                 htmlContent += "            <div class='report__row'>";
                 htmlContent += $"              <div class='report__information'>{part.Tally.Inspected}</div>";
                 htmlContent += "            </div>";
@@ -1377,7 +1377,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += $"          <div class='report__information'>{part.PartInfo.PartDescription}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row bottom report__row--pdsn'>";
-                htmlContent += $"          <div class='report__information'>{part.PDSN_RAN_VIN}</div>";
+                htmlContent += $"          <div class='report__information'>{part.PDSN_RAN_VIN_TRIM}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row bottom report__row--order'>";
                 htmlContent += $"          <div class='report__information'>{part.Order}</div>";
@@ -2637,8 +2637,7 @@ namespace DigitalPIR.Server.Controllers
                     if (pirPart != null)
                     {
                         pirPart.Order = item.Order;
-                        pirPart.PDSN_RAN_VIN = item.PDSN_RAN_VIN;
-                        pirPart.VIN_TRIM = item.VIN_TRIM;
+                        pirPart.PDSN_RAN_VIN_TRIM = item.PDSN_RAN_VIN_TRIM;
                         pirPart.Tally = mapper.Map<PartsTally>(item.Tally);
                         //pirPart = mapper.Map<ReviewedParts>(item);
                         _context.Entry(pirPart).State = EntityState.Modified;
