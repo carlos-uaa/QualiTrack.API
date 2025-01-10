@@ -26,7 +26,7 @@ namespace DigitalPIR.Server.DTOs
         public int AdministrativeCharge { get; set; } = 1;
         public int? CategoryID { get; set; }
         public string? DefectDescription { get; set; }
-        public List<int>? OldFileIDs { get; set; }
+        public string? OldFileIDs { get; set; }
         public string? Area { get; set; }
         public int ScrapAt { get; set; }
         public OverseasSupplierInformationDto? ShippingInformation { get; set; }

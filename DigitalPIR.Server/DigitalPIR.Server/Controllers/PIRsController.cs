@@ -1653,7 +1653,7 @@ namespace DigitalPIR.Server.Controllers
                 .Where(p => StsFilter == 4 || StsFilter == p.Status)
                 .Where(p => filter == null
                 || p.ControlNumber.IndexOf(filter) > -1
-                || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
+                || (p.Staff != null && p.Staff.DisplayName.IndexOf(filter) > -1)
                 )
                 .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts).CountAsync();
             pirs = await _context.PIR
@@ -1663,7 +1663,7 @@ namespace DigitalPIR.Server.Controllers
                         .Where(p => StsFilter == 4 || StsFilter == p.Status)
                         .Where(p => filter == null
                         || p.ControlNumber.IndexOf(filter) > -1
-                        || (p.MadeBy != null && p.MadeBy.DisplayName.IndexOf(filter) > -1)
+                        || (p.Staff != null && p.Staff.DisplayName.IndexOf(filter) > -1)
                         )
                         .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts)
                         .OrderByDynamic(keySelectorExp, sortO).ThenByDescending(p=>p.PIRID)
@@ -1735,7 +1735,7 @@ namespace DigitalPIR.Server.Controllers
                         .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts)
                         .Where(p => filter == null
                         || p.ControlNumber.IndexOf(filter) > -1
-                        || p.MadeBy.DisplayName.IndexOf(filter) > -1
+                        || p.Staff.DisplayName.IndexOf(filter) > -1
                         )
                     .Select(s => new PirRespDto
                     {
@@ -1836,7 +1836,7 @@ namespace DigitalPIR.Server.Controllers
                          )
                         .Where(p => filter == null
                         || p.ControlNumber.IndexOf(filter) > -1
-                        || p.MadeBy.DisplayName.IndexOf(filter) > -1
+                        || p.Staff.DisplayName.IndexOf(filter) > -1
                         )
                         .Select(s => new PirRespDto
                         {
@@ -1885,7 +1885,7 @@ namespace DigitalPIR.Server.Controllers
                              )
                             .Where(p => filter == null
                             || p.ControlNumber.IndexOf(filter) > -1
-                            || p.MadeBy.DisplayName.IndexOf(filter) > -1
+                            || p.Staff.DisplayName.IndexOf(filter) > -1
                             )
                             .Select(s => new PirRespDto
                             {
@@ -1940,7 +1940,7 @@ namespace DigitalPIR.Server.Controllers
                         .Where(p => StsFilter == 4 || StsFilter == p.Status)
                         .Where(p => filter == null
                         || p.ControlNumber.IndexOf(filter) > -1
-                        || p.MadeBy.DisplayName.IndexOf(filter) > -1
+                        || p.Staff.DisplayName.IndexOf(filter) > -1
                         )
                         .OrderByDynamic(keySelectorExp, sortO).ThenByDescending(p => p.PIRID)
                         .Skip((page - 1) * (int)entries)
@@ -2684,8 +2684,11 @@ namespace DigitalPIR.Server.Controllers
                     pir.ColateralDamages.Add(damaged);
                 }
 
-            if (request.pir.OldFileIDs.IsNullOrEmpty())
+            List<int>? OldFiles = new List<int>();
+
+            if (string.IsNullOrEmpty(request.pir.OldFileIDs))
             {
+                OldFiles = request.pir.OldFileIDs.Split(',').Select(int.Parse).ToList();
                 pir.Resources.Clear();
             }
             else
@@ -2693,7 +2696,7 @@ namespace DigitalPIR.Server.Controllers
                 List<ResourceUri> listCopy = pir.Resources.ToList();
                 foreach (var item in listCopy)
                 {
-                    if (!request.pir.OldFileIDs.Contains(item.Id))
+                    if (!OldFiles.Contains(item.Id))
                     {
                         pir.Resources.Remove(item);
                     }
