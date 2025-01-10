@@ -789,8 +789,8 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "    }";
                 htmlContent += "";
                 htmlContent += "    .report__row.report__row--header .report__title--header {";
-                htmlContent += "      margin-left: 15%;";
-                htmlContent += "      font-size: 22px;";
+                htmlContent += "      margin-left: 20%;";
+                htmlContent += "      font-size: 21px;";
                 htmlContent += "      margin-top: 16px;";
                 htmlContent += "      margin-bottom: 16px;";
                 htmlContent += "    }";
@@ -1249,7 +1249,7 @@ namespace DigitalPIR.Server.Controllers
 
                     img.Uri = img.Uri.Replace("\\", "/");
 
-                    htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 100%; object-fit: contain;' />";
+                    htmlContent += $"<img src='{img.Uri}' style='width: 97%; height: 100%; object-fit: contain;' />";
                 }
                 //switch (imgsPir.Count)
                 //{
@@ -2688,11 +2688,11 @@ namespace DigitalPIR.Server.Controllers
 
             if (string.IsNullOrEmpty(request.pir.OldFileIDs))
             {
-                OldFiles = request.pir.OldFileIDs.Split(',').Select(int.Parse).ToList();
                 pir.Resources.Clear();
             }
             else
             {
+                OldFiles = request.pir.OldFileIDs.Split(',').Select(int.Parse).ToList();
                 List<ResourceUri> listCopy = pir.Resources.ToList();
                 foreach (var item in listCopy)
                 {
