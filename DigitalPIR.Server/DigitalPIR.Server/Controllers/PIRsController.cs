@@ -714,7 +714,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "    }";
                 htmlContent += "";
                 htmlContent += "    body {";
-                htmlContent += "      margin-top: 50px;";
+                htmlContent += "      margin-top: 25px;";
                 htmlContent += "      margin-left: 9px;";
                 htmlContent += "      margin-bottom: 50px;";
                 htmlContent += "      font-family: Calibri, sans-serif;";
@@ -958,7 +958,8 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "    .report__row.report__row-evidence-img {";
                 htmlContent += "      grid-column: span 12;";
                 htmlContent += "      row-gap: 1rem;";
-                htmlContent += "      height: 480px;";
+                htmlContent += "      border-right: 0;";
+                htmlContent += "      border-bottom: 0;";
                 htmlContent += "      padding-bottom: 5px;";
                 htmlContent += "    }";
                 htmlContent += "";
@@ -1105,7 +1106,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        <div class='report__row report__row--control-number'>";
                 htmlContent += "            <div class='report__row report__row--continuacion'>";
                 htmlContent += $"                <input type='checkbox' name='continue' id='continue-checkbox' {(pir.Status == 1 ? "checked" : "")}/>";
-                htmlContent += "                CONTINUATION";
+                htmlContent += "                CONTINUATION OF PIR";
                 htmlContent += "                </div>";
                                         if(pir.Status == 1)
                                         {
@@ -1120,7 +1121,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        <div class='report__row report__row--control-number'>";
                 htmlContent += "            <div class='report__row report__row--recurrent'>";
                 htmlContent += $"                <input type='checkbox' name='continue' id='continue-checkbox' {(pir.Status == 2 ? "checked" : "")}/>";
-                htmlContent += "                RECURRENT";
+                htmlContent += "                RECURRENT OF PIR";
                 htmlContent += "                </div>";
                                         if(pir.Status == 2)
                                         {
@@ -1236,7 +1237,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        <div class='report__row report__row--evidence'>";
                 htmlContent += "          <h2 class='report__row-title'>EVIDENCE OF TECHNICAL ANALYSIS</h2>";
                 htmlContent += "        </div>";
-                htmlContent += "        <div class='report__row report__row-evidence-img' style='width: 840px; height: 400px; text-align: center; display: flex; justify-content: center; align-items: center; flex-direction: column;>";
+                htmlContent += "        <div class='report__row report__row-evidence-img' style='width: 840px; height: 380px; margin-right: 15px; text-align: center; display: flex; justify-content: center; align-items: center; flex-direction: column;>";
                 htmlContent += " '>";
 
                 if (imgsPir == null || imgsPir.Count == 0)
@@ -1339,9 +1340,11 @@ namespace DigitalPIR.Server.Controllers
 
                 htmlContent += "        </div>";
                 htmlContent += "";
+                htmlContent += "        <div style='border-top: 2px solid black; grid-column: span 12;'></div>";
+                htmlContent += "";
                 htmlContent += "        <!-- DAIMLER PART NUMBER, COMPAS PART, PART NAME -->";
                 htmlContent += "        <div class='report__row bottom report__row--daimler'>";
-                htmlContent += "          <h2 class='report__row-title'>DAIMLER PART NUMBER</h2>";
+                htmlContent += "          <h2 class='report__row-title'>MBMI PART NUMBER</h2>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row bottom report__row--compas-part'>";
                 htmlContent += "          <h2 class='report__row-title'>COMPAS PART NUMBER</h2>";
@@ -1418,7 +1421,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        <div class='report__row bottom report__row--concept-count'>";
                 htmlContent += $"          <div class='report__information'>{pir.InspectionTime}</div>";
                 htmlContent += "        </div>";
-                htmlContent += "        <div class='report__row bottom report__row--minutes'>";
+                htmlContent += "        <div class='report__row bottom report__row--minutes' style='padding: 3px 0px;'>";
                 htmlContent += "          <div class='report__information'>Minutes</div>";
                 htmlContent += "        </div>";
                 htmlContent += "";
@@ -1427,19 +1430,19 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += $"            <input type='checkbox' name=' id=' {(pir.ScrapAt == 3 ? "checked" : "")}/> Return by truck";
                 htmlContent += "          </div>";
                 htmlContent += "          <div class='report__box'>";
-                htmlContent += $"            <input type='checkbox' name=' id=' {(pir.ScrapAt == 6 ? "checked" : "")}/> Return by container";
+                htmlContent += $"            <input type='checkbox' name=' id=' {(pir.ScrapAt == 6 ? "checked" : "")}/> Return by container (Overseas suppliers only)";
                 htmlContent += "          </div>";
                 htmlContent += "          <div class='report__box'>";
                 htmlContent += $"            <input type='checkbox' name=' id=' {(pir.ScrapAt == 4 ? "checked" : "")}/> Pick up by supplier";
                 htmlContent += "          </div>";
                 htmlContent += "          <div class='report__box'>";
-                htmlContent += $"            <input type='checkbox' name=' id=' {(pir.ScrapAt == 7 ? "checked" : "")}/> Scrap at COMPAS";
+                htmlContent += $"            <input type='checkbox' name=' id=' {(pir.ScrapAt == 7 ? "checked" : "")}/> Scrap at COMPAS (Overseas suppliers only)";
                 htmlContent += "          </div>";
                 htmlContent += "          <div class='report__box'>";
                 htmlContent += $"            <input type='checkbox' name=' id=' {(pir.ScrapAt == 5 ? "checked" : "")}/> Shipping account";
                 htmlContent += "          </div>";
                 htmlContent += "          <div class='report__box'>";
-                htmlContent += $"            <input type='checkbox' name=' id=' {(pir.ScrapAt == 8 ? "checked" : "")}/> By dollies";
+                htmlContent += $"            <input type='checkbox' name=' id=' {(pir.ScrapAt == 8 ? "checked" : "")}/> By dollies <br/> (Vesta Park Only)";
                 htmlContent += "          </div>";
                 htmlContent += "          <div class='report__box'>";
                 htmlContent += $"            <input type='checkbox' name=' id=' {(pir.ScrapAt == 9 ? "checked" : "")}/> By airfreight";
@@ -1463,7 +1466,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        <div class='report__row bottom report__row--concept-count'>";
                 htmlContent += $"          <div class='report__information'>{pir.ReworkTime}</div>";
                 htmlContent += "        </div>";
-                htmlContent += "        <div class='report__row bottom report__row--minutes'>";
+                htmlContent += "        <div class='report__row bottom report__row--minutes' style='padding: 2px 0px;'>";
                 htmlContent += "          <div class='report__information'>Minutes</div>";
                 htmlContent += "        </div>";
                 htmlContent += "";
@@ -1473,7 +1476,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        <div class='report__row bottom report__row--concept-count'>";
                 htmlContent += $"          <div class='report__information'>{pir.ProductionShutdown}</div>";
                 htmlContent += "        </div>";
-                htmlContent += "        <div class='report__row bottom report__row--minutes'>";
+                htmlContent += "        <div class='report__row bottom report__row--minutes' style='padding: 2px 0px;'>";
                 htmlContent += "          <div class='report__information'>Minutes</div>";
                 htmlContent += "        </div>";
                 htmlContent += "";
@@ -1483,7 +1486,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        <div class='report__row bottom report__row--concept-count'>";
                 htmlContent += $"          <div class='report__information'>{pir.AdministrativeCharge}</div>";
                 htmlContent += "        </div>";
-                htmlContent += "        <div class='report__row bottom report__row--minutes'>";
+                htmlContent += "        <div class='report__row bottom report__row--minutes' style='padding: 2px 0px;'>";
                 htmlContent += "          <div class='report__information'>Minutes</div>";
                 htmlContent += "        </div>";
                 htmlContent += "";
@@ -1493,7 +1496,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        <div class='report__row bottom report__row--concept-count'>";
                 htmlContent += "          <div class='report__information'></div>";
                 htmlContent += "        </div>";
-                htmlContent += "        <div class='report__row bottom report__row--minutes' style='padding-bottom: 5px>";
+                htmlContent += "        <div class='report__row bottom report__row--minutes' style='padding-bottom: 10px'>";
                 htmlContent += "          <div class='report__information'></div>";
                 htmlContent += "        </div>";
                 htmlContent += "";
