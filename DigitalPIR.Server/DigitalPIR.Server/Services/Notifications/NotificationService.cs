@@ -178,7 +178,7 @@ namespace DigitalPIR.Server.Services.Notifications
 
                                 if (pir.FollowUpStatus == 3)
                                 {
-                                    if (pir.Supplier.Contacts.Contacts != null)
+                                    if (pir.Supplier.Contacts != null || pir.Supplier.Contacts.Contacts != null)
                                     {
                                         foreach (var contact in pir.Supplier.Contacts.Contacts)
                                         {
