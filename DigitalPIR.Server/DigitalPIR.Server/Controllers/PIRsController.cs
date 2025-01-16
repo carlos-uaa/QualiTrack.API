@@ -132,6 +132,22 @@ namespace DigitalPIR.Server.Controllers
 
                 ResourceUri logoimg = await _context.ResourceUris.FirstOrDefaultAsync(R => R.Uri.Contains("Imgs"));
 
+                logoimg.Uri = logoimg.Uri.Replace("\\", "/");
+
+                string logoImageb64 = "";
+                string logoFormat = "";
+                using (Image image = Image.FromFile(logoimg.Uri))
+                {
+                    using (MemoryStream memoryStream = new MemoryStream())
+                    {
+                        image.Save(memoryStream, image.RawFormat);
+                        byte[] imageBytes = memoryStream.ToArray();
+                        string base64String = Convert.ToBase64String(imageBytes);
+                        logoImageb64 = base64String;
+                    }
+                    logoFormat = image.RawFormat.ToString().ToLower();
+                }
+
                 // PdfPage page = data.AddPage();
                 string htmlContent = "<!DOCTYPE html>";
                 htmlContent += "<html lang='en'>";
@@ -317,7 +333,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "    <section class='report'>";
                 htmlContent += "      <div class='report__header'>";
                 htmlContent += "        <div class='report__logo'>";
-                htmlContent += $"          <img src='{logoimg.Uri}' alt='Company Logo'/>";
+                htmlContent += $"          <img src='data:image/{logoFormat};base64,{logoImageb64}' alt='Company Logo'/>";
                 htmlContent += "        </div>";
                 htmlContent += "        <h1 class='report__title'>PARTS QUALITY DEFECT REPORT</h1>";
                 htmlContent += "        <table border='2' style='position: absolute; right: -0.1rem; width: 28%; border-collapse: collapse;'>";
@@ -717,6 +733,22 @@ namespace DigitalPIR.Server.Controllers
 
                 ResourceUri logoimg = await _context.ResourceUris.FirstOrDefaultAsync(R => R.Uri.Contains("Imgs"));
 
+                logoimg.Uri = logoimg.Uri.Replace("\\", "/");
+
+                string logoImageb64 = "";
+                string logoFormat = "";
+                using (Image image = Image.FromFile(logoimg.Uri))
+                {
+                    using (MemoryStream memoryStream = new MemoryStream())
+                    {
+                        image.Save(memoryStream, image.RawFormat);
+                        byte[] imageBytes = memoryStream.ToArray();
+                        string base64String = Convert.ToBase64String(imageBytes);
+                        logoImageb64 = base64String;
+                    }
+                    logoFormat = image.RawFormat.ToString().ToLower();
+                }
+
                 string htmlContent = "<!DOCTYPE html>";
                 htmlContent += "<html lang='en'>";
                 htmlContent += "  <head>";
@@ -1083,7 +1115,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "      <div class='report__table-body'>";
                 htmlContent += "        <div class='report__row report__row--header'>";
                 htmlContent += "          <div class='report__logo'>";
-                htmlContent += $"            <img src='{logoimg.Uri}' alt='Company Logo' />";
+                htmlContent += $"            <img src='data:image/{logoFormat};base64,{logoImageb64}' alt='Company Logo' />";
                 htmlContent += "          </div>";
                 htmlContent += "          <h1 class='report__title report__title--header'>";
                 htmlContent += "            PARTS INSPECTION REPORT (PIR) MBMI";
