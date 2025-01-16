@@ -2638,24 +2638,15 @@ namespace DigitalPIR.Server.Controllers
 
             if (revieweds != null)
             {
+                _context.ReviewedParts.RemoveRange(pir.Parts);
+                pir.Parts.Clear();
+                await _context.SaveChangesAsync();
+
                 foreach (var item in revieweds)
                 {
-                    var pirPart = pir.Parts.FirstOrDefault(p => p.PartInfo.PartID == item.PartID);
-                    if (pirPart != null)
-                    {
-                        pirPart.Order = item.Order;
-                        pirPart.PDSN_RAN_VIN_TRIM = item.PDSN_RAN_VIN_TRIM;
-                        pirPart.Tally = mapper.Map<PartsTally>(item.Tally);
-                        //pirPart = mapper.Map<ReviewedParts>(item);
-                        _context.Entry(pirPart).State = EntityState.Modified;
-                    }
-                    else
-                    {
-                        var part = new ReviewedParts();
-                        part = mapper.Map<ReviewedParts>(item);
-                        part.PartInfo = await _context.PartsMaster.FirstOrDefaultAsync(p => p.PartID == item.PartID);
-                        pir.Parts.Add(part);
-                    }
+                    var part = mapper.Map<ReviewedParts>(item);
+                    part.PartInfo = await _context.PartsMaster.FirstOrDefaultAsync(p => p.PartID == item.PartID);
+                    pir.Parts.Add(part);
                 }
 
                 foreach (var item in pir.Parts)
@@ -2665,6 +2656,8 @@ namespace DigitalPIR.Server.Controllers
                         pir.Parts.Remove(item);
                     }
                 }
+
+                await _context.SaveChangesAsync();
             }
 
             if(pir.ColateralDamages != null)
