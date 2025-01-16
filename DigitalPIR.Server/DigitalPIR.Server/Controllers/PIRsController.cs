@@ -27,6 +27,8 @@ using NuGet.Packaging;
 using Org.BouncyCastle.Ocsp;
 using System.Text;
 using PuppeteerSharp;
+using Microsoft.Extensions.Options;
+using DigitalPIR.Server.Configurations;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using static System.Net.WebRequestMethods;
 using DocumentFormat.OpenXml.InkML;
@@ -40,14 +42,15 @@ namespace DigitalPIR.Server.Controllers
         private readonly DatabaseContext _context;
         private readonly IMapper mapper;
         private readonly IWebHostEnvironment _environment;
+        private readonly AppSettings _appSettings;
         //private readonly HttpClient http;
 
-        public PIRsController(DatabaseContext context, IMapper mapper, IWebHostEnvironment environment/*, HttpClient http*/)
+        public PIRsController(DatabaseContext context, IMapper mapper, IWebHostEnvironment environment, IOptions<AppSettings> appSettings/*, HttpClient http*/)
         {
             _context = context;
             this.mapper = mapper;
             _environment = environment;
-            //this.http = http;
+            _appSettings = appSettings.Value;
         }
 
         // GET: PIRs
@@ -128,6 +131,22 @@ namespace DigitalPIR.Server.Controllers
                     return BadRequest("No Revision Date for this Company");
 
                 ResourceUri logoimg = await _context.ResourceUris.FirstOrDefaultAsync(R => R.Uri.Contains("Imgs"));
+
+                logoimg.Uri = logoimg.Uri.Replace("\\", "/");
+
+                string logoImageb64 = "";
+                string logoFormat = "";
+                using (Image image = Image.FromFile(logoimg.Uri))
+                {
+                    using (MemoryStream memoryStream = new MemoryStream())
+                    {
+                        image.Save(memoryStream, image.RawFormat);
+                        byte[] imageBytes = memoryStream.ToArray();
+                        string base64String = Convert.ToBase64String(imageBytes);
+                        logoImageb64 = base64String;
+                    }
+                    logoFormat = image.RawFormat.ToString().ToLower();
+                }
 
                 // PdfPage page = data.AddPage();
                 string htmlContent = "<!DOCTYPE html>";
@@ -314,7 +333,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "    <section class='report'>";
                 htmlContent += "      <div class='report__header'>";
                 htmlContent += "        <div class='report__logo'>";
-                htmlContent += $"          <img src='{logoimg.Uri}' alt='Company Logo'/>";
+                htmlContent += $"          <img src='data:image/{logoFormat};base64,{logoImageb64}' alt='Company Logo'/>";
                 htmlContent += "        </div>";
                 htmlContent += "        <h1 class='report__title'>PARTS QUALITY DEFECT REPORT</h1>";
                 htmlContent += "        <table border='2' style='position: absolute; right: -0.1rem; width: 28%; border-collapse: collapse;'>";
@@ -591,7 +610,21 @@ namespace DigitalPIR.Server.Controllers
 
                     img.Uri = img.Uri.Replace("\\", "/");
 
-                    htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 100%; object-fit: contain;' />";
+                    string imageb64 = "";
+                    string format = "";
+                    using (Image image = Image.FromFile(img.Uri))
+                    {
+                        using (MemoryStream memoryStream = new MemoryStream())
+                        {
+                            image.Save(memoryStream, image.RawFormat);
+                            byte[] imageBytes = memoryStream.ToArray();
+                            string base64String = Convert.ToBase64String(imageBytes);
+                            imageb64 = base64String;
+                        }
+                        format = image.RawFormat.ToString().ToLower();
+                    }
+
+                    htmlContent += $"<img src='data:image/{format};base64,{imageb64}' style='width: 100%; height: 100%; object-fit: contain;' />";
                 }
 
                 //if (imgsPir.Count > 6)
@@ -699,6 +732,22 @@ namespace DigitalPIR.Server.Controllers
                     return BadRequest("No Revision Date for this Company");
 
                 ResourceUri logoimg = await _context.ResourceUris.FirstOrDefaultAsync(R => R.Uri.Contains("Imgs"));
+
+                logoimg.Uri = logoimg.Uri.Replace("\\", "/");
+
+                string logoImageb64 = "";
+                string logoFormat = "";
+                using (Image image = Image.FromFile(logoimg.Uri))
+                {
+                    using (MemoryStream memoryStream = new MemoryStream())
+                    {
+                        image.Save(memoryStream, image.RawFormat);
+                        byte[] imageBytes = memoryStream.ToArray();
+                        string base64String = Convert.ToBase64String(imageBytes);
+                        logoImageb64 = base64String;
+                    }
+                    logoFormat = image.RawFormat.ToString().ToLower();
+                }
 
                 string htmlContent = "<!DOCTYPE html>";
                 htmlContent += "<html lang='en'>";
@@ -1066,7 +1115,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "      <div class='report__table-body'>";
                 htmlContent += "        <div class='report__row report__row--header'>";
                 htmlContent += "          <div class='report__logo'>";
-                htmlContent += $"            <img src='{logoimg.Uri}' alt='Company Logo' />";
+                htmlContent += $"            <img src='data:image/{logoFormat};base64,{logoImageb64}' alt='Company Logo' />";
                 htmlContent += "          </div>";
                 htmlContent += "          <h1 class='report__title report__title--header'>";
                 htmlContent += "            PARTS INSPECTION REPORT (PIR) MBMI";
@@ -1250,7 +1299,20 @@ namespace DigitalPIR.Server.Controllers
 
                     img.Uri = img.Uri.Replace("\\", "/");
 
-                    htmlContent += $"<img src='{img.Uri}' style='width: 97%; height: 100%; object-fit: contain;' />";
+                    string imageb64 = "";
+                    string format = "";
+                    using (Image image = Image.FromFile(img.Uri)) 
+                    { 
+                        using (MemoryStream memoryStream = new MemoryStream()) 
+                            { image.Save(memoryStream, image.RawFormat); 
+                            byte[] imageBytes = memoryStream.ToArray(); 
+                            string base64String = Convert.ToBase64String(imageBytes);
+                            imageb64 = base64String; 
+                        }
+                        format = image.RawFormat.ToString().ToLower();
+                    }
+
+                    htmlContent += $"<img src='data:image/{format};base64,{imageb64}' style='width: 97%; height: 100%; object-fit: contain;' />";
                 }
                 //switch (imgsPir.Count)
                 //{
@@ -2358,12 +2420,12 @@ namespace DigitalPIR.Server.Controllers
             _pir.ControlNumber = request.pir.ControlNumber + consecutive;
 
             #region Local
-            string directory = System.IO.Path.Combine("Resources", _pir.ControlNumber);
+            string path = Path.Combine(_appSettings.FilePath, "Resources");
+            string directory = Path.Combine(path, _pir.ControlNumber);
             string host = Request.Host.ToString();
-            string protocol;
-            if (Request.IsHttps) { protocol = "https://"; } else { protocol = "http://"; }
-            string dbPath = $"{protocol}{host}/Resources/{_pir.ControlNumber}";
-            string basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
+            string protocol = Request.IsHttps ? "https://" : "http://";
+            string dbPath = $"{path}/{_pir.ControlNumber}";
+            string basePath = Path.Combine(path, _pir.ControlNumber);
             #endregion
             #region remote
             //string directory = System.IO.Path.Combine("Resources", _pir.ControlNumber);
@@ -2570,12 +2632,12 @@ namespace DigitalPIR.Server.Controllers
             //pir.Parts = tp; pir.Resources = tr; pir.PIRID = tid;
 
             #region Local
-            string directory = System.IO.Path.Combine("Resources", pir.ControlNumber);
+            string path = System.IO.Path.Combine(_appSettings.FilePath, "Resources");
+            string directory = System.IO.Path.Combine(path, pir.ControlNumber);
             string host = Request.Host.ToString();
-            string protocol;
-            if (Request.IsHttps) { protocol = "https://"; } else { protocol = "http://"; }
-            string dbPath = $"{protocol}{host}/Resources/{pir.ControlNumber}";
-            string basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", directory);
+            string protocol = Request.IsHttps ? "https://" : "http://";
+            string dbPath = $"{path}/{pir.ControlNumber}";
+            string basePath = System.IO.Path.Combine(path, pir.ControlNumber);
             if (!string.IsNullOrEmpty(oldDir))
             {
                 oldDir = Path.Combine(_environment.ContentRootPath, oldDir);
@@ -3220,7 +3282,7 @@ namespace DigitalPIR.Server.Controllers
             var pir = await _context.PIR.Include(e => e.Resources).FirstOrDefaultAsync(p => p.PIRID == id);
 
             #region local
-            var basePath = System.IO.Path.Combine(_environment.ContentRootPath, "wwwroot", "Resources", pir.ControlNumber);
+            var basePath = System.IO.Path.Combine(_appSettings.FilePath, "/Resources", pir.ControlNumber);
             #endregion
             #region remote
             //var basePath = System.IO.Path.Combine("wwwroot", "Resources", pir.ControlNumber);
