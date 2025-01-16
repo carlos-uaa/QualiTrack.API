@@ -24,6 +24,8 @@ using DocumentFormat.OpenXml.Bibliography;
 using System.IO;
 using Microsoft.AspNetCore.Routing.Constraints;
 using static System.Net.WebRequestMethods;
+using DigitalPIR.Server.Configurations;
+using Microsoft.Extensions.Options;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -33,12 +35,14 @@ namespace DigitalPIR.Server.Controllers
     {
         private readonly DatabaseContext _context;
         private readonly IWebHostEnvironment _env;
+        private readonly AppSettings _appSettings;
         //private readonly HttpClient http;
 
-        public NGTicketsController(DatabaseContext context, IWebHostEnvironment env/*, HttpClient http*/)
+        public NGTicketsController(DatabaseContext context, IWebHostEnvironment env, IOptions<AppSettings> appSettings/*, HttpClient http*/)
         {
             _context = context;
             _env = env;
+            _appSettings = appSettings.Value;
             //this.http = http;
         }
 
@@ -408,12 +412,12 @@ namespace DigitalPIR.Server.Controllers
             if (tkt.Evidence != null)
             {
                 #region local
+                string filesPath = System.IO.Path.Combine(_appSettings.FilePath, "NgTicketsMedia");
                 string host = Request.Host.ToString();
-                string protocol;
-                if (Request.IsHttps) { protocol = "https://"; } else { protocol = "http://"; }
-                string directory = System.IO.Path.Combine("NgTicketsMedia", tkt.ControlNumber);
-                string dbPath = $"{protocol}{host}/NgTicketsMedia/{tkt.ControlNumber}";
-                string basePath = System.IO.Path.Combine(_env.ContentRootPath, "wwwroot", directory);
+                string protocol = Request.IsHttps ? "https://" : "http://";
+                string directory = System.IO.Path.Combine(filesPath, tkt.ControlNumber);
+                string dbPath = $"{filesPath}/{tkt.ControlNumber}";
+                string basePath = System.IO.Path.Combine(filesPath, tkt.ControlNumber);
 
                 try
                 {
@@ -474,7 +478,7 @@ namespace DigitalPIR.Server.Controllers
             }
 
             #region local
-            var path = Path.Combine(_env.ContentRootPath, "uploads", "NgTickets", tkt.ControlNumber);
+            var path = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", tkt.ControlNumber);
             #endregion
 
             #region local
@@ -646,13 +650,12 @@ namespace DigitalPIR.Server.Controllers
                     if (tkt.Evidence != null)
                     {
                         #region local
-                        string oldDir = Path.Combine(_env.ContentRootPath, "wwwroot", "NgTicketsMedia", oldPath);
+                        string oldDir = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", oldPath);
                         string host = Request.Host.ToString();
-                        string protocol;
-                        if (Request.IsHttps) { protocol = "https://"; } else { protocol = "http://"; }
-                        string directory = System.IO.Path.Combine("NgTicketsMedia", tkt.ControlNumber);
-                        string dbPath = $"{protocol}{host}/NgTicketsMedia/{tkt.ControlNumber}";
-                        string basePath = System.IO.Path.Combine(_env.ContentRootPath, "wwwroot", directory);
+                        string protocol = Request.IsHttps ? "https://" : "http://";
+                        string directory = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", tkt.ControlNumber);
+                        string dbPath = $"{_appSettings.FilePath}/NgTicketsMedia/{tkt.ControlNumber}";
+                        string basePath = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", tkt.ControlNumber);
 
                         try
                         {
@@ -750,13 +753,12 @@ namespace DigitalPIR.Server.Controllers
                     else if (oldPath.Contains("Draft") && tkt.Status!=0)
                     {
                         #region local
-                        string oldDir = Path.Combine(_env.ContentRootPath, "wwwroot", "NgTicketsMedia", oldPath);
+                        string oldDir = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", oldPath);
                         string host = Request.Host.ToString();
-                        string protocol;
-                        if (Request.IsHttps) { protocol = "https://"; } else { protocol = "http://"; }
-                        string directory = System.IO.Path.Combine("NgTicketsMedia", tkt.ControlNumber);
-                        string dbPath = $"{protocol}{host}/NgTicketsMedia/{tkt.ControlNumber}";
-                        string basePath = System.IO.Path.Combine(_env.ContentRootPath, "wwwroot", directory);
+                        string protocol = Request.IsHttps ? "https" : "http";
+                        string directory = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", tkt.ControlNumber);
+                        string dbPath = $"{_appSettings.FilePath}/NgTicketsMedia/{tkt.ControlNumber}";
+                        string basePath = System.IO.Path.Combine(_appSettings.FilePath, "NgTicketsMedia", tkt.ControlNumber);
                         try
                         {
                             if (oldDir != basePath)
@@ -795,8 +797,8 @@ namespace DigitalPIR.Server.Controllers
                     }
 
                     #region local
-                    var prevPath = Path.Combine(_env.ContentRootPath, "uploads", "NgTickets", oldPath);
-                    var path = Path.Combine(_env.ContentRootPath, "uploads", "NgTickets", tkt.ControlNumber);
+                    var prevPath = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", oldPath);
+                    var path = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", tkt.ControlNumber);
                     #endregion
                     #region local
                     try
@@ -1035,7 +1037,7 @@ namespace DigitalPIR.Server.Controllers
                             entry.RejectionEvidence ??= new List<FileUpload>();
 
                             #region local
-                            var prevPath = Path.Combine(_env.ContentRootPath, "uploads", "NgTickets", entry.ControlNumber);
+                            var prevPath = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", entry.ControlNumber);
                             #endregion
 
                             #region remote
@@ -1125,7 +1127,7 @@ namespace DigitalPIR.Server.Controllers
             var SF = ttd.Attachments.FirstOrDefault(p => p.FileUploadId == sfid);
 
             #region local
-            var path = Path.Combine(_env.ContentRootPath, $"uploads\\NgTickets\\{ttd.ControlNumber}");
+            var path = Path.Combine(_appSettings.FilePath, $"uploads\\NgTickets\\{ttd.ControlNumber}");
             #endregion
 
             #region remote
@@ -1176,7 +1178,7 @@ namespace DigitalPIR.Server.Controllers
                 .FirstOrDefaultAsync(p => p.TicketID == id);
 
             #region local
-            var evidence = Path.Combine(_env.ContentRootPath, "wwwroot", "NgTicketsMedia", ps.ControlNumber);
+            var evidence = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", ps.ControlNumber);
             if (Directory.Exists(evidence))
             {
                 var files = Directory.GetFiles(evidence);
@@ -1190,7 +1192,7 @@ namespace DigitalPIR.Server.Controllers
                 Directory.Delete(evidence);
             }
 
-            var basePath = Path.Combine(_env.ContentRootPath, "uploads", "NgTickets", ps.ControlNumber);
+            var basePath = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", ps.ControlNumber);
             if (Directory.Exists(basePath))
             {
                 var files = Directory.GetFiles(basePath);

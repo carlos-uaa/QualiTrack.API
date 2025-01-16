@@ -6,6 +6,7 @@ using DigitalPIR.Server.Services.DirectoryService;
 using DigitalPIR.Server.Services.Notifications;
 using DigitalPIR.Server.Services.DatabaseFactory;
 using System.Text;
+using DigitalPIR.Server.Configurations;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,14 +24,12 @@ builder.Services.AddCors(policy => {
     });
 });
 
-if (builder.Environment.IsDevelopment())
-{
-    builder.Configuration.AddJsonFile("appsettings.Development.json", optional: false, reloadOnChange: true);
+builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true); 
+if (builder.Environment.IsDevelopment()) 
+{ 
+    builder.Configuration.AddJsonFile("appsettings.Development.json", optional: true, reloadOnChange: true); 
 }
-else
-{
-    builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
-}
+builder.Services.Configure<AppSettings>(builder.Configuration.GetSection("AppSettings"));
 
 //Prod
 //builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://10.91.49.59:10204/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });

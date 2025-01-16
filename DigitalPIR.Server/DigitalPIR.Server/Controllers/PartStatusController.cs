@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Azure;
+using DigitalPIR.Server.Configurations;
 using DigitalPIR.Server.DTOs;
 using DigitalPIR.Server.Models;
 using DigitalPIR.Server.Models.PIR_Models;
@@ -7,6 +8,7 @@ using DocumentFormat.OpenXml.Vml.Office;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using System.Net;
 using System.Net.Http.Headers;
@@ -21,12 +23,14 @@ namespace DigitalPIR.Server.Controllers
     {
         private readonly DatabaseContext context;
         private readonly IWebHostEnvironment _env;
+        private readonly AppSettings _appSettings;
         //private readonly HttpClient http;
 
-        public PartStatusController(DatabaseContext context, IWebHostEnvironment environment/*, HttpClient http*/)
+        public PartStatusController(DatabaseContext context, IWebHostEnvironment environment, IOptions<AppSettings> appSettings/*, HttpClient http*/)
         {
             this.context = context;
             _env = environment;
+            _appSettings = appSettings.Value;
             //this.http = http;
         }
 
@@ -119,7 +123,7 @@ namespace DigitalPIR.Server.Controllers
             #endregion
 
             #region local
-            var path = Path.Combine(_env.ContentRootPath, $"uploads\\PSFiles\\{status.CtrlNmbr}");
+            var path = Path.Combine(_appSettings.FilePath, $"uploads\\PSFiles\\{status.CtrlNmbr}");
             if (!Directory.Exists(path))
             {
                 Directory.CreateDirectory(path);
@@ -188,7 +192,7 @@ namespace DigitalPIR.Server.Controllers
                 return NotFound();
 
             #region local
-            var path = Path.Combine(_env.ContentRootPath, $"uploads\\PSFiles\\{status.CtrlNmbr}");
+            var path = Path.Combine(_appSettings.FilePath, $"uploads\\PSFiles\\{status.CtrlNmbr}");
             #endregion
 
             #region remote
@@ -312,7 +316,7 @@ namespace DigitalPIR.Server.Controllers
             var SF = std.Files.FirstOrDefault(p=>p.FileUploadId == sfid);
 
             #region local
-            var path = Path.Combine(_env.ContentRootPath, $"uploads\\PSFiles\\{clnm}");
+            var path = Path.Combine(_appSettings.FilePath, $"uploads\\PSFiles\\{clnm}");
 
             var FFpath = Path.Combine(path, SF.StorageFileName);
 
@@ -358,7 +362,7 @@ namespace DigitalPIR.Server.Controllers
             var ps = await context.PartStatuses.Include(e => e.Files).Include(p=>p.Pir).FirstOrDefaultAsync(p => p.StatusID == id);
 
             #region local
-            var basePath = System.IO.Path.Combine(_env.ContentRootPath, $"uploads\\PSFiles\\{ps.Pir.ControlNumber}");
+            var basePath = System.IO.Path.Combine(_appSettings.FilePath, $"uploads\\PSFiles\\{ps.Pir.ControlNumber}");
             if (Directory.Exists(basePath))
             {
                 var files = Directory.GetFiles(basePath);
