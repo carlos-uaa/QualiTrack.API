@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using ClosedXML.Excel;
+using DigitalPIR.Server.Configurations;
 using DigitalPIR.Server.DTOs;
 using DigitalPIR.Server.Models;
 using DigitalPIR.Server.Models.PIR_Models;
@@ -14,6 +15,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
+using Microsoft.Extensions.Options;
 using MimeKit;
 using Newtonsoft.Json;
 using System;
@@ -32,6 +34,7 @@ namespace DigitalPIR.Server.Controllers
         private readonly DatabaseContext context;
         //private readonly HttpClient client;
         private readonly IMapper mapper;
+        private readonly AppSettings _appSettings;
 
         private readonly IWebHostEnvironment _env;
 
@@ -48,11 +51,12 @@ namespace DigitalPIR.Server.Controllers
         private List<Plants> AllPlants;
         private List<Supplier> AllSuppliers;
 
-        public FilesController(DatabaseContext context, IMapper mapper, IWebHostEnvironment env/*, HttpClient client*/)
+        public FilesController(DatabaseContext context, IMapper mapper, IWebHostEnvironment env, IOptions<AppSettings> appSettings/*, HttpClient client*/)
         {
             this.context = context;
             this.mapper = mapper;
             _env = env;
+            _appSettings = appSettings.Value;
             //this.client = client;
         }
 
@@ -161,7 +165,7 @@ namespace DigitalPIR.Server.Controllers
             trustedFileNameForStorage = Path.GetRandomFileName();
 
             #region local
-            var path = Path.Combine(_env.ContentRootPath, "uploads\\attachents", trustedFileNameForStorage);
+            var path = Path.Combine(_appSettings.FilePath, "uploads\\attachents", trustedFileNameForStorage);
 
             await using FileStream fs = new(path, FileMode.Create);
             await file.CopyToAsync(fs);
@@ -236,7 +240,7 @@ namespace DigitalPIR.Server.Controllers
                 trustedFileNameForStorage = Path.GetRandomFileName();
 
                 #region local
-                var baseD = Path.Combine(_env.ContentRootPath, $"uploads\\documentation\\{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}");
+                var baseD = Path.Combine(_appSettings.FilePath, $"uploads\\documentation\\{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}");
                 if (!Directory.Exists(baseD))
                 {
                     Directory.CreateDirectory(baseD);
@@ -327,7 +331,7 @@ namespace DigitalPIR.Server.Controllers
                 trustedFileNameForStorage = Path.GetRandomFileName();
 
                 #region local
-                var baseD = Path.Combine(_env.ContentRootPath, $"uploads\\supplierdocumentation\\{extension}\\{pir.ControlNumber}");
+                var baseD = Path.Combine(_appSettings.FilePath, $"uploads\\supplierdocumentation\\{extension}\\{pir.ControlNumber}");
                 if (!Directory.Exists(baseD))
                 {
                     Directory.CreateDirectory(baseD);
@@ -444,7 +448,7 @@ namespace DigitalPIR.Server.Controllers
                 trustedFileNameForStorage = Path.GetRandomFileName();
 
                 #region local
-                var baseD = Path.Combine(_env.ContentRootPath, $"uploads\\rejectdocumentation\\{pir.ControlNumber}");
+                var baseD = Path.Combine(_appSettings.FilePath, $"uploads\\rejectdocumentation\\{pir.ControlNumber}");
                 if (!Directory.Exists(baseD))
                 {
                     Directory.CreateDirectory(baseD);
@@ -570,7 +574,7 @@ namespace DigitalPIR.Server.Controllers
             trustedFileNameForStorage = Path.GetRandomFileName();
 
             #region local
-            var path = Path.Combine(_env.ContentRootPath, $"uploads\\8Dattachments\\{pir.ControlNumber}");
+            var path = Path.Combine(_appSettings.FilePath, $"uploads\\8Dattachments\\{pir.ControlNumber}");
             if (!Directory.Exists(path))
             {
                 Directory.CreateDirectory(path);
@@ -767,7 +771,7 @@ namespace DigitalPIR.Server.Controllers
 
                 //For Local storage
                 #region local
-                var path = Path.Combine(_env.ContentRootPath, $"uploads\\{dir}", FileInfo.StorageFileName);
+                var path = Path.Combine(_appSettings.FilePath, $"uploads\\{dir}", FileInfo.StorageFileName);
 
                 var memory = new MemoryStream();
                 using (var stream = new FileStream(path, FileMode.Open))
@@ -810,7 +814,7 @@ namespace DigitalPIR.Server.Controllers
             }
 
             #region local
-            var dir = Path.Combine(_env.ContentRootPath, "wwwroot", path);
+            var dir = Path.Combine(_appSettings.FilePath, path);
             if (Directory.Exists(dir))
             {
                 var full = Path.Combine(dir, filename);

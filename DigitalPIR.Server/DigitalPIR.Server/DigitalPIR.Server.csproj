@@ -7,10 +7,14 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="uploads\attachents\NewFolder\**" />
-    <Content Remove="uploads\attachents\NewFolder\**" />
-    <EmbeddedResource Remove="uploads\attachents\NewFolder\**" />
-    <None Remove="uploads\attachents\NewFolder\**" />
+    <Compile Remove="uploads\**" />
+    <Compile Remove="wwwroot\Imgs\**" />
+    <Content Remove="uploads\**" />
+    <Content Remove="wwwroot\Imgs\**" />
+    <EmbeddedResource Remove="uploads\**" />
+    <EmbeddedResource Remove="wwwroot\Imgs\**" />
+    <None Remove="uploads\**" />
+    <None Remove="wwwroot\Imgs\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -37,13 +41,7 @@
 		<PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />
     </ItemGroup>
   <ItemGroup>
-    <Folder Include="uploads\8Dattachments\" />
-    <Folder Include="uploads\attachents\" />
-    <Folder Include="uploads\documentation\CDCP\" />
-    <Folder Include="uploads\fPartsEvidence\" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="wwwroot\Imgs\LogoResource.jpeg" />
+    <Folder Include="wwwroot\" />
   </ItemGroup>
 
 </Project>
