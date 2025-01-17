@@ -3265,6 +3265,16 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
+        [HttpDelete("Restore/{id}")]
+        public async Task<ActionResult> Restore(int id)
+        {
+            var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == id);
+
+            pir.IsActive = true;
+            await _context.SaveChangesAsync();
+            return Ok();
+        }
+
         [HttpDelete("ActionHistory/{id}")]
         [EnableCors]
         public async Task<ActionResult> DeleteActionHistory(int id)
