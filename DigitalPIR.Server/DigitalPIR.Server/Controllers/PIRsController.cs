@@ -2591,8 +2591,8 @@ namespace DigitalPIR.Server.Controllers
                 {
                     if (_context.PIR.Where(p => p.Status != 3 && p.ControlNumber.Substring(2, 2).Contains(year) && p.IsActive == true).Count() != 0)
                     {
-                        LastCN = LastCN + _context.PIR.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year) && p.Status != 3 && p.IsActive==true).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
-
+                        var tempPIR = _context.PIR.Where(p => p.ControlNumber.Length > 6 && p.ControlNumber.Substring(2, 2).Contains(year) && p.Status != 3 && p.IsActive==true).OrderBy(p => p.ControlNumber.Substring(7, 4)).Last();
+                        LastCN = LastCN + tempPIR.ControlNumber;
                         if (LastCN != "")
                         {
                             string[] LastConsecutive = LastCN.Split("-");
@@ -2612,7 +2612,7 @@ namespace DigitalPIR.Server.Controllers
                     }
                 }
 
-                oldDir = Path.Combine("wwwroot","Resources",pir.ControlNumber);
+                oldDir = Path.Combine(_appSettings.FilePath, "Resources",pir.ControlNumber);
 
                 pir.Status = request.pir.Status;
                 pir.ControlNumber = request.pir.ControlNumber.Split("_")[0] + consecutive;
@@ -2640,7 +2640,7 @@ namespace DigitalPIR.Server.Controllers
             string basePath = System.IO.Path.Combine(path, pir.ControlNumber);
             if (!string.IsNullOrEmpty(oldDir))
             {
-                oldDir = Path.Combine(_environment.ContentRootPath, oldDir);
+                //oldDir = Path.Combine(_environment.ContentRootPath, oldDir);
                 try
                 {
                     if (!Directory.Exists(basePath))
