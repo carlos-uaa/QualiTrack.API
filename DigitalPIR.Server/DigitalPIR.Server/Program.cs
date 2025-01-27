@@ -7,6 +7,7 @@ using DigitalPIR.Server.Services.Notifications;
 using DigitalPIR.Server.Services.DatabaseFactory;
 using System.Text;
 using DigitalPIR.Server.Configurations;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -81,7 +82,8 @@ builder.Services.AddSingleton<INotificationService, NotificationService>(sp =>
 {
     var scopeFactory = sp.GetRequiredService<ContextFactory>();
     var config = sp.GetRequiredService<EmailConfiguration>();
-    return new NotificationService(scopeFactory, config);
+    var appSettings = sp.GetRequiredService<IOptions<AppSettings>>();
+    return new NotificationService(scopeFactory, config, appSettings);
 });
 
 
