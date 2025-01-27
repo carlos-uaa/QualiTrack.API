@@ -10,6 +10,8 @@ using MimeKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using DigitalPIR.Server.Models.PIR_Models;
+using DigitalPIR.Server.Configurations;
+using Microsoft.Extensions.Options;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -20,12 +22,14 @@ namespace DigitalPIR.Server.Controllers
         private readonly DatabaseContext context;
         private readonly IMapper mapper;
         private readonly EmailConfiguration _emailConfiguration;
+        private readonly AppSettings _appSettings;
 
-        public NotificationsController(DatabaseContext context, IMapper mapper, EmailConfiguration emailConfiguration)
+        public NotificationsController(DatabaseContext context, IMapper mapper, EmailConfiguration emailConfiguration, IOptions<AppSettings> appSettings)
         {
             this.context = context;
             this.mapper = mapper;
             this._emailConfiguration = emailConfiguration;
+            _appSettings = appSettings.Value;
         }
 
         [HttpGet]
@@ -53,7 +57,7 @@ namespace DigitalPIR.Server.Controllers
             string resultMessage = "No actions";
 
             string NotiMessage = "A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system \n" +
-                "Please log in into: 10.91.117.12/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact: Eric.MontanezValadez@compas-mx.com \r\n\r\n" +
+                $"Please log in into: {_appSettings.DigitalPIRUrl}\r\n\r\nIf you don’t remember your user and/or password please contact: Eric.MontanezValadez@compas-mx.com \r\n\r\n" +
                 "AVISO DE PRIVACIDAD: \r\nLos datos personales de los cuales Cooperation Manufacturing Plant Aguascalientes, S.A.P.I. de C.V. es responsable son procesados y manejados de conformidad " +
                 "con las disposiciones y principios aplicables de la Ley Federal de Protección de Datos Personales en Posesión de Particulares y su Reglamento. COMPAS tomará todas las medidas necesarias " +
                 "para proteger la información personal en los términos de dicha Ley. \r\nPara mayor información acerca del tratamiento y de los derechos que puede hacer valer, usted puede acceder al Aviso " +
@@ -253,7 +257,7 @@ namespace DigitalPIR.Server.Controllers
             Models.Users staff = new Models.Users();
 
             string NotiMessage = "";
-            string messageForPlant = "\nPlease log in into: 10.91.117.12/DigitalPIR\r\nIf you are external from COMPAS, log in into: https://ec2amaz-s74pd8m.compas-mexico.com:10016/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact to: Eric.MontanezValadez@compas-mx.com \r\n\r\n" +
+            string messageForPlant = $"\nPlease log in into: {_appSettings.DigitalPIRUrl}\r\nIf you are external from COMPAS, log in into: https://ec2amaz-s74pd8m.compas-mexico.com:10016/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact to: Eric.MontanezValadez@compas-mx.com \r\n\r\n" +
                 "AVISO DE PRIVACIDAD: \r\nLos datos personales de los cuales Cooperation Manufacturing Plant Aguascalientes, S.A.P.I. de C.V. es responsable son procesados y manejados de conformidad " +
                 "con las disposiciones y principios aplicables de la Ley Federal de Protección de Datos Personales en Posesión de Particulares y su Reglamento. COMPAS tomará todas las medidas necesarias " +
                 "para proteger la información personal en los términos de dicha Ley. \r\nPara mayor información acerca del tratamiento y de los derechos que puede hacer valer, usted puede acceder al Aviso " +
@@ -363,7 +367,7 @@ namespace DigitalPIR.Server.Controllers
             if (staff == null)
                 return NotFound();
 
-            string messageForPlant = "\nPlease log in into: 10.91.117.12/DigitalPIR\r\nIf you are external from COMPAS, log in into: https://ec2amaz-s74pd8m.compas-mexico.com:10016/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact to: Eric.MontanezValadez@compas-mx.com \r\n\r\n" +
+            string messageForPlant = $"\nPlease log in into: {_appSettings.DigitalPIRUrl}\r\nIf you are external from COMPAS, log in into: https://ec2amaz-s74pd8m.compas-mexico.com:10016/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact to: Eric.MontanezValadez@compas-mx.com \r\n\r\n" +
                 "AVISO DE PRIVACIDAD: \r\nLos datos personales de los cuales Cooperation Manufacturing Plant Aguascalientes, S.A.P.I. de C.V. es responsable son procesados y manejados de conformidad " +
                 "con las disposiciones y principios aplicables de la Ley Federal de Protección de Datos Personales en Posesión de Particulares y su Reglamento. COMPAS tomará todas las medidas necesarias " +
                 "para proteger la información personal en los términos de dicha Ley. \r\nPara mayor información acerca del tratamiento y de los derechos que puede hacer valer, usted puede acceder al Aviso " +
@@ -487,7 +491,7 @@ namespace DigitalPIR.Server.Controllers
                 var client = new SmtpClient();
                 string NotiMessage;
 
-                string messageForPlant = "\nPlease log in into: 10.91.117.12/DigitalPIR\r\nIf you are external from COMPAS, log in into: https://ec2amaz-s74pd8m.compas-mexico.com:10016/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact to: Eric.MontanezValadez@compas-mx.com \r\n\r\n" +
+                string messageForPlant = $"\nPlease log in into: {_appSettings.DigitalPIRUrl}\r\nIf you are external from COMPAS, log in into: https://ec2amaz-s74pd8m.compas-mexico.com:10016/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact to: Eric.MontanezValadez@compas-mx.com \r\n\r\n" +
                 "AVISO DE PRIVACIDAD: \r\nLos datos personales de los cuales Cooperation Manufacturing Plant Aguascalientes, S.A.P.I. de C.V. es responsable son procesados y manejados de conformidad " +
                 "con las disposiciones y principios aplicables de la Ley Federal de Protección de Datos Personales en Posesión de Particulares y su Reglamento. COMPAS tomará todas las medidas necesarias " +
                 "para proteger la información personal en los términos de dicha Ley. \r\nPara mayor información acerca del tratamiento y de los derechos que puede hacer valer, usted puede acceder al Aviso " +
@@ -723,7 +727,7 @@ namespace DigitalPIR.Server.Controllers
             await context.SaveChangesAsync();
 
             string NotiMessage = $"Your user {notiOfSubordinate.Staff.DisplayName} received a notification \"{notiOfSubordinate.Message}\", you can check more in the DigitalPIR system \n" +
-                "Please log in into: 10.91.117.12/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact: Eric.MontanezValadez@compas-mx.com \r\n\r\n" +
+                $"Please log in into: {_appSettings.DigitalPIRUrl}\r\n\r\nIf you don’t remember your user and/or password please contact: Eric.MontanezValadez@compas-mx.com \r\n\r\n" +
                 "AVISO DE PRIVACIDAD: \r\nLos datos personales de los cuales Cooperation Manufacturing Plant Aguascalientes, S.A.P.I. de C.V. es responsable son procesados y manejados de conformidad " +
                 "con las disposiciones y principios aplicables de la Ley Federal de Protección de Datos Personales en Posesión de Particulares y su Reglamento. COMPAS tomará todas las medidas necesarias " +
                 "para proteger la información personal en los términos de dicha Ley. \r\nPara mayor información acerca del tratamiento y de los derechos que puede hacer valer, usted puede acceder al Aviso " +
