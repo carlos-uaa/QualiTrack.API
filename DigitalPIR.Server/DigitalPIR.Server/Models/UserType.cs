@@ -63,6 +63,7 @@ namespace DigitalPIR.Server.Models
         public bool CanAnalyze8DFiles { get; set; }
         public bool CanReviewDocumentation { get; set; }
         public bool CanChangeStaff { get; set; }
+        public bool CanReviewStaffRejection { get; set; }
     }
 
     [Owned]
