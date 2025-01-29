@@ -57,6 +57,25 @@ namespace DigitalPIR.Server.Controllers
                 }).ToListAsync();
         }
 
+        [HttpGet("GetGenerals")]
+        public async Task<ActionResult<List<Users>>> GetGenerals()
+        {
+            return await context.Users.Include(c => c.UserType).ThenInclude(u => u.PirExtras).Include(c => c.Superiror).Where(p => p.UserType.PirExtras.CanReviewStaffRejection == true && p.IsActive == true).OrderByDescending(u => u.UserID)
+                .Select(s => new Users
+                {
+                    UserID = s.UserID,
+                    ID = s.ID,
+                    DisplayName = s.DisplayName,
+                    Email = s.Email,
+                    PhoneNumber = s.PhoneNumber,
+                    UserPrincipalName = s.UserPrincipalName,
+                    JobTitle = s.JobTitle,
+                    UserType = s.UserType,
+                    UserTypeID = s.UserTypeID,
+                    IsActive = true
+                }).ToListAsync();
+        }
+
         [HttpGet("GetInactiveUsers")]
         public async Task<ActionResult<List<Users>>> GetInactiveUsers()
         {
