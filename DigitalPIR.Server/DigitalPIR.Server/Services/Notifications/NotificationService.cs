@@ -182,48 +182,51 @@ namespace DigitalPIR.Server.Services.Notifications
 
                                 if (pir.FollowUpStatus == 3)
                                 {
-                                    if (pir.Supplier.Contacts != null || pir.Supplier.Contacts.Contacts != null)
+                                    if (pir.Supplier.Contacts != null)
                                     {
-                                        foreach (var contact in pir.Supplier.Contacts.Contacts)
+                                        if(pir.Supplier.Contacts.Contacts != null)
                                         {
-                                            var noti = new Notification
+                                            foreach (var contact in pir.Supplier.Contacts.Contacts)
                                             {
-                                                MadeBy = "System",
-                                                TargetRelation = pir.PIRID,
-                                                NotificationType = "LimitDate",
-                                                Message = $"The PIR {pir.ControlNumber} exceeded the deadline {message}",
-                                                Staff = await _context.Users.Where(u => u.UserID == contact.UserID).FirstOrDefaultAsync(),
-                                                IsAccepted = false,
-                                                EntryDate = DateTime.Now
-                                            };
+                                                var noti = new Notification
+                                                {
+                                                    MadeBy = "System",
+                                                    TargetRelation = pir.PIRID,
+                                                    NotificationType = "LimitDate",
+                                                    Message = $"The PIR {pir.ControlNumber} exceeded the deadline {message}",
+                                                    Staff = await _context.Users.Where(u => u.UserID == contact.UserID).FirstOrDefaultAsync(),
+                                                    IsAccepted = false,
+                                                    EntryDate = DateTime.Now
+                                                };
 
-                                            try
-                                            {
-                                                _context.Notifications.Add(noti);
-                                                await _context.SaveChangesAsync();
-                                            }
-                                            catch (Exception ex)
-                                            {
-                                                Console.WriteLine($"Failed: {ex.Message} \n {ex.StackTrace}");
-                                            }
-
-                                            if (await ValidateEmail(_noti.Staff.Email))
-                                            {
                                                 try
                                                 {
-                                                    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                                                    emailMessage.To.Add(MailboxAddress.Parse(noti.Staff.Email));
-                                                    emailMessage.Subject = "DigitalPIR@no-reply.com";
-                                                    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n {NotiMessage}" };
-                                                    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                                                    client.Send(emailMessage);
-                                                    client.Disconnect(true);
-                                                    client.Dispose();
-
+                                                    _context.Notifications.Add(noti);
+                                                    await _context.SaveChangesAsync();
                                                 }
                                                 catch (Exception ex)
                                                 {
-                                                    Console.WriteLine($"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                                                    Console.WriteLine($"Failed: {ex.Message} \n {ex.StackTrace}");
+                                                }
+
+                                                if (await ValidateEmail(_noti.Staff.Email))
+                                                {
+                                                    try
+                                                    {
+                                                        emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                                                        emailMessage.To.Add(MailboxAddress.Parse(noti.Staff.Email));
+                                                        emailMessage.Subject = "DigitalPIR@no-reply.com";
+                                                        emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n {NotiMessage}" };
+                                                        client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                                                        client.Send(emailMessage);
+                                                        client.Disconnect(true);
+                                                        client.Dispose();
+
+                                                    }
+                                                    catch (Exception ex)
+                                                    {
+                                                        Console.WriteLine($"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                                                    }
                                                 }
                                             }
                                         }
