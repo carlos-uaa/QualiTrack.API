@@ -55,6 +55,7 @@ namespace DigitalPIR.Server.Models.PIR_Models
 
         public int? QuantityToCharge { get; set; }
         public int FollowUpStatus { get; set; }
+        public List<PIRFollowUpLogs> FollowUpLogs { get; set; } = new List<PIRFollowUpLogs>();
 
         public DefectsCategory? Category { get; set; }
 
@@ -75,8 +76,9 @@ namespace DigitalPIR.Server.Models.PIR_Models
         public ICollection<FileUpload> Attachments { get; set; } = new List<FileUpload>();
         public ICollection<FileUpload> RejectDocumentation { get; set; } = new List<FileUpload>();
         public ICollection<FileUpload>? RANWarranty { get; set; } = new List<FileUpload>();
+        public DateTime? RANWarrantyDate { get; set; } = new DateTime();
         public ICollection<FileUpload>? Q3 { get; set; } = new List<FileUpload>();
-        public ICollection<FileUpload>? Q4 { get; set; } = new List<FileUpload>();
+        public DateTime? Q3Date { get; set; } = new DateTime();
 
         public _8D? Plan { get; set; }
 

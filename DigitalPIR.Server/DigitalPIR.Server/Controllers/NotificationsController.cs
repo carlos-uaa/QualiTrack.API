@@ -251,6 +251,17 @@ namespace DigitalPIR.Server.Controllers
             return StatusCode(statusCode, new { notified= notified, message= resultMessage });
         }
 
+        [HttpGet("GetExistRejectNotification/{pirID}", Name = "pirID")]
+        public async Task<bool> GetExistRejectNotification(int pirID)
+        {
+            List<Notification> aviableNotifications = await context.Notifications.Where(n => n.IsAccepted == false && n.NotificationType == "Possible PIR Reject" && n.TargetRelation == pirID).ToListAsync();
+
+            if(aviableNotifications != null && aviableNotifications.Count > 0)
+                return true;
+
+            return false;
+        }
+
         [HttpPost]
         public async Task<ActionResult<Notification>> Post(NotificationsDTO notification)
         {

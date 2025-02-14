@@ -312,26 +312,26 @@ namespace DigitalPIR.Server.Controllers
             string trustedFileNameForStorage = string.Empty;
             var unstrustedFileName = file.FileName;
 
+            var pir = await context.PIR.Include(p => p.Company).ThenInclude(p => p.Flags).FirstOrDefaultAsync(p => p.PIRID == pirId);
+
             string extension = "";
 
             switch (type)
             {
                 case 1:
-                    extension = "RANWarranty"; break;
+                    extension = $"supplierdocumentation\\RANWarranty\\{pir.ControlNumber}"; break;
                 case 2:
-                    extension = "Q3"; break;
+                    extension = $"supplierdocumentation\\Q3\\{pir.ControlNumber}"; break;
                 case 3:
-                    extension = "Q4"; break;
+                    extension = $"8Dattachments\\{pir.ControlNumber}"; break;
             }
-
-            var pir = await context.PIR.Include(p => p.Company).ThenInclude(p => p.Flags).FirstOrDefaultAsync(p => p.PIRID == pirId);
 
             if (pir != null)
             {
                 trustedFileNameForStorage = Path.GetRandomFileName();
 
                 #region local
-                var baseD = Path.Combine(_appSettings.FilePath, $"uploads\\supplierdocumentation\\{extension}\\{pir.ControlNumber}");
+                var baseD = Path.Combine(_appSettings.FilePath, $"uploads\\{extension}");
                 if (!Directory.Exists(baseD))
                 {
                     Directory.CreateDirectory(baseD);
@@ -392,6 +392,7 @@ namespace DigitalPIR.Server.Controllers
                             pir.RANWarranty = new List<FileUpload>();
                             pir.RANWarranty.Add(uploadResult);
                         }
+                        pir.RANWarrantyDate = DateTime.Now;
                         break;
                     case 2:
                         if (entity == null)
@@ -408,22 +409,20 @@ namespace DigitalPIR.Server.Controllers
                             pir.Q3 = new List<FileUpload>();
                             pir.Q3.Add(uploadResult);
                         }
+                        pir.Q3Date = DateTime.Now;
                         break;
                     case 3:
                         if (entity == null)
                         {
                             return NotFound("Not found file");
                         }
-
-                        if (pir.Q4 != null)
+                        if(pir.Plan == null)
                         {
-                            pir.Q4.Add(uploadResult);
+                            pir.Plan = new _8D();
                         }
-                        else
-                        {
-                            pir.Q4 = new List<FileUpload>();
-                            pir.Q4.Add(uploadResult);
-                        }
+                        pir.Plan.InitialUploadDate = DateTime.Now;
+                        pir.Plan.InitialFile = uploadResult;
+                        pir.Plan.status = 1;
                         break;
                 }
 
@@ -647,10 +646,12 @@ namespace DigitalPIR.Server.Controllers
                     case 0:
                         pir.Plan.InitialFile = uploadResult;
                         pir.Plan.status = 1;
+                        pir.Plan.InitialUploadDate = DateTime.Now;
                         break;
                     case 1:
                         pir.Plan.FinalFile = uploadResult;
                         pir.Plan.status = 2;
+                        pir.Plan.FinalUploadDate = DateTime.Now;
                         break;
                 }
             }
@@ -671,6 +672,7 @@ namespace DigitalPIR.Server.Controllers
                         pir.Plan.InitialFile.StorageFileName = uploadResult.StorageFileName;
                         pir.Plan.InitialFile.ContentType = uploadResult.ContentType;
                         pir.Plan.InitialFile.UploadDate = uploadResult.UploadDate;
+                        pir.Plan.InitialUploadDate = DateTime.Now;
                         break;
                     case 1:
                         #region local
@@ -684,6 +686,7 @@ namespace DigitalPIR.Server.Controllers
                         pir.Plan.FinalFile.StorageFileName = uploadResult.StorageFileName;
                         pir.Plan.FinalFile.ContentType = uploadResult.ContentType;
                         pir.Plan.FinalFile.UploadDate = uploadResult.UploadDate;
+                        pir.Plan.FinalUploadDate = DateTime.Now;
                         break;
                 }
 

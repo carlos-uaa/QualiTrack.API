@@ -5,7 +5,7 @@ VisualStudioVersion = 17.4.33205.214
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DigitalPIR.Server", "DigitalPIR.Server\DigitalPIR.Server.csproj", "{348D8646-447F-4D71-AE14-4FB4708EFD62}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DigitalPirTests", "DigitalPirTests\DigitalPirTests.csproj", "{48A75E49-AD1B-4E2C-A1ED-0B3CC70D2110}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DigitalPirTests", "DigitalPirTests\DigitalPirTests.csproj", "{48A75E49-AD1B-4E2C-A1ED-0B3CC70D2110}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

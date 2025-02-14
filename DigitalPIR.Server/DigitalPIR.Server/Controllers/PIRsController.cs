@@ -2063,7 +2063,9 @@ namespace DigitalPIR.Server.Controllers
                 .Include(e => e.RejectDocumentation)
                 .Include(e => e.RANWarranty)
                 .Include(e => e.Q3)
-                .Include(e => e.Q4)
+                .Include(e => e.Plan)
+                .ThenInclude(e => e.InitialFile)
+                .Include(e => e.FollowUpLogs)
                 .Include(e => e.HistoryGroup)
                 .Include(e => e.Ticket)
                 .Include(e => e.Ticket.Attachments)
@@ -2109,7 +2111,9 @@ namespace DigitalPIR.Server.Controllers
                 .Include(e => e.RejectDocumentation)
                 .Include(e => e.RANWarranty)
                 .Include(e => e.Q3)
-                .Include(e => e.Q4)
+                .Include(e => e.Plan)
+                .ThenInclude(e => e.InitialFile)
+                .Include(e => e.FollowUpLogs)
                 .Include(e => e.HistoryGroup)
                 .Include(e => e.Ticket)
                 .Include(e => e.Transport)
@@ -2165,7 +2169,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("TimingStatus")]
         public async Task<ActionResult<int>> GetTimingStatus(int pirId)
         {
-            PIR pir = await _context.PIR.Include(e => e.FollowUpStatus).Include(e => e.Supplier).Include(p => p.Company).ThenInclude(p => p.Flags).FirstOrDefaultAsync(p => p.PIRID ==  pirId);
+            PIR pir = await _context.PIR.Include(e => e.FollowUpLogs).Include(e => e.Supplier).Include(p => p.Company).ThenInclude(p => p.Flags).FirstOrDefaultAsync(p => p.PIRID ==  pirId);
             AlertTimeLimit times = new AlertTimeLimit();
             int timingStatus = 0;
 
@@ -2521,7 +2525,18 @@ namespace DigitalPIR.Server.Controllers
                 _pir.Attachments.AddRange(Att);
             }
 
-            
+            _pir.FollowUpLogs = new List<PIRFollowUpLogs>();
+
+            PIRFollowUpLogs newLog = new PIRFollowUpLogs
+            {
+                FollowUpStatus = _pir.FollowUpStatus,
+                InitialDate = _pir.LastMoveDate,
+                EndDate = null,
+                TimeStatus = 1
+            };
+            _pir.FollowUpLogs.Add(newLog);
+
+
             _context.PIR.Add(_pir);
             
 
@@ -3009,7 +3024,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpPatch("FollowUpStatus")]
         public async Task<ActionResult> ChangeFollowUpStatus(PatchPirState request)
         {
-            var pir = await _context.PIR.Include(p => p.HistoryGroup).Include(p => p.Supplier).Include(p => p.Company).ThenInclude(c => c.Flags).FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+            PIR pir = await _context.PIR.Include(p => p.FollowUpLogs).Include(p => p.HistoryGroup).Include(p => p.Supplier).Include(p => p.Company).ThenInclude(c => c.Flags).FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
 
             if (pir.FollowUpStatus != request.actualStatus)
             {
@@ -3020,14 +3035,52 @@ namespace DigitalPIR.Server.Controllers
                     CurrentStatus = pir.FollowUpStatus
                 });
             };
-            
+
+            PIRFollowUpLogs? log = null;
+
+            if (pir.FollowUpLogs != null)
+            {
+                log = pir.FollowUpLogs.LastOrDefault(f => f.FollowUpStatus == pir.FollowUpStatus);
+            }
+            else
+            {
+                pir.FollowUpLogs = new List<PIRFollowUpLogs>();
+            }
+
+            if (log != null)
+            {
+                log.EndDate = DateTime.Now;
+            }
+            else
+            {
+                log = new PIRFollowUpLogs
+                {
+                    FollowUpStatus = pir.FollowUpStatus,
+                    InitialDate = pir.LastMoveDate,
+                    EndDate = DateTime.Now
+                };
+                pir.FollowUpLogs.Add(log);
+            }
+            ActionResult<int> actionResult = await GetTimingStatus(pir.PIRID);
+            log.TimeStatus = actionResult.Value;
+
             pir.FollowUpStatus = request.state;
+
             if (pir.HistoryGroup == null)
             {
                 pir.HistoryGroup = new List<Users>();
             }
             pir.HistoryGroup.Add(await _context.Users.Where(u => u.UserID == request.UserID).FirstOrDefaultAsync());
             pir.LastMoveDate = DateTime.Now;
+
+            PIRFollowUpLogs newLog = new PIRFollowUpLogs
+            {
+                FollowUpStatus = pir.FollowUpStatus,
+                InitialDate = pir.LastMoveDate,
+                EndDate = null,
+                TimeStatus = 1
+            };
+            pir.FollowUpLogs.Add(newLog);
 
             AlertTimeLimit? times = null;
 
@@ -3248,7 +3301,7 @@ namespace DigitalPIR.Server.Controllers
                 case 2:
                     pir.Q3.Remove(file); break;
                 case 3:
-                    pir.Q4.Remove(file); break;
+                    pir.Plan.InitialFile = new FileUpload(); break;
             }
             await _context.SaveChangesAsync();
 
