@@ -620,6 +620,28 @@ namespace DigitalPIR.Server.Controllers
             return new CreatedAtRouteResult("getNotification", new { notificationId = _noti.NotificationID }, _noti);
         }
 
+        [HttpPut("DeleteSpecificNotifications")]
+        public async Task<ActionResult> DeleteSpecificNotifications(string type, int relation)
+        {
+            if (type == null)
+                return BadRequest("Notification type can't be null");
+
+            if (relation == 0)
+                return BadRequest("Notification Relation can't be null or 0");
+
+            var notifications = await context.Notifications.Where(n => n.NotificationType == type && n.TargetRelation == relation && n.IsAccepted == false).ToListAsync();
+
+            if (notifications == null)
+                return NotFound("No Active Notifications active found");
+
+            foreach (var noti in notifications)
+                noti.IsAccepted = true;
+
+            await context.SaveChangesAsync();
+
+            return Ok(notifications);
+        }
+
         [HttpPatch]
         public async Task<ActionResult> ChangeState(PatchNotiState request)
         {
