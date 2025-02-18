@@ -773,7 +773,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "      max-width: 845px;";
                 htmlContent += "      max-height: 1247px;";
                 htmlContent += "      width: 830px;";
-                htmlContent += "      height: 1047px;";
+                htmlContent += "      height: 1157px;";
                 htmlContent += "      font-size: 12px;";
                 htmlContent += "      border: 2px solid black;";
                 htmlContent += "    }";
@@ -2775,6 +2775,13 @@ namespace DigitalPIR.Server.Controllers
                     }
                 }
             }
+
+            if (pir.Resources != null)
+                foreach(var file in pir.Resources)
+                {
+                    file.Uri = System.IO.Path.Combine(dbPath, file.Name);
+                }
+
 
             if (request.Files != null)
             {
