@@ -206,7 +206,8 @@ namespace DigitalPIR.Server.Controllers
             {
                 List<PIR> PIRs = _context.PIR.Include(u => u.MadeBy).Include(u => u.Staff).Include(p => p.Parts).ThenInclude(p => p.PartInfo)
                                 .Include(p => p.Category).Include(p => p.Supplier).Include(t => t.TotalTally).Include(f => f.FollowUpLogs)
-                                .Include(p => p.Plan).ThenInclude(p => p.InitialFile).Include(q => q.Q3).Include(c => c.Company).ThenInclude(c => c.Flags)
+                                .Include(p => p.Plan).ThenInclude(p => p.InitialFile).Include(p => p.Plan).ThenInclude(p => p.FinalFile)
+                                .Include(q => q.Q3).Include(c => c.Company).ThenInclude(c => c.Flags)
                                 .Where(pir => PIRIDs.Contains(pir.PIRID)).ToList();
                 var templateUri = await _context.ResourceUris.Where(r => r.Name.Contains("Bitacora") && r.type.Contains("xlsx")).FirstOrDefaultAsync();
                 string templatePath = templateUri.Uri;
@@ -240,8 +241,15 @@ namespace DigitalPIR.Server.Controllers
                                 worksheet.Cell(currentRow, 13).Value = FormatDate(pir.Q3.FirstOrDefault().UploadDate);
                             else
                                 worksheet.Cell(currentRow, 13).Value = "No 4D";
-                            if (pir.Plan != null && pir.Plan.InitialFile != null)
-                                worksheet.Cell(currentRow, 14).Value = FormatDate(pir.Plan.InitialFile.UploadDate);
+                            if (pir.Plan != null)
+                            {
+                                if (pir.Plan.FinalFile != null)
+                                    worksheet.Cell(currentRow, 14).Value = FormatDate(pir.Plan.FinalFile.UploadDate);
+                                else if (pir.Plan.InitialFile != null)
+                                    worksheet.Cell(currentRow, 14).Value = FormatDate(pir.Plan.InitialFile.UploadDate);
+                                else
+                                    worksheet.Cell(currentRow, 14).Value = "No 8D";
+                            }
                             else
                                 worksheet.Cell(currentRow, 14).Value = "No 8D";
 
