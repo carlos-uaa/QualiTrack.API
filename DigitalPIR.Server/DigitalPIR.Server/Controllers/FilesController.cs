@@ -763,6 +763,9 @@ namespace DigitalPIR.Server.Controllers
                             case 4:
                                 dir = $"documentation\\{relation}";
                                 break;
+                            case 5:
+                                dir = $"supplierdocumentation\\{relation}";
+                                break;
                         }
 
                     }
