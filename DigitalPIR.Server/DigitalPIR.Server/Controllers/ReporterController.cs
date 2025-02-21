@@ -1211,7 +1211,19 @@ namespace DigitalPIR.Server.Controllers
                     return "Not Registered";
 
                 if (pir.FollowUpStatus == status)
-                    return "-";
+                {
+                    duration = (int)(DateTime.Now - FollowUp.InitialDate).TotalHours;
+                    duration = duration - (int)time;
+
+                    int actualDays = duration / 24;
+
+                    if (actualDays < 0)
+                        return "N/A";
+
+                    result = $"{actualDays} Days";
+
+                    return result;
+                }
 
                 duration = (int)(FollowUp.EndDate.Value - FollowUp.InitialDate).TotalHours;
                 if (time == null)
