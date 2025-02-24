@@ -141,7 +141,8 @@ namespace DigitalPIR.Server.Controllers
         {
             List<PIR> pirs = await _context.PIR.Include(u => u.MadeBy).Include(u => u.Staff).Include(p => p.Parts).ThenInclude(p => p.PartInfo)
                 .Include(p => p.Category).Include(p => p.Supplier).Include(t => t.TotalTally).Include(f => f.FollowUpLogs)
-                .Include(p => p.Plan).ThenInclude(p => p.InitialFile).Include(q => q.Q3).Include(c => c.Company).ThenInclude(c => c.Flags)
+                .Include(p => p.Plan).ThenInclude(p => p.InitialFile).Include(p => p.Plan).ThenInclude(p => p.FinalFile)
+                .Include(q => q.Q3).Include(c => c.Company).ThenInclude(c => c.Flags)
                 .Where(p => p.IsActive == true && p.Status != 3).ToListAsync();
 
             return pirs;
