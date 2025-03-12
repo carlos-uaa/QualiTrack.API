@@ -23,6 +23,7 @@ namespace DigitalPIR.Server.DTOs
         public bool _3rdLevelEscalation { get; set; } = false;
 
         public int FollowUpStatus { get; set; }
+        public int CloseType { get; set; }
 
         public int? ScrapAt { get; set; }
 

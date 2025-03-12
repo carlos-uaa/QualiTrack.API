@@ -1743,6 +1743,7 @@ namespace DigitalPIR.Server.Controllers
                             ScrapAt = s.ScrapAt,
                             Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
                             FollowUpStatus = s.FollowUpStatus,
+                            CloseType = s.CloseType,
                             MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
                             Staff = new UsrPirResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName },
                             Date = s.Date,
@@ -1811,6 +1812,7 @@ namespace DigitalPIR.Server.Controllers
                         ScrapAt = s.ScrapAt,
                         Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
                         FollowUpStatus = s.FollowUpStatus,
+                        CloseType = s.CloseType,
                         MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
                         Staff = new UsrPirResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName },
                         Date = s.Date,
@@ -1864,6 +1866,7 @@ namespace DigitalPIR.Server.Controllers
                             ScrapAt = s.ScrapAt,
                             Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
                             FollowUpStatus = s.FollowUpStatus,
+                            CloseType = s.CloseType,
                             MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
                             Staff = new UsrPirResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName },
                             Date = s.Date,
@@ -1912,6 +1915,7 @@ namespace DigitalPIR.Server.Controllers
                             ScrapAt = s.ScrapAt,
                             Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
                             FollowUpStatus = s.FollowUpStatus,
+                            CloseType = s.CloseType,
                             MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
                             Staff = new UsrPirResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName },
                             Date = s.Date,
@@ -1961,6 +1965,7 @@ namespace DigitalPIR.Server.Controllers
                                 ScrapAt = s.ScrapAt,
                                 Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
                                 FollowUpStatus = s.FollowUpStatus,
+                                CloseType = s.CloseType,
                                 MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
                                 Staff = new UsrPirResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName },
                                 Date = s.Date,
@@ -2019,6 +2024,7 @@ namespace DigitalPIR.Server.Controllers
                             ScrapAt = s.ScrapAt,
                             Supplier = new SuppPirResp { SupplierID = s.Supplier.SupplierID, CountryCode = s.Supplier.CountryCode, SupplierNumber = s.Supplier.SupplierNumber, SupplierName = s.Supplier.SupplierName },
                             FollowUpStatus = s.FollowUpStatus,
+                            CloseType = s.CloseType,
                             MadeBy = new UsrPirResp { UserID = s.MadeBy.UserID, DisplayName = s.MadeBy.DisplayName },
                             Staff = new UsrPirResp { UserID = s.Staff.UserID, DisplayName = s.Staff.DisplayName },
                             Date = s.Date,
@@ -3073,6 +3079,9 @@ namespace DigitalPIR.Server.Controllers
 
             pir.FollowUpStatus = request.state;
 
+            if(pir.FollowUpStatus == 11)
+                pir.CloseType = request.closeType;
+
             if (pir.HistoryGroup == null)
             {
                 pir.HistoryGroup = new List<Users>();
@@ -3666,6 +3675,7 @@ namespace DigitalPIR.Server.Controllers
         public int state { get; set; }
         public int UserID { get; set; }
         public int actualStatus { get; set; }
+        public int closeType { get; set; }
         public string? CtrlNmbr { get; set; }
     }
 

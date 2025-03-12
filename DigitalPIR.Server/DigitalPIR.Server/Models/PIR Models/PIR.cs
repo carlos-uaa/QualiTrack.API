@@ -56,6 +56,7 @@ namespace DigitalPIR.Server.Models.PIR_Models
         public int? QuantityToCharge { get; set; }
         public int FollowUpStatus { get; set; }
         public List<PIRFollowUpLogs> FollowUpLogs { get; set; } = new List<PIRFollowUpLogs>();
+        public int CloseType { get; set; }
 
         public DefectsCategory? Category { get; set; }
 
