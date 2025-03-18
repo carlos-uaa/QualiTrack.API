@@ -3298,8 +3298,8 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
-        [HttpPost("{pirId}/supplier1documentation/remove")]
-        public async Task<ActionResult<int>> RemoveSupplierDocumentation(int pirId, int type,[FromBody] int fileUploadId)
+        [HttpPost("{pirId}/supplierdocumentation/remove/{type}")]
+        public async Task<ActionResult<int>> RemoveSupplierDocumentation(int pirId, int type, [FromBody] int fileUploadId)
         {
 
             PIR pir = await _context.PIR.Where(p => p.PIRID == pirId).FirstOrDefaultAsync();
