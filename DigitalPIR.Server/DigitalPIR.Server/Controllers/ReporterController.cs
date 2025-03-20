@@ -389,7 +389,7 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("FormatDate")]
         public string FormatDate(DateTime? date)
         {
-            return date.HasValue ? date.Value.ToString("dd/MM/yyyy") : "Date not setted";
+            return date.HasValue ? date.Value.ToString("dd/MM/yyyy") : "-";
         }
 
         [HttpGet("GetStatusDate")]
@@ -481,11 +481,11 @@ namespace DigitalPIR.Server.Controllers
             try
             {
                 if (pir.FollowUpLogs == null)
-                    return "Not Registered";
+                    return "-";
 
                 var FollowUp = pir.FollowUpLogs.LastOrDefault(s => s.FollowUpStatus == status);
                 if (FollowUp == null)
-                    return "Not Registered";
+                    return "-";
 
                 if (pir.FollowUpStatus == status)
                 {
