@@ -23,7 +23,7 @@ namespace DigitalPIR.Server.Controllers
 
         public ReporterController(DatabaseContext context)
         {
-            this._context = context;
+            _context = context;
         }
 
         [HttpGet("GetGeneralPIRs")]
