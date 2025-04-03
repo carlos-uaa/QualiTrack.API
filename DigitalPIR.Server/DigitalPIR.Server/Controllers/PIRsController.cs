@@ -3452,8 +3452,9 @@ namespace DigitalPIR.Server.Controllers
                 .Select(s => new
                     {
                         PIRID = s.PIRID,
-                        Plan = s.Plan
-                    })
+                        Plan = s.Plan,
+                        FollowUpStatus = s.FollowUpStatus
+                })
                 .FirstOrDefaultAsync(m => m.PIRID == id);
             if (pIR == null)
             {
