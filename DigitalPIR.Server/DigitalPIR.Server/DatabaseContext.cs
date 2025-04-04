@@ -9,7 +9,7 @@ namespace DigitalPIR.Server
         public DatabaseContext(DbContextOptions<DatabaseContext> options)
             : base(options)
         {
-            if(Database.IsRelational())
+            //if(Database.IsRelational())
                 this.Database.SetCommandTimeout(Int32.MaxValue);
         }
 
