@@ -404,3 +404,4 @@ DigitalPIR.Server/DigitalPIR.Server/cache
 uploads/
 Migrations/
 /DigitalPIR.Server/DigitalPIR.Server/Migrations/DatabaseContextModelSnapshot.cs
+.qodo

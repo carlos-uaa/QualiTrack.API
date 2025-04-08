@@ -43,14 +43,15 @@ namespace DigitalPIR.Server.Controllers
         private readonly IMapper mapper;
         private readonly IWebHostEnvironment _environment;
         private readonly AppSettings _appSettings;
-        //private readonly HttpClient http;
+        private readonly HttpClient http;
 
-        public PIRsController(DatabaseContext context, IMapper mapper, IWebHostEnvironment environment, IOptions<AppSettings> appSettings/*, HttpClient http*/)
+        public PIRsController(DatabaseContext context, IMapper mapper, IWebHostEnvironment environment, IOptions<AppSettings> appSettings, HttpClient http)
         {
             _context = context;
             this.mapper = mapper;
             _environment = environment;
             _appSettings = appSettings.Value;
+            this.http = http;
         }
 
         // GET: PIRs
@@ -1314,91 +1315,6 @@ namespace DigitalPIR.Server.Controllers
 
                     htmlContent += $"<img src='data:image/{format};base64,{imageb64}' style='width: 97%; height: 100%; object-fit: contain;' />";
                 }
-                //switch (imgsPir.Count)
-                //{
-                //    case 1: // Una imagen, ocupa todo el espacio
-                //        htmlContent += " display: flex; justify-content: center; align-items: center; flex-direction: column;'>";
-                //        break;
-                //    case 2: // Dos imágenes, divididas en dos filas
-                //        htmlContent += " display: grid; grid-template-rows: 1fr 1fr; grid-gap: 20px;'>";
-                //        break;
-                //    case 3: // Tres imágenes, divididas en tres filas
-                //        htmlContent += " display: grid; grid-template-rows: 1fr 1fr 1fr; grid-gap: 10px;'>";
-                //        break;
-                //    case 4: // Cuatro imágenes, dos filas y dos columnas
-                //        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; grid-gap: 2px;'>";
-                //        break;
-                //    case 5: // Cinco imágenes, tres filas y dos columnas, tercera fila ocupa ambas columnas
-                //        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; grid-gap: 2px;'>";
-                //        break;
-                //    case 6: // Seis imágenes, tres filas y dos columnas
-                //        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; grid-gap: 2px;'>";
-                //        break;
-                //}
-
-                //if (imgsPir.Count > 0)
-                //{
-                //    for (int i = 0; i < Math.Min(imgsPir.Count, 6); i++)
-                //    {
-                //        var img = imgsPir[i];
-                //        img.Uri = img.Uri.Replace("\\", "/");
-
-                //        // Imágenes normales, ajustamos tamaño
-                //        if (imgsPir.Count == 1)
-                //        {
-                //            // Una imagen ocupa todo el espacio
-                //            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 100%; object-fit: contain;' />";
-                //        }
-                //        else if (imgsPir.Count == 2)
-                //        {
-                //            // Dos o tres imágenes, se ajustan a las filas
-                //            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 48%; object-fit: contain;' />";
-                //        }
-                //        else if (imgsPir.Count == 3)
-                //        {
-                //            // Dos o tres imágenes, se ajustan a las filas
-                //            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 30%; object-fit: contain;' />";
-                //        }
-                //        else if (imgsPir.Count == 4)
-                //        {
-                //            // Cuatro, cinco o seis imágenes, divididas en filas y columnas
-                //            htmlContent += $"<img src='{img.Uri}' style='width: 48%; height: 48%; object-fit: contain;' />";
-                //        }
-                //        else if (imgsPir.Count == 5 || imgsPir.Count == 6)
-                //        {
-                //            // Cuatro, cinco o seis imágenes, divididas en filas y columnas
-                //            htmlContent += $"<img src='{img.Uri}' style='width: 49.5%; height: 30%; object-fit: contain;' />";
-                //        }
-                //    }
-                //}
-
-                //List<ResourceUri> copyImgMax = new List<ResourceUri>();
-
-                //if (imgsPir.Count > 0 && imgsPir.Count < 6)
-                //{
-                //    foreach (var img in imgsPir)
-                //    {
-                //        img.Uri.Replace("\\", "/");
-                //        htmlContent += $"<img src='{img.Uri}'>";
-                //    }
-                //}
-                //else
-                //{
-                //    if (imgsPir.Count > 6)
-                //    {
-
-                //        for (int i = 0; i < 6; i++)
-                //        {
-                //            copyImgMax.Add(imgsPir[i]);
-                //        }
-
-                //        foreach (var img in copyImgMax)
-                //        {
-                //            img.Uri.Replace("\\", "/");
-                //            htmlContent += $"<img src='{img.Uri}'>";
-                //        }
-                //    }
-                //}
 
                 htmlContent += "        </div>";
                 htmlContent += "";
@@ -2429,13 +2345,32 @@ namespace DigitalPIR.Server.Controllers
 
             _pir.ControlNumber = request.pir.ControlNumber + consecutive;
 
+            string dbPath = "";
+            string basePath = "";
+
+            if (_appSettings.Enviroment.IsSupplierTarget)
+            {
+                string directory = System.IO.Path.Combine("Resources", _pir.ControlNumber);
+                dbPath = $"{http.BaseAddress.OriginalString}Resources/{_pir.ControlNumber}";
+                basePath = Path.Combine("wwwroot", directory);
+            }
+            else
+            {
+                string path = Path.Combine(_appSettings.FilePath, "Resources");
+                string directory = Path.Combine(path, _pir.ControlNumber);
+                string host = Request.Host.ToString();
+                string protocol = Request.IsHttps ? "https://" : "http://";
+                dbPath = $"{path}/{_pir.ControlNumber}";
+                basePath = Path.Combine(path, _pir.ControlNumber);
+            }
+
             #region Local
-            string path = Path.Combine(_appSettings.FilePath, "Resources");
-            string directory = Path.Combine(path, _pir.ControlNumber);
-            string host = Request.Host.ToString();
-            string protocol = Request.IsHttps ? "https://" : "http://";
-            string dbPath = $"{path}/{_pir.ControlNumber}";
-            string basePath = Path.Combine(path, _pir.ControlNumber);
+            //string path = Path.Combine(_appSettings.FilePath, "Resources");
+            //string directory = Path.Combine(path, _pir.ControlNumber);
+            //string host = Request.Host.ToString();
+            //string protocol = Request.IsHttps ? "https://" : "http://";
+            //string dbPath = $"{path}/{_pir.ControlNumber}";
+            //string basePath = Path.Combine(path, _pir.ControlNumber);
             #endregion
             #region remote
             //string directory = System.IO.Path.Combine("Resources", _pir.ControlNumber);
@@ -2460,17 +2395,31 @@ namespace DigitalPIR.Server.Controllers
                     _pir.ColateralDamages.Add(damaged);
                 }
 
+            if (!_appSettings.Enviroment.IsSupplierTarget) 
+            {
+                try
+                {
+                    if (!Directory.Exists(basePath))
+                        Directory.CreateDirectory(basePath);
+                }
+                catch (Exception ex)
+                {
+                    return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                    // handle them here
+                }
+            }
+
             #region local
-            try
-            {
-                if (!Directory.Exists(basePath))
-                    Directory.CreateDirectory(basePath);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex);
-                // handle them here
-            }
+            //try
+            //{
+            //    if (!Directory.Exists(basePath))
+            //        Directory.CreateDirectory(basePath);
+            //}
+            //catch (Exception ex)
+            //{
+            //    return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            //    // handle them here
+            //}
             #endregion
 
             if (request.Files != null)
@@ -2479,12 +2428,40 @@ namespace DigitalPIR.Server.Controllers
                 {
                     string dbFilePath = System.IO.Path.Combine(dbPath, file.FileName);
 
-                    #region local
-                    string filePath = System.IO.Path.Combine(basePath, file.FileName);
-                    using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    if(_appSettings.Enviroment.IsSupplierTarget)
                     {
-                        file.CopyTo(fileStream);
+                        using var content = new MultipartFormDataContent();
+                        var fileContent = new StreamContent(file.OpenReadStream());
+                        fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+                        content.Add(content: new StringContent(basePath), name: "dir");
+                        content.Add(
+                            content: fileContent,
+                            name: "file",
+                            fileName: file.FileName
+                        );
+
+                        var response = await http.PostAsync("ServerFiles/Save", content);
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            return StatusCode(((int)HttpStatusCode.InternalServerError), "Problem uploading files");
+                        }
                     }
+                    else
+                    {
+                        string filePath = System.IO.Path.Combine(basePath, file.FileName);
+                        using (var fileStream = new FileStream(filePath, FileMode.Create))
+                        {
+                            file.CopyTo(fileStream);
+                        }
+                    }
+
+                    #region local
+                    //string filePath = System.IO.Path.Combine(basePath, file.FileName);
+                    //using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    //{
+                    //    file.CopyTo(fileStream);
+                    //}
                     #endregion
 
                     #region remote
@@ -2652,32 +2629,87 @@ namespace DigitalPIR.Server.Controllers
 
             //pir.Parts = tp; pir.Resources = tr; pir.PIRID = tid;
 
-            #region Local
-            string path = System.IO.Path.Combine(_appSettings.FilePath, "Resources");
-            string directory = System.IO.Path.Combine(path, pir.ControlNumber);
-            string host = Request.Host.ToString();
-            string protocol = Request.IsHttps ? "https://" : "http://";
-            string dbPath = $"{path}/{pir.ControlNumber}";
-            string basePath = System.IO.Path.Combine(path, pir.ControlNumber);
-            if (!string.IsNullOrEmpty(oldDir))
+            string dbPath = "";
+            string basePath = "";
+
+            if (_appSettings.Enviroment.IsSupplierTarget)
             {
-                //oldDir = Path.Combine(_environment.ContentRootPath, oldDir);
-                try
+                string directory = System.IO.Path.Combine("Resources", pir.ControlNumber);
+                dbPath = $"{http.BaseAddress.OriginalString}Resources/{pir.ControlNumber}";
+                basePath = Path.Combine("wwwroot", directory);
+                if (!string.IsNullOrEmpty(oldDir))
                 {
-                    if (!Directory.Exists(basePath))
-                        Directory.CreateDirectory(basePath);
+                    var content = new MultipartFormDataContent();
+                    content.Add(content: new StringContent(oldDir), name: "old");
+                    content.Add(content: new StringContent(basePath), name: "nw");
+                    foreach (var item in pir.Resources)
+                    {
+                        pir.Resources.Where(p => p.Id == item.Id).FirstOrDefault().Uri = Path.Combine(dbPath, item.Name);
+                        content.Add(content: new StringContent(item.Name), name: "names");
+                    }
+
+                    var response = await http.PostAsync("ServerFiles/Move", content);
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        return StatusCode(((int)HttpStatusCode.InternalServerError), "Problem moving existing files");
+                    }
                 }
-                catch (Exception ex)
-                {
-                    return StatusCode(StatusCodes.Status500InternalServerError, ex);
-                    // handle them here
-                }
-                foreach (var item in pir.Resources)
-                {
-                    System.IO.File.Move(Path.Combine(oldDir, item.Name), Path.Combine(basePath, item.Name));
-                }
-                Directory.Delete(oldDir);
             }
+            else
+            {
+                string path = System.IO.Path.Combine(_appSettings.FilePath, "Resources");
+                string directory = System.IO.Path.Combine(path, pir.ControlNumber);
+                string host = Request.Host.ToString();
+                string protocol = Request.IsHttps ? "https://" : "http://";
+                dbPath = $"{path}/{pir.ControlNumber}";
+                basePath = System.IO.Path.Combine(path, pir.ControlNumber);
+                if (!string.IsNullOrEmpty(oldDir))
+                {
+                    //oldDir = Path.Combine(_environment.ContentRootPath, oldDir);
+                    try
+                    {
+                        if (!Directory.Exists(basePath))
+                            Directory.CreateDirectory(basePath);
+                    }
+                    catch (Exception ex)
+                    {
+                        return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                        // handle them here
+                    }
+                    foreach (var item in pir.Resources)
+                    {
+                        System.IO.File.Move(Path.Combine(oldDir, item.Name), Path.Combine(basePath, item.Name));
+                    }
+                    Directory.Delete(oldDir);
+                }
+            }
+
+            #region Local
+            //string path = System.IO.Path.Combine(_appSettings.FilePath, "Resources");
+            //string directory = System.IO.Path.Combine(path, pir.ControlNumber);
+            //string host = Request.Host.ToString();
+            //string protocol = Request.IsHttps ? "https://" : "http://";
+            //string dbPath = $"{path}/{pir.ControlNumber}";
+            //string basePath = System.IO.Path.Combine(path, pir.ControlNumber);
+            //if (!string.IsNullOrEmpty(oldDir))
+            //{
+            //    //oldDir = Path.Combine(_environment.ContentRootPath, oldDir);
+            //    try
+            //    {
+            //        if (!Directory.Exists(basePath))
+            //            Directory.CreateDirectory(basePath);
+            //    }
+            //    catch (Exception ex)
+            //    {
+            //        return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            //        // handle them here
+            //    }
+            //    foreach (var item in pir.Resources)
+            //    {
+            //        System.IO.File.Move(Path.Combine(oldDir, item.Name), Path.Combine(basePath, item.Name));
+            //    }
+            //    Directory.Delete(oldDir);
+            //}
             #endregion
             #region remote
             //string directory = System.IO.Path.Combine("Resources", pir.ControlNumber);
@@ -2791,28 +2823,71 @@ namespace DigitalPIR.Server.Controllers
 
             if (request.Files != null)
             {
+                if (!_appSettings.Enviroment.IsSupplierTarget)
+                {
+                    try
+                    {
+                        if (!Directory.Exists(basePath))
+                            Directory.CreateDirectory(basePath);
+                    }
+                    catch (Exception ex)
+                    {
+                        return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                        // handle them here
+                    }
+                }
+
                 #region local
-                try
-                {
-                    if (!Directory.Exists(basePath))
-                        Directory.CreateDirectory(basePath);
-                }
-                catch (Exception ex)
-                {
-                    return StatusCode(StatusCodes.Status500InternalServerError, ex);
-                    // handle them here
-                }
+                //try
+                //{
+                //    if (!Directory.Exists(basePath))
+                //        Directory.CreateDirectory(basePath);
+                //}
+                //catch (Exception ex)
+                //{
+                //    return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                //    // handle them here
+                //}
                 #endregion
 
                 foreach (var file in request.Files)
                 {
                     string dbFilePath = System.IO.Path.Combine(dbPath, file.FileName);
-                    #region local
-                    string filePath = System.IO.Path.Combine(basePath, file.FileName);
-                    using (var fileStream = new FileStream(filePath, FileMode.Create))
+
+                    if (_appSettings.Enviroment.IsSupplierTarget)
                     {
-                        file.CopyTo(fileStream);
+                        using var content = new MultipartFormDataContent();
+                        var fileContent = new StreamContent(file.OpenReadStream());
+                        fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+                        content.Add(content: new StringContent(basePath), name: "dir");
+                        content.Add(
+                            content: fileContent,
+                            name: "file",
+                            fileName: file.FileName
+                        );
+
+                        var response = await http.PostAsync("ServerFiles/Save", content);
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            return StatusCode(((int)HttpStatusCode.InternalServerError), "Problem uploading files");
+                        }
                     }
+                    else
+                    {
+                        string filePath = System.IO.Path.Combine(basePath, file.FileName);
+                        using (var fileStream = new FileStream(filePath, FileMode.Create))
+                        {
+                            file.CopyTo(fileStream);
+                        }
+                    }
+
+                    #region local
+                    //string filePath = System.IO.Path.Combine(basePath, file.FileName);
+                    //using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    //{
+                    //    file.CopyTo(fileStream);
+                    //}
                     #endregion
 
                     #region remote
@@ -3360,26 +3435,54 @@ namespace DigitalPIR.Server.Controllers
         {
             var pir = await _context.PIR.Include(e => e.Resources).FirstOrDefaultAsync(p => p.PIRID == id);
 
+            if (_appSettings.Enviroment.IsSupplierTarget)
+            {
+                var basePath = System.IO.Path.Combine("wwwroot", "Resources", pir.ControlNumber);
+
+                var response = await http.GetAsync($"ServerFiles/DeleteDirectory?dir={basePath}");
+                if (!response.IsSuccessStatusCode)
+                {
+                    return StatusCode(((int)HttpStatusCode.InternalServerError), "Problem Removing files");
+                }
+            }
+            else
+            {
+                var basePath = System.IO.Path.Combine(_appSettings.FilePath, "/Resources", pir.ControlNumber);
+
+                if (Directory.Exists(basePath))
+                {
+                    var files = Directory.GetFiles(basePath);
+                    foreach (var file in files)
+                    {
+                        if (System.IO.File.Exists(file))
+                        {
+                            System.IO.File.Delete(file);
+                        }
+                    }
+                    Directory.Delete(basePath);
+                }
+            }
+
             #region local
-            var basePath = System.IO.Path.Combine(_appSettings.FilePath, "/Resources", pir.ControlNumber);
+            //var basePath = System.IO.Path.Combine(_appSettings.FilePath, "/Resources", pir.ControlNumber);
             #endregion
             #region remote
             //var basePath = System.IO.Path.Combine("wwwroot", "Resources", pir.ControlNumber);
             #endregion
 
             #region local
-            if (Directory.Exists(basePath))
-            {
-                var files = Directory.GetFiles(basePath);
-                foreach (var file in files)
-                {
-                    if (System.IO.File.Exists(file))
-                    {
-                        System.IO.File.Delete(file);
-                    }
-                }
-                Directory.Delete(basePath);
-            }
+            //if (Directory.Exists(basePath))
+            //{
+            //    var files = Directory.GetFiles(basePath);
+            //    foreach (var file in files)
+            //    {
+            //        if (System.IO.File.Exists(file))
+            //        {
+            //            System.IO.File.Delete(file);
+            //        }
+            //    }
+            //    Directory.Delete(basePath);
+            //}
             #endregion
 
             #region remote
@@ -3452,8 +3555,9 @@ namespace DigitalPIR.Server.Controllers
                 .Select(s => new
                     {
                         PIRID = s.PIRID,
-                        Plan = s.Plan
-                    })
+                        Plan = s.Plan,
+                        FollowUpStatus = s.FollowUpStatus
+                })
                 .FirstOrDefaultAsync(m => m.PIRID == id);
             if (pIR == null)
             {

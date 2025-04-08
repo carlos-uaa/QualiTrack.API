@@ -9,7 +9,8 @@ namespace DigitalPIR.Server
         public DatabaseContext(DbContextOptions<DatabaseContext> options)
             : base(options)
         {
-            this.Database.SetCommandTimeout(Int32.MaxValue);
+            if(Database.IsRelational())
+                this.Database.SetCommandTimeout(Int32.MaxValue);
         }
 
         public DbSet<Company> Companies { get; set; }
