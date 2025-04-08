@@ -36,14 +36,14 @@ namespace DigitalPIR.Server.Controllers
         private readonly DatabaseContext _context;
         private readonly IWebHostEnvironment _env;
         private readonly AppSettings _appSettings;
-        //private readonly HttpClient http;
+        private readonly HttpClient http;
 
-        public NGTicketsController(DatabaseContext context, IWebHostEnvironment env, IOptions<AppSettings> appSettings/*, HttpClient http*/)
+        public NGTicketsController(DatabaseContext context, IWebHostEnvironment env, IOptions<AppSettings> appSettings, HttpClient http)
         {
             _context = context;
             _env = env;
             _appSettings = appSettings.Value;
-            //this.http = http;
+            this.http = http;
         }
 
         // GET: NGTickets
@@ -411,32 +411,87 @@ namespace DigitalPIR.Server.Controllers
 
             if (tkt.Evidence != null)
             {
+                string dbFilePath = "";
+                if (_appSettings.Enviroment.IsSupplierTarget)
+                {
+                    string directory = System.IO.Path.Combine("NgTicketsMedia", tkt.ControlNumber);
+                    string dbPath = $"{http.BaseAddress.OriginalString}NgTicketsMedia/{tkt.ControlNumber}";
+                    string basePath = Path.Combine("wwwroot", directory);
+
+                    dbFilePath = dbPath + $"/{tkt.Evidence.FileName}";
+
+                    using var content = new MultipartFormDataContent();
+                    var fileContent = new StreamContent(tkt.Evidence.OpenReadStream());
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(tkt.Evidence.ContentType);
+
+                    content.Add(content: new StringContent(basePath), name: "dir");
+                    content.Add(
+                        content: fileContent,
+                        name: "file",
+                        fileName: tkt.Evidence.FileName
+                    );
+
+                    var response = await http.PostAsync("ServerFiles/Save", content);
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        return StatusCode(((int)HttpStatusCode.InternalServerError), "Problem uploading evidence file");
+                    }
+                }
+                else
+                {
+                    string filesPath = System.IO.Path.Combine(_appSettings.FilePath, "NgTicketsMedia");
+                    string host = Request.Host.ToString();
+                    string protocol = Request.IsHttps ? "https://" : "http://";
+                    string directory = System.IO.Path.Combine(filesPath, tkt.ControlNumber);
+                    string dbPath = $"{filesPath}/{tkt.ControlNumber}";
+                    string basePath = System.IO.Path.Combine(filesPath, tkt.ControlNumber);
+
+                    try
+                    {
+                        if (!Directory.Exists(basePath))
+                            Directory.CreateDirectory(basePath);
+                    }
+                    catch (Exception ex)
+                    {
+                        return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                        // handle them here
+                    }
+
+                    dbFilePath = System.IO.Path.Combine(dbPath, tkt.Evidence.FileName);
+                    string filePath = System.IO.Path.Combine(basePath, tkt.Evidence.FileName);
+
+                    using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    {
+                        tkt.Evidence.CopyTo(fileStream);
+                    }
+                }
+
                 #region local
-                string filesPath = System.IO.Path.Combine(_appSettings.FilePath, "NgTicketsMedia");
-                string host = Request.Host.ToString();
-                string protocol = Request.IsHttps ? "https://" : "http://";
-                string directory = System.IO.Path.Combine(filesPath, tkt.ControlNumber);
-                string dbPath = $"{filesPath}/{tkt.ControlNumber}";
-                string basePath = System.IO.Path.Combine(filesPath, tkt.ControlNumber);
+                //string filesPath = System.IO.Path.Combine(_appSettings.FilePath, "NgTicketsMedia");
+                //string host = Request.Host.ToString();
+                //string protocol = Request.IsHttps ? "https://" : "http://";
+                //string directory = System.IO.Path.Combine(filesPath, tkt.ControlNumber);
+                //string dbPath = $"{filesPath}/{tkt.ControlNumber}";
+                //string basePath = System.IO.Path.Combine(filesPath, tkt.ControlNumber);
 
-                try
-                {
-                    if (!Directory.Exists(basePath))
-                        Directory.CreateDirectory(basePath);
-                }
-                catch (Exception ex)
-                {
-                    return StatusCode(StatusCodes.Status500InternalServerError, ex);
-                    // handle them here
-                }
+                //try
+                //{
+                //    if (!Directory.Exists(basePath))
+                //        Directory.CreateDirectory(basePath);
+                //}
+                //catch (Exception ex)
+                //{
+                //    return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                //    // handle them here
+                //}
 
-                string dbFilePath = System.IO.Path.Combine(dbPath, tkt.Evidence.FileName);
-                string filePath = System.IO.Path.Combine(basePath, tkt.Evidence.FileName);
+                //string dbFilePath = System.IO.Path.Combine(dbPath, tkt.Evidence.FileName);
+                //string filePath = System.IO.Path.Combine(basePath, tkt.Evidence.FileName);
 
-                using (var fileStream = new FileStream(filePath, FileMode.Create))
-                {
-                    tkt.Evidence.CopyTo(fileStream);
-                }
+                //using (var fileStream = new FileStream(filePath, FileMode.Create))
+                //{
+                //    tkt.Evidence.CopyTo(fileStream);
+                //}
                 #endregion
 
                 #region remote
@@ -477,15 +532,29 @@ namespace DigitalPIR.Server.Controllers
                 entry.Evidence = new ResourceUri { Uri = dbFilePath, type = contentType, Name = tkt.Evidence.FileName };
             }
 
+            string path = "";
+
+            if (_appSettings.Enviroment.IsSupplierTarget)
+                path = Path.Combine("uploads", "NgTickets", tkt.ControlNumber);
+            else
+            {
+                path = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", tkt.ControlNumber);
+
+                if (!Directory.Exists(path))
+                {
+                    Directory.CreateDirectory(path);
+                }
+            }
+
             #region local
-            var path = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", tkt.ControlNumber);
+            //var path = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", tkt.ControlNumber);
             #endregion
 
             #region local
-            if (!Directory.Exists(path))
-            {
-                Directory.CreateDirectory(path);
-            }
+            //if (!Directory.Exists(path))
+            //{
+            //    Directory.CreateDirectory(path);
+            //}
             #endregion
 
             #region remote
@@ -500,11 +569,37 @@ namespace DigitalPIR.Server.Controllers
 
                 trustedFileNameForStorage = Path.GetRandomFileName();
 
+                if (_appSettings.Enviroment.IsSupplierTarget)
+                {
+                    using var content = new MultipartFormDataContent();
+                    var fileContent = new StreamContent(tkt.File4M.OpenReadStream());
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(tkt.File4M.ContentType);
+
+                    content.Add(content: new StringContent(path), name: "dir");
+                    content.Add(content: new StringContent(trustedFileNameForStorage), name: "trusted");
+                    content.Add(
+                        content: fileContent,
+                        name: "file",
+                        fileName: trustedFileNameForStorage
+                    );
+
+                    var response = await http.PostAsync("ServerFiles/SaveTrusted", content);
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        return StatusCode(((int)HttpStatusCode.InternalServerError), "Problem uploading 4M file");
+                    }
+                }
+                else
+                {
+                    var finalpath = Path.Combine(path, trustedFileNameForStorage);
+                    await using FileStream fs = new(finalpath, FileMode.Create);
+                    await tkt.File4M.CopyToAsync(fs);
+                }
 
                 #region local
-                var finalpath = Path.Combine(path, trustedFileNameForStorage);
-                await using FileStream fs = new(finalpath, FileMode.Create);
-                await tkt.File4M.CopyToAsync(fs);
+                //var finalpath = Path.Combine(path, trustedFileNameForStorage);
+                //await using FileStream fs = new(finalpath, FileMode.Create);
+                //await tkt.File4M.CopyToAsync(fs);
                 #endregion
 
                 #region remote
@@ -546,10 +641,37 @@ namespace DigitalPIR.Server.Controllers
                     var trusted = Path.GetRandomFileName();
                     var untrust = file.FileName;
 
+                    if (_appSettings.Enviroment.IsSupplierTarget)
+                    {
+                        using var content = new MultipartFormDataContent();
+                        var fileContent = new StreamContent(file.OpenReadStream());
+                        fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+                        content.Add(content: new StringContent(path), name: "dir");
+                        content.Add(content: new StringContent(trusted), name: "trusted");
+                        content.Add(
+                            content: fileContent,
+                            name: "file",
+                            fileName: file.FileName
+                        );
+
+                        var response = await http.PostAsync("ServerFiles/SaveTrusted", content);
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading attachment file {tkt.File4M.FileName}");
+                        }
+                    }
+                    else
+                    {
+                        var target = Path.Combine(path, trusted);
+                        await using FileStream stream = new(target, FileMode.Create);
+                        await file.CopyToAsync(stream);
+                    }
+
                     #region local
-                    var target = Path.Combine(path, trusted);
-                    await using FileStream stream = new(target, FileMode.Create);
-                    await file.CopyToAsync(stream);
+                    //var target = Path.Combine(path, trusted);
+                    //await using FileStream stream = new(target, FileMode.Create);
+                    //await file.CopyToAsync(stream);
                     #endregion
 
                     #region remote
@@ -649,33 +771,109 @@ namespace DigitalPIR.Server.Controllers
 
                     if (tkt.Evidence != null)
                     {
-                        #region local
-                        string oldDir = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", oldPath);
-                        string host = Request.Host.ToString();
-                        string protocol = Request.IsHttps ? "https://" : "http://";
-                        string directory = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", tkt.ControlNumber);
-                        string dbPath = $"{_appSettings.FilePath}/NgTicketsMedia/{tkt.ControlNumber}";
-                        string basePath = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", tkt.ControlNumber);
+                        string dbFilePath = "";
+                        string basePath = "";
 
-                        try
+                        if (_appSettings.Enviroment.IsSupplierTarget)
                         {
-                            if (string.IsNullOrEmpty(oldPath) || !Directory.Exists(oldDir))
-                            {
-                                if (!Directory.Exists(basePath))
-                                    Directory.CreateDirectory(basePath);
-                            }
-                            else
+                            string oldDir = Path.Combine("wwwroot", "NgTicketsMedia", oldPath);
+                            string directory = System.IO.Path.Combine("NgTicketsMedia", tkt.Part + tkt.JudgeDate.Value.ToString("'_'yyyyMMdd'_'HHmm"));
+                            string dbPath = $"{http.BaseAddress.OriginalString}NgTicketsMedia/{tkt.Part + tkt.JudgeDate.Value.ToString("'_'yyyyMMdd'_'HHmm")}";
+                            basePath = Path.Combine("wwwroot", directory);
+
+                            dbFilePath = dbPath + $"/{tkt.Evidence.FileName}";
+
+                            var response = await http.GetAsync($"ServerFiles/DirectoryExist?dir={oldDir}");
+                            var boolean = JsonConvert.DeserializeObject<bool>(await response.Content.ReadAsStringAsync());
+
+                            if (!string.IsNullOrEmpty(oldPath) || boolean)
                             {
                                 if (oldDir != basePath)
-                                    Directory.Move(oldDir, basePath);
+                                    await http.GetAsync($"ServerFiles/RenameDirectory?dir={oldDir}&&newdir={basePath}");
                             }
 
+                            using var content = new MultipartFormDataContent();
+                            var fileContent = new StreamContent(tkt.Evidence.OpenReadStream());
+                            fileContent.Headers.ContentType = new MediaTypeHeaderValue(tkt.Evidence.ContentType);
+
+                            content.Add(content: new StringContent(basePath), name: "dir");
+                            content.Add(
+                                content: fileContent,
+                                name: "file",
+                                fileName: tkt.Evidence.FileName
+                            );
+
+                            response = await http.PostAsync("ServerFiles/Save", content);
+                            if (!response.IsSuccessStatusCode)
+                            {
+                                return StatusCode(((int)HttpStatusCode.InternalServerError), "Problem uploading evidence file");
+                            }
                         }
-                        catch (Exception ex)
+                        else
                         {
-                            return StatusCode(StatusCodes.Status500InternalServerError, ex);
-                            // handle them here
+                            string oldDir = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", oldPath);
+                            string host = Request.Host.ToString();
+                            string protocol = Request.IsHttps ? "https://" : "http://";
+                            string directory = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", tkt.ControlNumber);
+                            string dbPath = $"{_appSettings.FilePath}/NgTicketsMedia/{tkt.ControlNumber}";
+                            basePath = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", tkt.ControlNumber);
+
+                            try
+                            {
+                                if (string.IsNullOrEmpty(oldPath) || !Directory.Exists(oldDir))
+                                {
+                                    if (!Directory.Exists(basePath))
+                                        Directory.CreateDirectory(basePath);
+                                }
+                                else
+                                {
+                                    if (oldDir != basePath)
+                                        Directory.Move(oldDir, basePath);
+                                }
+
+                            }
+                            catch (Exception ex)
+                            {
+                                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                                // handle them here
+                            }
+
+                            dbFilePath = System.IO.Path.Combine(dbPath, tkt.Evidence.FileName);
+                            string filePath = System.IO.Path.Combine(basePath, tkt.Evidence.FileName);
+
+                            using (var fileStream = new FileStream(filePath, FileMode.Create))
+                            {
+                                tkt.Evidence.CopyTo(fileStream);
+                            }
                         }
+
+                        #region local
+                        //string oldDir = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", oldPath);
+                        //string host = Request.Host.ToString();
+                        //string protocol = Request.IsHttps ? "https://" : "http://";
+                        //string directory = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", tkt.ControlNumber);
+                        //string dbPath = $"{_appSettings.FilePath}/NgTicketsMedia/{tkt.ControlNumber}";
+                        //string basePath = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", tkt.ControlNumber);
+
+                        //try
+                        //{
+                        //    if (string.IsNullOrEmpty(oldPath) || !Directory.Exists(oldDir))
+                        //    {
+                        //        if (!Directory.Exists(basePath))
+                        //            Directory.CreateDirectory(basePath);
+                        //    }
+                        //    else
+                        //    {
+                        //        if (oldDir != basePath)
+                        //            Directory.Move(oldDir, basePath);
+                        //    }
+
+                        //}
+                        //catch (Exception ex)
+                        //{
+                        //    return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                        //    // handle them here
+                        //}
                         #endregion
 
                         #region remote
@@ -716,13 +914,13 @@ namespace DigitalPIR.Server.Controllers
 
 
                         #region local
-                        string dbFilePath = System.IO.Path.Combine(dbPath, tkt.Evidence.FileName);
-                        string filePath = System.IO.Path.Combine(basePath, tkt.Evidence.FileName);
+                        //string dbFilePath = System.IO.Path.Combine(dbPath, tkt.Evidence.FileName);
+                        //string filePath = System.IO.Path.Combine(basePath, tkt.Evidence.FileName);
 
-                        using (var fileStream = new FileStream(filePath, FileMode.Create))
-                        {
-                            tkt.Evidence.CopyTo(fileStream);
-                        }
+                        //using (var fileStream = new FileStream(filePath, FileMode.Create))
+                        //{
+                        //    tkt.Evidence.CopyTo(fileStream);
+                        //}
                         #endregion
 
                         string contentType = "";
@@ -736,12 +934,23 @@ namespace DigitalPIR.Server.Controllers
                         }
                         if (entry.Evidence != null && tkt.RemEvid)
                         {
-                            #region local
-                            string FFpath = Path.Combine(basePath, entry.Evidence.Name);
-                            if (System.IO.File.Exists(FFpath))
+                            if(_appSettings.Enviroment.IsSupplierTarget)
+                                await http.GetAsync($"ServerFiles/DeleteFile?dir={basePath}&&name={entry.Evidence.Name}");
+                            else
                             {
-                                System.IO.File.Delete(FFpath);
+                                string FFpath = Path.Combine(basePath, entry.Evidence.Name);
+                                if (System.IO.File.Exists(FFpath))
+                                {
+                                    System.IO.File.Delete(FFpath);
+                                }
                             }
+
+                            #region local
+                            //string FFpath = Path.Combine(basePath, entry.Evidence.Name);
+                            //if (System.IO.File.Exists(FFpath))
+                            //{
+                            //    System.IO.File.Delete(FFpath);
+                            //}
                             #endregion
                             #region remote
                             //await http.GetAsync($"ServerFiles/DeleteFile?dir={basePath}&&name={entry.Evidence.Name}");
@@ -752,25 +961,67 @@ namespace DigitalPIR.Server.Controllers
                     }
                     else if (oldPath.Contains("Draft") && tkt.Status!=0)
                     {
-                        #region local
-                        string oldDir = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", oldPath);
-                        string host = Request.Host.ToString();
-                        string protocol = Request.IsHttps ? "https" : "http";
-                        string directory = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", tkt.ControlNumber);
-                        string dbPath = $"{_appSettings.FilePath}/NgTicketsMedia/{tkt.ControlNumber}";
-                        string basePath = System.IO.Path.Combine(_appSettings.FilePath, "NgTicketsMedia", tkt.ControlNumber);
-                        try
+                        string dbFilePath = "";
+
+                        if (_appSettings.Enviroment.IsSupplierTarget)
                         {
-                            if (oldDir != basePath)
-                                Directory.Move(oldDir, basePath);
+                            string oldDir = Path.Combine("wwwroot", "NgTicketsMedia", oldPath);
+                            string directory = System.IO.Path.Combine("NgTicketsMedia", tkt.ControlNumber);
+                            string dbPath = $"{http.BaseAddress.OriginalString}NgTicketsMedia/{tkt.ControlNumber}";
+                            string basePath = Path.Combine("wwwroot", directory);
+
+                            dbFilePath = dbPath + $"/{tkt.Evidence.FileName}";
+
+                            var response = await http.GetAsync($"ServerFiles/DirectoryExist?dir={oldDir}");
+                            var boolean = JsonConvert.DeserializeObject<bool>(await response.Content.ReadAsStringAsync());
+
+                            if (!string.IsNullOrEmpty(oldPath) || boolean)
+                            {
+                                if (oldDir != basePath)
+                                    await http.GetAsync($"ServerFiles/RenameDirectory?dir={oldDir}&&newdir={basePath}");
+                            }
                         }
-                        catch (Exception ex)
+                        else
                         {
-                            return StatusCode(StatusCodes.Status500InternalServerError, ex);
-                            // handle them here
+                            string oldDir = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", oldPath);
+                            string host = Request.Host.ToString();
+                            string protocol = Request.IsHttps ? "https" : "http";
+                            string directory = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", tkt.ControlNumber);
+                            string dbPath = $"{_appSettings.FilePath}/NgTicketsMedia/{tkt.ControlNumber}";
+                            string basePath = System.IO.Path.Combine(_appSettings.FilePath, "NgTicketsMedia", tkt.ControlNumber);
+                            try
+                            {
+                                if (oldDir != basePath)
+                                    Directory.Move(oldDir, basePath);
+                            }
+                            catch (Exception ex)
+                            {
+                                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                                // handle them here
+                            }
+
+                            dbFilePath = System.IO.Path.Combine(dbPath, entry.Evidence.Name);
                         }
 
-                        string dbFilePath = System.IO.Path.Combine(dbPath, entry.Evidence.Name);
+                        #region local
+                        //string oldDir = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", oldPath);
+                        //string host = Request.Host.ToString();
+                        //string protocol = Request.IsHttps ? "https" : "http";
+                        //string directory = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", tkt.ControlNumber);
+                        //string dbPath = $"{_appSettings.FilePath}/NgTicketsMedia/{tkt.ControlNumber}";
+                        //string basePath = System.IO.Path.Combine(_appSettings.FilePath, "NgTicketsMedia", tkt.ControlNumber);
+                        //try
+                        //{
+                        //    if (oldDir != basePath)
+                        //        Directory.Move(oldDir, basePath);
+                        //}
+                        //catch (Exception ex)
+                        //{
+                        //    return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                        //    // handle them here
+                        //}
+
+                        //string dbFilePath = System.IO.Path.Combine(dbPath, entry.Evidence.Name);
 
                         #endregion
 
@@ -796,30 +1047,63 @@ namespace DigitalPIR.Server.Controllers
                         entry.Evidence.Uri = dbFilePath;
                     }
 
+                    string prevPath = "";
+                    string path = "";
+
+                    if (_appSettings.Enviroment.IsSupplierTarget)
+                    {
+                        prevPath = Path.Combine("uploads", "NgTickets", oldPath);
+                        path = Path.Combine("uploads", "NgTickets", tkt.ControlNumber);
+                    }
+                    else
+                    {
+                        prevPath = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", oldPath);
+                        path = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", tkt.ControlNumber);
+                        try
+                        {
+                            if (string.IsNullOrEmpty(oldPath) || !Directory.Exists(prevPath))
+                            {
+                                if (!Directory.Exists(path))
+                                    Directory.CreateDirectory(path);
+                            }
+                            else
+                            {
+                                if (tkt.ControlNumber != oldPath)
+                                    Directory.Move(prevPath, path);
+                            }
+
+                        }
+                        catch (Exception ex)
+                        {
+                            return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                            // handle them here
+                        }
+                    }
+
                     #region local
-                    var prevPath = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", oldPath);
-                    var path = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", tkt.ControlNumber);
+                    //var prevPath = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", oldPath);
+                    //var path = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", tkt.ControlNumber);
                     #endregion
                     #region local
-                    try
-                    {
-                        if (string.IsNullOrEmpty(oldPath) || !Directory.Exists(prevPath))
-                        {
-                            if (!Directory.Exists(path))
-                                Directory.CreateDirectory(path);
-                        }
-                        else
-                        {
-                            if (tkt.ControlNumber != oldPath)
-                                Directory.Move(prevPath, path);
-                        }
+                    //try
+                    //{
+                    //    if (string.IsNullOrEmpty(oldPath) || !Directory.Exists(prevPath))
+                    //    {
+                    //        if (!Directory.Exists(path))
+                    //            Directory.CreateDirectory(path);
+                    //    }
+                    //    else
+                    //    {
+                    //        if (tkt.ControlNumber != oldPath)
+                    //            Directory.Move(prevPath, path);
+                    //    }
 
-                    }
-                    catch (Exception ex)
-                    {
-                        return StatusCode(StatusCodes.Status500InternalServerError, ex);
-                        // handle them here
-                    }
+                    //}
+                    //catch (Exception ex)
+                    //{
+                    //    return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                    //    // handle them here
+                    //}
                     #endregion
 
                     #region remote
@@ -835,6 +1119,19 @@ namespace DigitalPIR.Server.Controllers
 
                         trustedFileNameForStorage = Path.GetRandomFileName();
 
+                        HttpResponseMessage response = null;
+
+                        if (_appSettings.Enviroment.IsSupplierTarget)
+                        {
+                            response = await http.GetAsync($"ServerFiles/DirectoryExist?dir={prevPath}");
+                            var boolean = JsonConvert.DeserializeObject<bool>(await response.Content.ReadAsStringAsync());
+
+                            if (!string.IsNullOrEmpty(oldPath) || boolean)
+                            {
+                                if (tkt.ControlNumber != oldPath)
+                                    await http.GetAsync($"ServerFiles/RenameDirectory?dir={oldPath}&&newdir={path}");
+                            }
+                        }
 
                         #region remote
                         //var response = await http.GetAsync($"ServerFiles/DirectoryExist?dir={prevPath}");
@@ -849,12 +1146,23 @@ namespace DigitalPIR.Server.Controllers
 
                         if (entry.File4M != null && tkt.RemF4M)
                         {
-                            #region local
-                            string FFpath = Path.Combine(path, entry.File4M.StorageFileName);
-                            if (System.IO.File.Exists(FFpath))
+                            if (_appSettings.Enviroment.IsSupplierTarget)
+                                await http.GetAsync($"ServerFiles/DeleteFile?dir={path}&&name={entry.File4M.StorageFileName}");
+                            else
                             {
-                                System.IO.File.Delete(FFpath);
+                                string FFpath = Path.Combine(path, entry.File4M.StorageFileName);
+                                if (System.IO.File.Exists(FFpath))
+                                {
+                                    System.IO.File.Delete(FFpath);
+                                }
                             }
+
+                            #region local
+                            //string FFpath = Path.Combine(path, entry.File4M.StorageFileName);
+                            //if (System.IO.File.Exists(FFpath))
+                            //{
+                            //    System.IO.File.Delete(FFpath);
+                            //}
                             #endregion
                             #region remote
                             //await http.GetAsync($"ServerFiles/DeleteFile?dir={path}&&name={entry.File4M.StorageFileName}");
@@ -862,10 +1170,37 @@ namespace DigitalPIR.Server.Controllers
                             _context.Remove(entry.File4M);
                         }
 
+                        if (_appSettings.Enviroment.IsSupplierTarget)
+                        {
+                            using var content = new MultipartFormDataContent();
+                            var fileContent = new StreamContent(tkt.File4M.OpenReadStream());
+                            fileContent.Headers.ContentType = new MediaTypeHeaderValue(tkt.File4M.ContentType);
+
+                            content.Add(content: new StringContent(path), name: "dir");
+                            content.Add(content: new StringContent(trustedFileNameForStorage), name: "trusted");
+                            content.Add(
+                                content: fileContent,
+                                name: "file",
+                                fileName: tkt.File4M.FileName
+                            );
+
+                            response = await http.PostAsync("ServerFiles/SaveTrusted", content);
+                            if (!response.IsSuccessStatusCode)
+                            {
+                                return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading attachment file {tkt.File4M.FileName}");
+                            }
+                        }
+                        else
+                        {
+                            var finalpath = Path.Combine(path, trustedFileNameForStorage);
+                            await using FileStream fs = new(finalpath, FileMode.Create);
+                            await tkt.File4M.CopyToAsync(fs);
+                        }
+
                         #region local
-                        var finalpath = Path.Combine(path, trustedFileNameForStorage);
-                        await using FileStream fs = new(finalpath, FileMode.Create);
-                        await tkt.File4M.CopyToAsync(fs);
+                        //var finalpath = Path.Combine(path, trustedFileNameForStorage);
+                        //await using FileStream fs = new(finalpath, FileMode.Create);
+                        //await tkt.File4M.CopyToAsync(fs);
                         #endregion
 
                         #region remote
@@ -897,26 +1232,60 @@ namespace DigitalPIR.Server.Controllers
                     }
                     else if (oldPath.Contains("Draft") && tkt.Status != 0)
                     {
-                        #region local
-                        try
+                        if (_appSettings.Enviroment.IsSupplierTarget)
                         {
-                            if (string.IsNullOrEmpty(oldPath) || !Directory.Exists(prevPath))
-                            {
-                                if (!Directory.Exists(path))
-                                    Directory.CreateDirectory(path);
-                            }
-                            else
+                            var response = await http.GetAsync($"ServerFiles/DirectoryExist?dir={prevPath}");
+                            var boolean = JsonConvert.DeserializeObject<bool>(await response.Content.ReadAsStringAsync());
+
+                            if (!string.IsNullOrEmpty(oldPath) || boolean)
                             {
                                 if (tkt.ControlNumber != oldPath)
-                                    Directory.Move(prevPath, path);
+                                    await http.GetAsync($"ServerFiles/RenameDirectory?dir={oldPath}&&newdir={path}");
                             }
-
                         }
-                        catch (Exception ex)
+                        else
                         {
-                            return StatusCode(StatusCodes.Status500InternalServerError, ex);
-                            // handle them here
+                            try
+                            {
+                                if (string.IsNullOrEmpty(oldPath) || !Directory.Exists(prevPath))
+                                {
+                                    if (!Directory.Exists(path))
+                                        Directory.CreateDirectory(path);
+                                }
+                                else
+                                {
+                                    if (tkt.ControlNumber != oldPath)
+                                        Directory.Move(prevPath, path);
+                                }
+
+                            }
+                            catch (Exception ex)
+                            {
+                                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                                // handle them here
+                            }
                         }
+
+                        #region local
+                        //try
+                        //{
+                        //    if (string.IsNullOrEmpty(oldPath) || !Directory.Exists(prevPath))
+                        //    {
+                        //        if (!Directory.Exists(path))
+                        //            Directory.CreateDirectory(path);
+                        //    }
+                        //    else
+                        //    {
+                        //        if (tkt.ControlNumber != oldPath)
+                        //            Directory.Move(prevPath, path);
+                        //    }
+
+                        //}
+                        //catch (Exception ex)
+                        //{
+                        //    return StatusCode(StatusCodes.Status500InternalServerError, ex);
+                        //    // handle them here
+                        //}
                         #endregion
 
                         #region remote
@@ -959,11 +1328,39 @@ namespace DigitalPIR.Server.Controllers
                             var trusted = Path.GetRandomFileName();
                             var untrust = file.FileName;
 
-                            #region local
-                            var target = Path.Combine(path, trusted);
+                            if (_appSettings.Enviroment.IsSupplierTarget)
+                            {
+                                using var content = new MultipartFormDataContent();
+                                var fileContent = new StreamContent(file.OpenReadStream());
+                                fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
 
-                            await using FileStream stream = new(target, FileMode.Create);
-                            await file.CopyToAsync(stream);
+                                content.Add(content: new StringContent(path), name: "dir");
+                                content.Add(content: new StringContent(trusted), name: "trusted");
+                                content.Add(
+                                    content: fileContent,
+                                    name: "file",
+                                    fileName: file.FileName
+                                );
+
+                                var response = await http.PostAsync("ServerFiles/SaveTrusted", content);
+                                if (!response.IsSuccessStatusCode)
+                                {
+                                    return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading attachment file {file.FileName}");
+                                }
+                            }
+                            else
+                            {
+                                var target = Path.Combine(path, trusted);
+
+                                await using FileStream stream = new(target, FileMode.Create);
+                                await file.CopyToAsync(stream);
+                            }
+
+                            #region local
+                            //var target = Path.Combine(path, trusted);
+
+                            //await using FileStream stream = new(target, FileMode.Create);
+                            //await file.CopyToAsync(stream);
                             #endregion
 
                             #region remote
@@ -1036,8 +1433,15 @@ namespace DigitalPIR.Server.Controllers
 
                             entry.RejectionEvidence ??= new List<FileUpload>();
 
+                            string prevPath = "";
+
+                            if (_appSettings.Enviroment.IsSupplierTarget)
+                                prevPath = Path.Combine("uploads", "NgTickets", entry.ControlNumber);
+                            else
+                                prevPath = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", entry.ControlNumber);
+
                             #region local
-                            var prevPath = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", entry.ControlNumber);
+                            //var prevPath = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", entry.ControlNumber);
                             #endregion
 
                             #region remote
@@ -1052,14 +1456,45 @@ namespace DigitalPIR.Server.Controllers
                                     var trusted = Path.GetRandomFileName();
                                     var untrust = file.FileName;
 
+                                    if (_appSettings.Enviroment.IsSupplierTarget)
+                                    {
+                                        using var content = new MultipartFormDataContent();
+                                        var fileContent = new StreamContent(file.OpenReadStream());
+                                        fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+                                        content.Add(content: new StringContent(prevPath), name: "dir");
+                                        content.Add(content: new StringContent(trusted), name: "trusted");
+                                        content.Add(
+                                            content: fileContent,
+                                            name: "file",
+                                            fileName: file.FileName
+                                        );
+
+                                        var response = await http.PostAsync("ServerFiles/SaveTrusted", content);
+                                        if (!response.IsSuccessStatusCode)
+                                        {
+                                            return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading attachment file {file.FileName}");
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (!Directory.Exists(prevPath))
+                                            Directory.CreateDirectory(prevPath);
+
+                                        var target = Path.Combine(prevPath, trusted);
+
+                                        await using FileStream stream = new(target, FileMode.Create);
+                                        await file.CopyToAsync(stream);
+                                    }
+
                                     #region local
-                                    if (!Directory.Exists(prevPath))
-                                        Directory.CreateDirectory(prevPath);
+                                    //if (!Directory.Exists(prevPath))
+                                    //    Directory.CreateDirectory(prevPath);
 
-                                    var target = Path.Combine(prevPath, trusted);
+                                    //var target = Path.Combine(prevPath, trusted);
 
-                                    await using FileStream stream = new(target, FileMode.Create);
-                                    await file.CopyToAsync(stream);
+                                    //await using FileStream stream = new(target, FileMode.Create);
+                                    //await file.CopyToAsync(stream);
                                     #endregion
 
                                     #region remote
@@ -1126,8 +1561,30 @@ namespace DigitalPIR.Server.Controllers
 
             var SF = ttd.Attachments.FirstOrDefault(p => p.FileUploadId == sfid);
 
+            if (_appSettings.Enviroment.IsSupplierTarget)
+            {
+                var path = $"uploads\\NgTickets\\{ttd.ControlNumber}";
+                await http.GetAsync($"ServerFiles/DeleteFile?dir={path}&&name={SF.StorageFileName}");
+            }
+            else
+            {
+                var path = Path.Combine(_appSettings.FilePath, $"uploads\\NgTickets\\{ttd.ControlNumber}");
+
+                var FFpath = Path.Combine(path, SF.StorageFileName);
+                if (Directory.Exists(path))
+                {
+
+                    if (System.IO.File.Exists(FFpath))
+                    {
+                        System.IO.File.Delete(FFpath);
+                    }
+                    if (Directory.GetFiles(path).Length == 0)
+                        Directory.Delete(path);
+                }
+            }
+
             #region local
-            var path = Path.Combine(_appSettings.FilePath, $"uploads\\NgTickets\\{ttd.ControlNumber}");
+            //var path = Path.Combine(_appSettings.FilePath, $"uploads\\NgTickets\\{ttd.ControlNumber}");
             #endregion
 
             #region remote
@@ -1135,17 +1592,17 @@ namespace DigitalPIR.Server.Controllers
             #endregion
 
             #region local
-            var FFpath = Path.Combine(path, SF.StorageFileName);
-            if (Directory.Exists(path))
-            {
+            //var FFpath = Path.Combine(path, SF.StorageFileName);
+            //if (Directory.Exists(path))
+            //{
 
-                if (System.IO.File.Exists(FFpath))
-                {
-                    System.IO.File.Delete(FFpath);
-                }
-                if (Directory.GetFiles(path).Length == 0)
-                    Directory.Delete(path);
-            }
+            //    if (System.IO.File.Exists(FFpath))
+            //    {
+            //        System.IO.File.Delete(FFpath);
+            //    }
+            //    if (Directory.GetFiles(path).Length == 0)
+            //        Directory.Delete(path);
+            //}
             #endregion
 
             #region remote
@@ -1177,34 +1634,80 @@ namespace DigitalPIR.Server.Controllers
             var ps = await _context.NGTickets.Include(p => p.To).Include(p => p.File4M).Include(p => p.Evidence).Include(p => p.Attachments)
                 .FirstOrDefaultAsync(p => p.TicketID == id);
 
-            #region local
-            var evidence = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", ps.ControlNumber);
-            if (Directory.Exists(evidence))
+            if (_appSettings.Enviroment.IsSupplierTarget)
             {
-                var files = Directory.GetFiles(evidence);
-                foreach (var file in files)
+                var evidence = Path.Combine("wwwroot", "NgTicketsMedia", ps.ControlNumber);
+                var response = await http.GetAsync($"ServerFiles/DeleteDirectory?dir={evidence}");
+                if (!response.IsSuccessStatusCode)
                 {
-                    if (System.IO.File.Exists(file))
-                    {
-                        System.IO.File.Delete(file);
-                    }
+                    return StatusCode(((int)HttpStatusCode.InternalServerError), "Problem Removing files");
                 }
-                Directory.Delete(evidence);
+                var basePath = Path.Combine("uploads", "NgTickets", ps.ControlNumber);
+                response = await http.GetAsync($"ServerFiles/DeleteDirectory?dir={basePath}");
+                if (!response.IsSuccessStatusCode)
+                {
+                    return StatusCode(((int)HttpStatusCode.InternalServerError), "Problem Removing files");
+                }
+            }
+            else
+            {
+                var evidence = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", ps.ControlNumber);
+                if (Directory.Exists(evidence))
+                {
+                    var files = Directory.GetFiles(evidence);
+                    foreach (var file in files)
+                    {
+                        if (System.IO.File.Exists(file))
+                        {
+                            System.IO.File.Delete(file);
+                        }
+                    }
+                    Directory.Delete(evidence);
+                }
+
+                var basePath = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", ps.ControlNumber);
+                if (Directory.Exists(basePath))
+                {
+                    var files = Directory.GetFiles(basePath);
+                    foreach (var file in files)
+                    {
+                        if (System.IO.File.Exists(file))
+                        {
+                            System.IO.File.Delete(file);
+                        }
+                    }
+                    Directory.Delete(basePath);
+                }
             }
 
-            var basePath = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", ps.ControlNumber);
-            if (Directory.Exists(basePath))
-            {
-                var files = Directory.GetFiles(basePath);
-                foreach (var file in files)
-                {
-                    if (System.IO.File.Exists(file))
-                    {
-                        System.IO.File.Delete(file);
-                    }
-                }
-                Directory.Delete(basePath);
-            }
+            #region local
+            //var evidence = Path.Combine(_appSettings.FilePath, "NgTicketsMedia", ps.ControlNumber);
+            //if (Directory.Exists(evidence))
+            //{
+            //    var files = Directory.GetFiles(evidence);
+            //    foreach (var file in files)
+            //    {
+            //        if (System.IO.File.Exists(file))
+            //        {
+            //            System.IO.File.Delete(file);
+            //        }
+            //    }
+            //    Directory.Delete(evidence);
+            //}
+
+            //var basePath = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", ps.ControlNumber);
+            //if (Directory.Exists(basePath))
+            //{
+            //    var files = Directory.GetFiles(basePath);
+            //    foreach (var file in files)
+            //    {
+            //        if (System.IO.File.Exists(file))
+            //        {
+            //            System.IO.File.Delete(file);
+            //        }
+            //    }
+            //    Directory.Delete(basePath);
+            //}
             #endregion
 
             #region remote
