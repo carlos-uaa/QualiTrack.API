@@ -8,6 +8,7 @@ using DigitalPIR.Server.Services.DatabaseFactory;
 using System.Text;
 using DigitalPIR.Server.Configurations;
 using Microsoft.Extensions.Options;
+using System.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,10 +31,16 @@ if (builder.Environment.IsDevelopment())
 { 
     builder.Configuration.AddJsonFile("appsettings.Development.json", optional: true, reloadOnChange: true); 
 }
-builder.Services.Configure<AppSettings>(builder.Configuration.GetSection("AppSettings"));
+var appSettingsSection = builder.Configuration.GetSection("AppSettings");
+var appSettings = appSettingsSection.Get<AppSettings>();
+
+builder.Services.Configure<AppSettings>(appSettingsSection);
 
 //Prod
-//builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://10.91.49.59:10204/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
+if (appSettings.Enviroment.IsSupplierTarget)
+{
+    builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://10.91.49.59:10204/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
+}
 
 //Dev
 //builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://localhost:10017/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
