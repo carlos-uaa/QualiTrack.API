@@ -45,13 +45,13 @@ namespace DigitalPIR.Server.Controllers
         private readonly AppSettings _appSettings;
         private readonly HttpClient http;
 
-        public PIRsController(DatabaseContext context, IMapper mapper, IWebHostEnvironment environment, IOptions<AppSettings> appSettings, HttpClient http)
+        public PIRsController(DatabaseContext context, IMapper mapper, IWebHostEnvironment environment, IOptions<AppSettings> appSettings, IHttpClientFactory httpClientFactory)
         {
             _context = context;
             this.mapper = mapper;
             _environment = environment;
             _appSettings = appSettings.Value;
-            this.http = http;
+            http = httpClientFactory.CreateClient("COMPASAPI");
         }
 
         // GET: PIRs

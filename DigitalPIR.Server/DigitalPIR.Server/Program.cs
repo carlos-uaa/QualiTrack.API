@@ -37,10 +37,12 @@ var appSettings = appSettingsSection.Get<AppSettings>();
 builder.Services.Configure<AppSettings>(appSettingsSection);
 
 //Prod
-if (appSettings.Enviroment.IsSupplierTarget)
+//builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://10.91.49.59:10204/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
+builder.Services.AddHttpClient("COMPASAPI", client =>
 {
-    builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://10.91.49.59:10204/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
-}
+    client.BaseAddress = new Uri("http://10.91.49.59:10204/");
+    client.Timeout = Timeout.InfiniteTimeSpan;
+});
 
 //Dev
 //builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://localhost:10017/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
