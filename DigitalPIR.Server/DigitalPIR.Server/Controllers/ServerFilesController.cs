@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using DigitalPIR.Server.Configurations;
+using DigitalPIR.Server.Models.PIR_Models;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 
 namespace DigitalPIR.Server.Controllers
@@ -8,10 +10,25 @@ namespace DigitalPIR.Server.Controllers
     public class ServerFilesController : ControllerBase
     {
         private readonly IWebHostEnvironment env;
+        private readonly AppSettings _appSettings;
 
-        public ServerFilesController(IWebHostEnvironment env)
+        public ServerFilesController(IWebHostEnvironment env, AppSettings appSettings)
         {
             this.env = env;
+            this._appSettings = appSettings;
+        }
+
+        [HttpPost("PirEvidence/{*path}")]
+        public async Task<ActionResult> PirEvidence(string path)
+        {
+            var filePath = Path.Combine($"{_appSettings.FilePath}/Resources", path);
+
+            if (!System.IO.File.Exists(filePath))
+                return NotFound();
+
+            var fileBytes = System.IO.File.ReadAllBytes(filePath);
+            var contentType = "application/octet-stream";
+            return File(fileBytes, contentType);
         }
 
         [HttpPost("Recover")]
