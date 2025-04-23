@@ -23,7 +23,7 @@ namespace DigitalPIR.Server.Controllers
         public async Task<IActionResult> PirEvidenceExternal([FromForm] string path)
         {
             string relativePath = Path.GetRelativePath(_appSettings.FilePath, path).Replace('\\', '/');
-            var stream = await _httpClient.GetStreamAsync($"PirEvidence/{relativePath}");
+            var stream = await _httpClient.GetStreamAsync($"ServerFiles/PirEvidence/{relativePath}");
 
             string contentType = GetMimeType(relativePath);
             return File(stream, contentType);
