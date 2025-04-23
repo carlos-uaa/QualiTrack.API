@@ -1,6 +1,7 @@
 ﻿using DigitalPIR.Server.Configurations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.Extensions.Options;
 using System.Net.Http;
 
 namespace DigitalPIR.Server.Controllers
@@ -12,10 +13,10 @@ namespace DigitalPIR.Server.Controllers
         private readonly HttpClient _httpClient;
         private readonly AppSettings _appSettings;
 
-        public ExternalCallsController(HttpClient httpClient, AppSettings appSettings)
+        public ExternalCallsController(HttpClient httpClient, IOptions<AppSettings> appSettings)
         {
             this._httpClient = httpClient;
-            this._appSettings = appSettings;
+            this._appSettings = appSettings.Value;
         }
 
         [HttpPost("PirEvidenceExternal")]
