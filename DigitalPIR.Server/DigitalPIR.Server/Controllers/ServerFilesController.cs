@@ -26,9 +26,16 @@ namespace DigitalPIR.Server.Controllers
             if (!System.IO.File.Exists(filePath))
                 return NotFound();
 
-            var fileBytes = await System.IO.File.ReadAllBytesAsync(filePath);
-            var contentType = "application/octet-stream";
-            return File(fileBytes, contentType);
+            try
+            {
+                var fileBytes = await System.IO.File.ReadAllBytesAsync(filePath);
+                var contentType = "application/octet-stream";
+                return File(fileBytes, contentType);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Error reading file: {ex.Message}");
+            }
         }
 
         [HttpPost("Recover")]
