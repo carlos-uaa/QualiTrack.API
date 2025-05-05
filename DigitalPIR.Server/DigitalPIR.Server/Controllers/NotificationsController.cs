@@ -138,7 +138,7 @@ namespace DigitalPIR.Server.Controllers
                                     emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
                                     emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
                                     emailMessage.Subject = "DigitalPIR@no-reply.com";
-                                    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n {NotiMessage}" };
+                                    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n{_noti.Message} \n\n{NotiMessage}" };
                                     client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
                                     client.Send(emailMessage);
                                     client.Disconnect(true);
@@ -188,7 +188,7 @@ namespace DigitalPIR.Server.Controllers
                                     emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
                                     emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
                                     emailMessage.Subject = "DigitalPIR@no-reply.com";
-                                    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n {NotiMessage}" };
+                                    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n{_noti.Message} \n\n{NotiMessage}" };
                                     client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
                                     client.Send(emailMessage);
                                     client.Disconnect(true);
@@ -268,7 +268,8 @@ namespace DigitalPIR.Server.Controllers
             Models.Users staff = new Models.Users();
 
             string NotiMessage = "";
-            string messageForPlant = $"\nPlease log in into: {_appSettings.DigitalPIRUrl}\r\nIf you are external from COMPAS, log in into: https://ec2amaz-s74pd8m.compas-mexico.com:10016/DigitalPIR\r\n\r\nIf you don’t remember your user and/or password please contact to: Eric.MontanezValadez@compas-mx.com \r\n\r\n" +
+            string messageForPlant = $"\nPlease log in into: {_appSettings.DigitalPIRUrl}\r\nIf you are external from COMPAS, log in into: https://ec2amaz-s74pd8m.compas-mexico.com:10016/DigitalPIR" +
+                $"\r\n\r\nIf you don’t remember your user and/or password please contact to: Eric.MontanezValadez@compas-mx.com \r\n\r\n" +
                 "AVISO DE PRIVACIDAD: \r\nLos datos personales de los cuales Cooperation Manufacturing Plant Aguascalientes, S.A.P.I. de C.V. es responsable son procesados y manejados de conformidad " +
                 "con las disposiciones y principios aplicables de la Ley Federal de Protección de Datos Personales en Posesión de Particulares y su Reglamento. COMPAS tomará todas las medidas necesarias " +
                 "para proteger la información personal en los términos de dicha Ley. \r\nPara mayor información acerca del tratamiento y de los derechos que puede hacer valer, usted puede acceder al Aviso " +
@@ -284,7 +285,7 @@ namespace DigitalPIR.Server.Controllers
                 NotificationType = notification.NotificationType,
                 Staff = await context.Users.Include(u=> u.Superiror).FirstOrDefaultAsync(u => u.UserID == notification.StaffId),
                 IsAccepted = notification.IsAccepted,
-                EntryDate = notification.EntryDate
+                EntryDate = notification.EntryDate,
             };
 
 
@@ -295,17 +296,59 @@ namespace DigitalPIR.Server.Controllers
             {
                 case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "PIR": NotiMessage = $"A new PIR was created and related to you, you can check more in the DigitalPIR system" + messageForPlant; break;
+                case "PIR": 
+                    PIR pirRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string target = "";
+                    if (pirRelation != null)
+                    {
+                        target = $"({pirRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"A new PIR {target}, was created and related to you, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "RevisionError": NotiMessage = $"While a revision an error was found in a PIR which is related to you: {_noti.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
+                case "RevisionError":
+                    PIR RevisionErrorrelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetRevisionError = "";
+                    if (RevisionErrorrelation != null)
+                    {
+                        target = $"({RevisionErrorrelation.ControlNumber})";
+                    }
+                    NotiMessage = $"While a revision an error was found in a PIR {targetRevisionError} which is related to you: {_noti.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "RejectedPIR": NotiMessage = $"A PIR related to you was rejected: {_noti.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
+                case "RejectedPIR":
+                    PIR RejectedPIRrelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetRejectedPIR = "";
+                    if (RejectedPIRrelation != null)
+                    {
+                        target = $"({RejectedPIRrelation.ControlNumber})";
+                    }
+                    NotiMessage = $"A PIR {targetRejectedPIR} related to you was rejected: {_noti.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "LimitDate": NotiMessage = $"A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system" + messageForPlant; break;
+                case "LimitDate":
+                    PIR LimitDaterelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetLimitDate = "";
+                    if (LimitDaterelation != null)
+                    {
+                        target = $"({LimitDaterelation.ControlNumber})";
+                    }
+                    NotiMessage = $"A PIR {targetLimitDate} which is related to you is out of time with none movement, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "ForRevision": NotiMessage = $"You were selected to make the revision of a PIR, you can check this in the DigitalPIR system" + messageForPlant; break;
+                case "ForRevision":
+                    PIR ForRevisionRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetForRevision = "";
+                    if (ForRevisionRelation != null)
+                    {
+                        target = $"({ForRevisionRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"You were selected to make the revision of a PIR {targetForRevision}, you can check this in the DigitalPIR system" + messageForPlant; break;
 
-                case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system" + messageForPlant; break;
+                case "ForRevisionMC":
+                    PIR ForRevisionMCRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetForRevisionMC = "";
+                    if (ForRevisionMCRelation != null)
+                    {
+                        target = $"({ForRevisionMCRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"You have a new PIR {targetForRevisionMC} to make a revision, you can check more in the DigitalPIR system" + messageForPlant; break;
 
                 case "MotherCOmpanyAware":
                     PIR relation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
@@ -325,6 +368,60 @@ namespace DigitalPIR.Server.Controllers
                     SortReport report = await context.SortReports.FirstOrDefaultAsync(t => t.ReporttID == _noti.TargetRelation);
                     NotiMessage = $"There is a new Sorting Report creted with the control number {report.ControlNumber} (by {notification.MadeBy}) and it was related to you on DigitalPIR system" + messageForPlant;
                     break;
+
+                case "CDCPDoc":
+                    PIR CDCPDocRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetCDCPDoc = "";
+                    if (CDCPDocRelation != null)
+                    {
+                        target = $"({CDCPDocRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"The respective documentation was attached to the PIR {targetCDCPDoc}, you can check more in the DigitalPIR system" + messageForPlant; break;
+
+                case "StaffChanged":
+                    PIR StaffChangedRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetStaffChanged = "";
+                    if (StaffChangedRelation != null)
+                    {
+                        target = $"({StaffChangedRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"You were assigned to supply as the new Staff in the PIR {targetStaffChanged}, you can check details in the DigitalPIR system" + messageForPlant; break;
+
+                case "PIRInformation":
+                    PIR PIRInformationRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetPIRInformation = "";
+                    if (PIRInformationRelation != null)
+                    {
+                        target = $"({PIRInformationRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"The PIR {targetPIRInformation} was finished the Supplier Revision Succesfully, you can check more in the DigitalPIR system" + messageForPlant; break;
+
+                case "Possible PIR Reject":
+                    PIR PossiblePIRRejectRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetPossiblePIRReject = "";
+                    if (PossiblePIRRejectRelation != null)
+                    {
+                        target = $"({PossiblePIRRejectRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"The PIR {targetPossiblePIRReject} was rejected by the Staff {_noti.MadeBy}, Reason: {_noti.Message}. You can check the details in the DigitalPIR system" + messageForPlant; break;
+
+                case "PIR Rejection Denied":
+                    PIR PIRRejectionDeniedRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetPIRRejectionDenied = "";
+                    if (PIRRejectionDeniedRelation != null)
+                    {
+                        target = $"({PIRRejectionDeniedRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"The General {_noti.Message} reviewed your PIR Rejection in the PIR {targetPIRRejectionDenied} and concluded that the rejection is not valid. You must continue with the PIR flow. Reason: {_noti.Message}. You can check the details in the DigitalPIR system" + messageForPlant; break;
+
+                case "PIR Rejection Confirmed":
+                    PIR PIRRejectionConfirmedRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetPIRRejectionConfirmed = "";
+                    if (PIRRejectionConfirmedRelation != null)
+                    {
+                        target = $"({PIRRejectionConfirmedRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"The General {_noti.MadeBy} reviewed your PIR Rejection in the PIR {targetPIRRejectionConfirmed} and concluded that the rejection is valid. The PIR was canceled & no more actions are needed for it. You can check the details in the DigitalPIR system" + messageForPlant; break;
 
                 default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}" + messageForPlant; break;
             }
@@ -406,17 +503,59 @@ namespace DigitalPIR.Server.Controllers
             {
                 case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "PIR": NotiMessage = $"A new PIR was created and related to you, you can check more in the DigitalPIR system" + messageForPlant; break;
+                case "PIR":
+                    PIR pirRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string target = "";
+                    if (pirRelation != null)
+                    {
+                        target = $"({pirRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"A new PIR {target}, was created and related to you, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "RevisionError": NotiMessage = $"While a revision an error was found in a PIR which is related to you: {_noti.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
+                case "RevisionError":
+                    PIR RevisionErrorrelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetRevisionError = "";
+                    if (RevisionErrorrelation != null)
+                    {
+                        target = $"({RevisionErrorrelation.ControlNumber})";
+                    }
+                    NotiMessage = $"While a revision an error was found in a PIR {targetRevisionError} which is related to you: {_noti.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "RejectedPIR": NotiMessage = $"A PIR related to you was rejected: {_noti.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
+                case "RejectedPIR":
+                    PIR RejectedPIRrelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetRejectedPIR = "";
+                    if (RejectedPIRrelation != null)
+                    {
+                        target = $"({RejectedPIRrelation.ControlNumber})";
+                    }
+                    NotiMessage = $"A PIR {targetRejectedPIR} related to you was rejected: {_noti.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "LimitDate": NotiMessage = $"A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system" + messageForPlant; break;
+                case "LimitDate":
+                    PIR LimitDaterelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetLimitDate = "";
+                    if (LimitDaterelation != null)
+                    {
+                        target = $"({LimitDaterelation.ControlNumber})";
+                    }
+                    NotiMessage = $"A PIR {targetLimitDate} which is related to you is out of time with none movement, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                case "ForRevision": NotiMessage = $"You were selected to make the revision of a PIR, you can check this in the DigitalPIR system" + messageForPlant; break;
+                case "ForRevision":
+                    PIR ForRevisionRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetForRevision = "";
+                    if (ForRevisionRelation != null)
+                    {
+                        target = $"({ForRevisionRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"You were selected to make the revision of a PIR {targetForRevision}, you can check this in the DigitalPIR system" + messageForPlant; break;
 
-                case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system" + messageForPlant; break;
+                case "ForRevisionMC":
+                    PIR ForRevisionMCRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetForRevisionMC = "";
+                    if (ForRevisionMCRelation != null)
+                    {
+                        target = $"({ForRevisionMCRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"You have a new PIR {targetForRevisionMC} to make a revision, you can check more in the DigitalPIR system" + messageForPlant; break;
 
                 case "MotherCOmpanyAware":
                     PIR relation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
@@ -436,6 +575,60 @@ namespace DigitalPIR.Server.Controllers
                     SortReport report = await context.SortReports.FirstOrDefaultAsync(t => t.ReporttID == _noti.TargetRelation);
                     NotiMessage = $"There is a new Sorting Report creted with the control number {report.ControlNumber} (by {notification.MadeBy}) and it was related to you on DigitalPIR system" + messageForPlant;
                     break;
+
+                case "CDCPDoc":
+                    PIR CDCPDocRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetCDCPDoc = "";
+                    if (CDCPDocRelation != null)
+                    {
+                        target = $"({CDCPDocRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"The respective documentation was attached to the PIR {targetCDCPDoc}, you can check more in the DigitalPIR system" + messageForPlant; break;
+
+                case "StaffChanged":
+                    PIR StaffChangedRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetStaffChanged = "";
+                    if (StaffChangedRelation != null)
+                    {
+                        target = $"({StaffChangedRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"You were assigned to supply as the new Staff in the PIR {targetStaffChanged}, you can check details in the DigitalPIR system" + messageForPlant; break;
+
+                case "PIRInformation":
+                    PIR PIRInformationRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetPIRInformation = "";
+                    if (PIRInformationRelation != null)
+                    {
+                        target = $"({PIRInformationRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"The PIR {targetPIRInformation} was finished the Supplier Revision Succesfully, you can check more in the DigitalPIR system" + messageForPlant; break;
+
+                case "Possible PIR Reject":
+                    PIR PossiblePIRRejectRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetPossiblePIRReject = "";
+                    if (PossiblePIRRejectRelation != null)
+                    {
+                        target = $"({PossiblePIRRejectRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"The PIR {targetPossiblePIRReject} was rejected by the Staff {_noti.MadeBy}, Reason: {_noti.Message}. You can check the details in the DigitalPIR system" + messageForPlant; break;
+
+                case "PIR Rejection Denied":
+                    PIR PIRRejectionDeniedRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetPIRRejectionDenied = "";
+                    if (PIRRejectionDeniedRelation != null)
+                    {
+                        target = $"({PIRRejectionDeniedRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"The General {_noti.Message} reviewed your PIR Rejection in the PIR {targetPIRRejectionDenied} and concluded that the rejection is not valid. You must continue with the PIR flow. Reason: {_noti.Message}. You can check the details in the DigitalPIR system" + messageForPlant; break;
+
+                case "PIR Rejection Confirmed":
+                    PIR PIRRejectionConfirmedRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    string targetPIRRejectionConfirmed = "";
+                    if (PIRRejectionConfirmedRelation != null)
+                    {
+                        target = $"({PIRRejectionConfirmedRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"The General {_noti.MadeBy} reviewed your PIR Rejection in the PIR {targetPIRRejectionConfirmed} and concluded that the rejection is valid. The PIR was canceled & no more actions are needed for it. You can check the details in the DigitalPIR system" + messageForPlant; break;
 
                 default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}" + messageForPlant; break;
             }
@@ -515,17 +708,59 @@ namespace DigitalPIR.Server.Controllers
                 {
                     case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                    case "PIR": NotiMessage = $"A new PIR was created and related to you, you can check more in the DigitalPIR system" + messageForPlant; break;
+                    case "PIR":
+                        PIR pirRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
+                        string target = "";
+                        if (pirRelation != null)
+                        {
+                            target = $"({pirRelation.ControlNumber})";
+                        }
+                        NotiMessage = $"A new PIR {target}, was created and related to you, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                    case "RevisionError": NotiMessage = $"While a revision an error was found in a PIR which is related to you: {template.notification.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
+                    case "RevisionError":
+                        PIR RevisionErrorrelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
+                        string targetRevisionError = "";
+                        if (RevisionErrorrelation != null)
+                        {
+                            target = $"({RevisionErrorrelation.ControlNumber})";
+                        }
+                        NotiMessage = $"While a revision an error was found in a PIR {targetRevisionError} which is related to you: {template.notification.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                    case "RejectedPIR": NotiMessage = $"A PIR related to you was rejected: {template.notification.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
+                    case "RejectedPIR":
+                        PIR RejectedPIRrelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
+                        string targetRejectedPIR = "";
+                        if (RejectedPIRrelation != null)
+                        {
+                            target = $"({RejectedPIRrelation.ControlNumber})";
+                        }
+                        NotiMessage = $"A PIR {targetRejectedPIR} related to you was rejected: {template.notification.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                    case "LimitDate": NotiMessage = $"A PIR which is related to you is out of time with none movement, you can check more in the DigitalPIR system" + messageForPlant; break;
+                    case "LimitDate":
+                        PIR LimitDaterelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
+                        string targetLimitDate = "";
+                        if (LimitDaterelation != null)
+                        {
+                            target = $"({LimitDaterelation.ControlNumber})";
+                        }
+                        NotiMessage = $"A PIR {targetLimitDate} which is related to you is out of time with none movement, you can check more in the DigitalPIR system" + messageForPlant; break;
 
-                    case "ForRevision": NotiMessage = $"You were selected to make the revision of a PIR, you can check this in the DigitalPIR system" + messageForPlant; break;
+                    case "ForRevision":
+                        PIR ForRevisionRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
+                        string targetForRevision = "";
+                        if (ForRevisionRelation != null)
+                        {
+                            target = $"({ForRevisionRelation.ControlNumber})";
+                        }
+                        NotiMessage = $"You were selected to make the revision of a PIR {targetForRevision}, you can check this in the DigitalPIR system" + messageForPlant; break;
 
-                    case "ForRevisionMC": NotiMessage = $"You have a new PIR to make a revision, you can check more in the DigitalPIR system" + messageForPlant; break;
+                    case "ForRevisionMC":
+                        PIR ForRevisionMCRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
+                        string targetForRevisionMC = "";
+                        if (ForRevisionMCRelation != null)
+                        {
+                            target = $"({ForRevisionMCRelation.ControlNumber})";
+                        }
+                        NotiMessage = $"You have a new PIR {targetForRevisionMC} to make a revision, you can check more in the DigitalPIR system" + messageForPlant; break;
 
                     case "MotherCOmpanyAware":
                         PIR relation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
@@ -534,7 +769,7 @@ namespace DigitalPIR.Server.Controllers
 
                     case "TicketAccepted":
                         NGTicket ticket = await context.NGTickets.FirstOrDefaultAsync(t => t.TicketID == template.notification.TargetRelation);
-                        NotiMessage = $"The NG Ticket related to the part {ticket.Part} (by {ticket.MadeBy.DisplayName}) was ACCEPTED by the staff {template.notification.MadeBy} on DigitalPIR system" + (template.position == 10?" Please move the affected parts to the PQA quarantine area":string.Empty) + messageForPlant;
+                        NotiMessage = $"The NG Ticket related to the part {ticket.Part} (by {ticket.MadeBy.DisplayName}) was ACCEPTED by the staff {template.notification.MadeBy} on DigitalPIR system" + messageForPlant;
                         break;
 
                     case "TicketRejection":
@@ -542,8 +777,63 @@ namespace DigitalPIR.Server.Controllers
                         NotiMessage = $"The NG Ticket related to the part {ticketRej.Part} (by {ticketRej.MadeBy.DisplayName}) was REJECTED by the staff {template.notification.MadeBy} on DigitalPIR system" + messageForPlant;
                         break;
                     case "SortReportCreated":
-                        NotiMessage = $"There is a new Sorting Report creted and it was related to you on DigitalPIR system" + messageForPlant;
+                        SortReport report = await context.SortReports.FirstOrDefaultAsync(t => t.ReporttID == template.notification.TargetRelation);
+                        NotiMessage = $"There is a new Sorting Report creted with the control number {report.ControlNumber} (by {template.notification.MadeBy}) and it was related to you on DigitalPIR system" + messageForPlant;
                         break;
+
+                    case "CDCPDoc":
+                        PIR CDCPDocRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
+                        string targetCDCPDoc = "";
+                        if (CDCPDocRelation != null)
+                        {
+                            target = $"({CDCPDocRelation.ControlNumber})";
+                        }
+                        NotiMessage = $"The respective documentation was attached to the PIR {targetCDCPDoc}, you can check more in the DigitalPIR system" + messageForPlant; break;
+
+                    case "StaffChanged":
+                        PIR StaffChangedRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
+                        string targetStaffChanged = "";
+                        if (StaffChangedRelation != null)
+                        {
+                            target = $"({StaffChangedRelation.ControlNumber})";
+                        }
+                        NotiMessage = $"You were assigned to supply as the new Staff in the PIR {targetStaffChanged}, you can check details in the DigitalPIR system" + messageForPlant; break;
+
+                    case "PIRInformation":
+                        PIR PIRInformationRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
+                        string targetPIRInformation = "";
+                        if (PIRInformationRelation != null)
+                        {
+                            target = $"({PIRInformationRelation.ControlNumber})";
+                        }
+                        NotiMessage = $"The PIR {targetPIRInformation} was finished the Supplier Revision Succesfully, you can check more in the DigitalPIR system" + messageForPlant; break;
+
+                    case "Possible PIR Reject":
+                        PIR PossiblePIRRejectRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
+                        string targetPossiblePIRReject = "";
+                        if (PossiblePIRRejectRelation != null)
+                        {
+                            target = $"({PossiblePIRRejectRelation.ControlNumber})";
+                        }
+                        NotiMessage = $"The PIR {targetPossiblePIRReject} was rejected by the Staff {template.notification.MadeBy}, Reason: {template.notification.Message}. You can check the details in the DigitalPIR system" + messageForPlant; break;
+
+                    case "PIR Rejection Denied":
+                        PIR PIRRejectionDeniedRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
+                        string targetPIRRejectionDenied = "";
+                        if (PIRRejectionDeniedRelation != null)
+                        {
+                            target = $"({PIRRejectionDeniedRelation.ControlNumber})";
+                        }
+                        NotiMessage = $"The General {template.notification.Message} reviewed your PIR Rejection in the PIR {targetPIRRejectionDenied} and concluded that the rejection is not valid. You must continue with the PIR flow. Reason: {template.notification.Message}. You can check the details in the DigitalPIR system" + messageForPlant; break;
+
+                    case "PIR Rejection Confirmed":
+                        PIR PIRRejectionConfirmedRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
+                        string targetPIRRejectionConfirmed = "";
+                        if (PIRRejectionConfirmedRelation != null)
+                        {
+                            target = $"({PIRRejectionConfirmedRelation.ControlNumber})";
+                        }
+                        NotiMessage = $"The General {template.notification.MadeBy} reviewed your PIR Rejection in the PIR {targetPIRRejectionConfirmed} and concluded that the rejection is valid. The PIR was canceled & no more actions are needed for it. You can check the details in the DigitalPIR system" + messageForPlant; break;
 
                     default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {template.notification.MadeBy}" + messageForPlant; break;
                 }
