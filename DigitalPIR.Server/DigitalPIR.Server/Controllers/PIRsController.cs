@@ -3108,6 +3108,20 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
+        [HttpPatch("UpdateScrapType")]
+        public async Task<ActionResult> UpdateScrapType(PatchScrapType request)
+        {
+            var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+            if (pir == null)
+                return NotFound();
+
+            pir.ScrapAt = request.Scrap;
+
+            _context.Entry(pir).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            return Ok();
+        }
+
         [EnableCors]
         [HttpPatch("FollowUpStatus")]
         public async Task<ActionResult> ChangeFollowUpStatus(PatchPirState request)
@@ -3781,6 +3795,13 @@ namespace DigitalPIR.Server.Controllers
         public int actualStatus { get; set; }
         public int closeType { get; set; }
         public string? CtrlNmbr { get; set; }
+    }
+
+    public class PatchScrapType
+    {
+        public int PIRID { get; set; }
+        public int Scrap { get; set; }
+        public int UserID { get; set; }
     }
 
     public class PatchLimitDate
