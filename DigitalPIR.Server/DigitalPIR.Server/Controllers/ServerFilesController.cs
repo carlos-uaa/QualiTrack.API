@@ -2,6 +2,7 @@
 using DigitalPIR.Server.Models.PIR_Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.EntityFrameworkCore;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -11,13 +12,87 @@ namespace DigitalPIR.Server.Controllers
     {
         private readonly IWebHostEnvironment env;
         private readonly AppSettings _appSettings;
+        private readonly DatabaseContext _context;
 
-        public ServerFilesController(IWebHostEnvironment env, AppSettings appSettings)
+        public ServerFilesController(IWebHostEnvironment env, AppSettings appSettings, DatabaseContext context)
         {
             this.env = env;
             this._appSettings = appSettings;
+            _context = context;
         }
 
+        private string GetMimeType(string fileName)
+        {
+            var provider = new FileExtensionContentTypeProvider();
+            if (!provider.TryGetContentType(fileName, out string contentType))
+            {
+                contentType = "application/octet-stream";
+            }
+            return contentType;
+        }
+
+        //Added by Carlos
+        [HttpGet("GetFileById")]
+        public async Task<IActionResult> GetFileById([FromQuery] int fileId, int pirId)
+        {
+            var file = await _context.FileUpload
+                .Where(f => f.FileUploadId == fileId)
+                .Select(f => new { f.FileName, f.StorageFileName, f.ContentType })
+                .FirstOrDefaultAsync();
+
+            if (file == null)
+                return NotFound("Archivo no encontrado.");
+
+            PIR pir = await _context.PIR
+                .Include(p => p.Q3)
+                .Include(p => p.Attachments)
+                .Include(p => p.RANWarranty)
+                .Include(p => p.RejectDocumentation)
+                .Include(p => p.Plan)
+                    .ThenInclude(plan => plan.InitialFile)
+                .Include(p => p.Plan)
+                    .ThenInclude(plan => plan.FinalFile)
+                .FirstOrDefaultAsync(p => p.PIRID == pirId);
+
+            if(pir == null)
+                return NotFound("PIR no encontrado.");
+
+            string objectivePath = string.Empty;
+
+            if(pir.Q3 != null && pir.Q3.Any(f => f.FileUploadId == fileId))
+            {
+                objectivePath = Path.Combine(_appSettings.FilePath, "/uploads/supplierdocumentation/Q3", pir.ControlNumber);
+            }
+            else if (pir.Attachments != null && pir.Attachments.Any(f => f.FileUploadId == fileId))
+            {
+                objectivePath = Path.Combine(_appSettings.FilePath, "/uploads/attachents");
+            }
+            else if (pir.RANWarranty != null && pir.RANWarranty.Any(f => f.FileUploadId == fileId))
+            {
+                objectivePath = Path.Combine(_appSettings.FilePath, "/uploads/supplierdocumentation/RANWarranty", pir.ControlNumber);
+            }
+            else if (pir.RejectDocumentation != null && pir.RejectDocumentation.Any(f => f.FileUploadId == fileId))
+            {
+                objectivePath = Path.Combine(_appSettings.FilePath, "/RejectDocumentation", pir.ControlNumber);
+            }
+            else if (pir.Plan != null && ((pir.Plan.InitialFile != null && pir.Plan.InitialFile.FileUploadId == fileId) || (pir.Plan.FinalFile != null && pir.Plan.FinalFile.FileUploadId == fileId)))
+            {
+                objectivePath = Path.Combine(_appSettings.FilePath, "uploads/8Dattachments", pir.ControlNumber);
+            }
+
+            string filesPath = Path.Combine(_appSettings.FilePath, "Resources");
+            string fullPath = Path.Combine(_appSettings.FilePath, file.StorageFileName);
+
+            if (!System.IO.File.Exists(fullPath))
+                return NotFound("Archivo físico no encontrado.");
+
+            var stream = System.IO.File.OpenRead(fullPath);
+            string contentType = file.ContentType ?? GetMimeType(file.StorageFileName);
+
+            return File(stream, contentType, file.FileName);
+        }
+
+        //Added by Carlos
         [HttpPost("PirEvidence/{*path}")]
         public async Task<ActionResult> PirEvidence(string path)
         {
