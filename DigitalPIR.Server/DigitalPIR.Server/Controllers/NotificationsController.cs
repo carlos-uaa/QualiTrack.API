@@ -83,6 +83,12 @@ namespace DigitalPIR.Server.Controllers
 
                 foreach (var pir in pirs)
                 {
+                    if (pir.FollowUpStatus == 11 || pir.FollowUpStatus == 6)
+                    {
+                        pir.OutOfLimitNotified = true;
+                        continue;
+                    }
+
                     switch (pir.FollowUpStatus)
                     {
                         case 0: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
@@ -207,7 +213,7 @@ namespace DigitalPIR.Server.Controllers
                         context.Notifications.Add(_noti);
                         await context.SaveChangesAsync();
 
-                        if(_noti.Staff.Superiror != null && _noti.Staff.Superiror.UserID > 0) 
+                        if (_noti.Staff.Superiror != null && _noti.Staff.Superiror.UserID > 0)
                         {
                             await NotifySuperior(_noti.Staff.Superiror.UserID, _noti);
                         }
