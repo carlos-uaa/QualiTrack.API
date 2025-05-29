@@ -3294,13 +3294,10 @@ namespace DigitalPIR.Server.Controllers
         [EnableCors]
         public async Task<ActionResult> ChangeStaff(ChangeStaffDto request)
         {
-            //Get PIR & Users involved
             var _pir = await _context.PIR.Include(u => u.Staff).FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
             var prevUser = await _context.Users.FirstOrDefaultAsync(u => u.UserID == _pir.Staff.UserID);
             var usr = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.UserID);
             var author = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.Author);
-
-            //Logic for change user in pir
 
             _pir.Staff = usr;
 
@@ -3311,9 +3308,9 @@ namespace DigitalPIR.Server.Controllers
             {
                 Pir = _pir,
                 EditedBy = author,
-                Type = 14,
-                ActionType = 0,
-                Message = $"The staff {prevUser.DisplayName} was changed for {usr.DisplayName}",
+                Type = 0,
+                ActionType = 14,
+                Message = $"The staff {prevUser.DisplayName} was changed to {usr.DisplayName}",
                 Date = DateTime.Now
             });
 
