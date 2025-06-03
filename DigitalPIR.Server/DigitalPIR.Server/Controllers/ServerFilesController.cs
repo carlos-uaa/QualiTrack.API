@@ -3,6 +3,7 @@ using DigitalPIR.Server.Models.PIR_Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -14,10 +15,10 @@ namespace DigitalPIR.Server.Controllers
         private readonly AppSettings _appSettings;
         private readonly DatabaseContext _context;
 
-        public ServerFilesController(IWebHostEnvironment env, AppSettings appSettings, DatabaseContext context)
+        public ServerFilesController(IWebHostEnvironment env, IOptions<AppSettings> appSettings, DatabaseContext context)
         {
             this.env = env;
-            this._appSettings = appSettings;
+            this._appSettings = appSettings.Value;
             _context = context;
         }
 
