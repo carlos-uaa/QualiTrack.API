@@ -96,14 +96,14 @@ namespace DigitalPIR.Server.Controllers
         [HttpPost("PirEvidence/{*path}")]
         public async Task<ActionResult> PirEvidence(string path)
         {
-            var filePath = Path.Combine($"{_appSettings.FilePath}/Resources", path);
+            //var filePath = Path.Combine($"{_appSettings.FilePath}/Resources", path);
 
-            if (!System.IO.File.Exists(filePath))
+            if (!System.IO.File.Exists(path))
                 return NotFound();
 
             try
             {
-                var fileBytes = await System.IO.File.ReadAllBytesAsync(filePath);
+                var fileBytes = await System.IO.File.ReadAllBytesAsync(path);
                 var contentType = "application/octet-stream";
                 return File(fileBytes, contentType);
             }
