@@ -40,7 +40,7 @@ builder.Services.Configure<AppSettings>(appSettingsSection);
 //builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://10.91.49.59:10204/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
 builder.Services.AddHttpClient("COMPASAPI", client =>
 {
-    client.BaseAddress = new Uri("http://10.91.49.59:10204/");
+    client.BaseAddress = new Uri("https://10.91.49.59:10204/");
     client.Timeout = Timeout.InfiniteTimeSpan;
 });
 
