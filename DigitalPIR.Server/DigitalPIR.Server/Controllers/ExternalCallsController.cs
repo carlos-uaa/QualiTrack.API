@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.Options;
 using System.Net.Http;
+using System.Text;
 using System.Text.Json;
 
 namespace DigitalPIR.Server.Controllers
@@ -15,9 +16,16 @@ namespace DigitalPIR.Server.Controllers
         private readonly HttpClient _httpClient;
         private readonly AppSettings _appSettings;
 
-        public ExternalCallsController(HttpClient httpClient, IOptions<AppSettings> appSettings)
+        public ExternalCallsController(IOptions<AppSettings> appSettings)
         {
-            this._httpClient = httpClient;
+            HttpClientHandler handler = new HttpClientHandler();
+            handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
+
+            _httpClient = new HttpClient(handler)
+            {
+                BaseAddress = new Uri("https://10.91.49.59:10204/"),
+            };
+
             this._appSettings = appSettings.Value;
         }
 
@@ -67,12 +75,26 @@ namespace DigitalPIR.Server.Controllers
         [HttpPost("PirEvidenceExternal")]
         public async Task<IActionResult> PirEvidenceExternal([FromForm] string path)
         {
-            //string relativePath = Path.GetRelativePath(_appSettings.FilePath, path).Replace('\\', '/');
             path = path.Replace('/', '\\');
-            var stream = await _httpClient.GetStreamAsync($"ServerFiles/PirEvidence/{Uri.EscapeDataString(path)}");
+            var parameters = new
+            {
+                path = path
+            };
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var stream = await _httpClient.PostAsync($"ServerFiles/PirEvidence", content);
 
-            string contentType = GetMimeType(path);
-            return File(stream, contentType);
+            if (!stream.IsSuccessStatusCode)
+            {
+                return BadRequest("No se pudo obtener la imagen.");
+            }
+
+            var streamByte = await stream.Content.ReadAsByteArrayAsync();
+            var pathSplitted = path.Split('\\');
+            string contentType = GetMimeType(pathSplitted.Last());
+
+            Console.WriteLine(stream);
+            return File(streamByte, contentType);
         }
 
         [HttpPost("RecoverFromExternal")]

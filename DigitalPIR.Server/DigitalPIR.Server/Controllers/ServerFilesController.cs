@@ -94,8 +94,8 @@ namespace DigitalPIR.Server.Controllers
         }
 
         //Added by Carlos
-        [HttpPost("PirEvidence/{*path}")]
-        public async Task<ActionResult> PirEvidence(string path)
+        [HttpPost("PirEvidence")]
+        public async Task<ActionResult> PirEvidence([FromBody] string path)
         {
             //var filePath = Path.Combine($"{_appSettings.FilePath}/Resources", path);
 
