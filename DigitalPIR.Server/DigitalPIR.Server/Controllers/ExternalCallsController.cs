@@ -75,26 +75,33 @@ namespace DigitalPIR.Server.Controllers
         [HttpPost("PirEvidenceExternal")]
         public async Task<IActionResult> PirEvidenceExternal([FromForm] string path)
         {
-            path = path.Replace('/', '\\');
-            var parameters = new
+            try
             {
-                path = path
-            };
-            var json = JsonSerializer.Serialize(parameters);
-            var content = new StringContent(json, Encoding.UTF8, "application/json");
-            var stream = await _httpClient.PostAsync($"ServerFiles/PirEvidence", content);
+                path = path.Replace('/', '\\');
+                var parameters = new
+                {
+                    path = path
+                };
+                var json = JsonSerializer.Serialize(parameters);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+                var stream = await _httpClient.PostAsync($"ServerFiles/PirEvidence", content);
 
-            if (!stream.IsSuccessStatusCode)
-            {
-                return BadRequest("No se pudo obtener la imagen.");
+                if (!stream.IsSuccessStatusCode)
+                {
+                    return BadRequest("No se pudo obtener la imagen.");
+                }
+
+                var streamByte = await stream.Content.ReadAsByteArrayAsync();
+                var pathSplitted = path.Split('\\');
+                string contentType = GetMimeType(pathSplitted.Last());
+
+                Console.WriteLine(stream);
+                return File(streamByte, contentType);
             }
-
-            var streamByte = await stream.Content.ReadAsByteArrayAsync();
-            var pathSplitted = path.Split('\\');
-            string contentType = GetMimeType(pathSplitted.Last());
-
-            Console.WriteLine(stream);
-            return File(streamByte, contentType);
+            catch (Exception ex) 
+            { 
+                return BadRequest("El error es: " + ex.Message);
+            }
         }
 
         [HttpPost("RecoverFromExternal")]
