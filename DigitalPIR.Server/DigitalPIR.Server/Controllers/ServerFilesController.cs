@@ -38,13 +38,10 @@ namespace DigitalPIR.Server.Controllers
         {
             try
             {
-                var file = await _context.FileUpload
-                .Where(f => f.FileUploadId == fileId)
-                .Select(f => new { f.FileName, f.StorageFileName, f.ContentType })
-                .FirstOrDefaultAsync();
+                var file = await _context.FileUpload.FirstOrDefaultAsync(f => f.FileUploadId == fileId);
 
                 if (file == null)
-                    return NotFound("Archivo no encontrado.");
+                    return NotFound($"Archivo no encontrado. FileID: {fileId}, PirID: {pirId}");
 
                 PIR pir = await _context.PIR
                     .Include(p => p.Q3)
