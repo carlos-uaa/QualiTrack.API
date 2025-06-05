@@ -61,27 +61,28 @@ namespace DigitalPIR.Server.Controllers
 
                 if (pir.Q3 != null && pir.Q3.Any(f => f.FileUploadId == fileId))
                 {
-                    objectivePath = Path.Combine(_appSettings.FilePath, "/uploads/supplierdocumentation/Q3", pir.ControlNumber);
+                    objectivePath = Path.Combine(_appSettings.FilePath, "uploads\\supplierdocumentation\\Q3", pir.ControlNumber);
                 }
                 else if (pir.Attachments != null && pir.Attachments.Any(f => f.FileUploadId == fileId))
                 {
-                    objectivePath = Path.Combine(_appSettings.FilePath, "/uploads/attachents");
+                    objectivePath = Path.Combine(_appSettings.FilePath, "uploads\\attachents");
                 }
                 else if (pir.RANWarranty != null && pir.RANWarranty.Any(f => f.FileUploadId == fileId))
                 {
-                    objectivePath = Path.Combine(_appSettings.FilePath, "/uploads/supplierdocumentation/RANWarranty", pir.ControlNumber);
+                    objectivePath = Path.Combine(_appSettings.FilePath, "uploads\\supplierdocumentation\\RANWarranty", pir.ControlNumber);
                 }
                 else if (pir.RejectDocumentation != null && pir.RejectDocumentation.Any(f => f.FileUploadId == fileId))
                 {
-                    objectivePath = Path.Combine(_appSettings.FilePath, "/RejectDocumentation", pir.ControlNumber);
+                    objectivePath = Path.Combine(_appSettings.FilePath, "RejectDocumentation", pir.ControlNumber);
                 }
                 else if (pir.Plan != null && ((pir.Plan.InitialFile != null && pir.Plan.InitialFile.FileUploadId == fileId) || (pir.Plan.FinalFile != null && pir.Plan.FinalFile.FileUploadId == fileId)))
                 {
-                    objectivePath = Path.Combine(_appSettings.FilePath, "uploads/8Dattachments", pir.ControlNumber);
+                    objectivePath = Path.Combine(_appSettings.FilePath, "uploads\\8Dattachments", pir.ControlNumber);
                 }
 
                 string filesPath = Path.Combine(_appSettings.FilePath, "Resources");
-                string fullPath = Path.Combine(_appSettings.FilePath, file.StorageFileName);
+                string route = Path.Combine(filesPath, objectivePath);
+                string fullPath = Path.Combine(route, file.StorageFileName);
 
                 if (!System.IO.File.Exists(fullPath))
                     return NotFound("Archivo físico no encontrado.");
