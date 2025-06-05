@@ -84,7 +84,7 @@ namespace DigitalPIR.Server.Controllers
                 };
                 var json = JsonSerializer.Serialize(parameters);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
-                var stream = await _httpClient.PostAsync($"ServerFiles/PirEvidence", content);
+                var stream = await _httpClient.PostAsync($"ServerFiles/PirEvidence/{path}", content);
 
                 if (!stream.IsSuccessStatusCode)
                 {
