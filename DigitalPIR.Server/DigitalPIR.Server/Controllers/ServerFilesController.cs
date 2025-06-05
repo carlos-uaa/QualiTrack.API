@@ -36,61 +36,68 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("GetFileById")]
         public async Task<IActionResult> GetFileById([FromQuery] int fileId, int pirId)
         {
-            var file = await _context.FileUpload
+            try
+            {
+                var file = await _context.FileUpload
                 .Where(f => f.FileUploadId == fileId)
                 .Select(f => new { f.FileName, f.StorageFileName, f.ContentType })
                 .FirstOrDefaultAsync();
 
-            if (file == null)
-                return NotFound("Archivo no encontrado.");
+                if (file == null)
+                    return NotFound("Archivo no encontrado.");
 
-            PIR pir = await _context.PIR
-                .Include(p => p.Q3)
-                .Include(p => p.Attachments)
-                .Include(p => p.RANWarranty)
-                .Include(p => p.RejectDocumentation)
-                .Include(p => p.Plan)
-                    .ThenInclude(plan => plan.InitialFile)
-                .Include(p => p.Plan)
-                    .ThenInclude(plan => plan.FinalFile)
-                .FirstOrDefaultAsync(p => p.PIRID == pirId);
+                PIR pir = await _context.PIR
+                    .Include(p => p.Q3)
+                    .Include(p => p.Attachments)
+                    .Include(p => p.RANWarranty)
+                    .Include(p => p.RejectDocumentation)
+                    .Include(p => p.Plan)
+                        .ThenInclude(plan => plan.InitialFile)
+                    .Include(p => p.Plan)
+                        .ThenInclude(plan => plan.FinalFile)
+                    .FirstOrDefaultAsync(p => p.PIRID == pirId);
 
-            if(pir == null)
-                return NotFound("PIR no encontrado.");
+                if (pir == null)
+                    return NotFound("PIR no encontrado.");
 
-            string objectivePath = string.Empty;
+                string objectivePath = string.Empty;
 
-            if(pir.Q3 != null && pir.Q3.Any(f => f.FileUploadId == fileId))
-            {
-                objectivePath = Path.Combine(_appSettings.FilePath, "/uploads/supplierdocumentation/Q3", pir.ControlNumber);
+                if (pir.Q3 != null && pir.Q3.Any(f => f.FileUploadId == fileId))
+                {
+                    objectivePath = Path.Combine(_appSettings.FilePath, "/uploads/supplierdocumentation/Q3", pir.ControlNumber);
+                }
+                else if (pir.Attachments != null && pir.Attachments.Any(f => f.FileUploadId == fileId))
+                {
+                    objectivePath = Path.Combine(_appSettings.FilePath, "/uploads/attachents");
+                }
+                else if (pir.RANWarranty != null && pir.RANWarranty.Any(f => f.FileUploadId == fileId))
+                {
+                    objectivePath = Path.Combine(_appSettings.FilePath, "/uploads/supplierdocumentation/RANWarranty", pir.ControlNumber);
+                }
+                else if (pir.RejectDocumentation != null && pir.RejectDocumentation.Any(f => f.FileUploadId == fileId))
+                {
+                    objectivePath = Path.Combine(_appSettings.FilePath, "/RejectDocumentation", pir.ControlNumber);
+                }
+                else if (pir.Plan != null && ((pir.Plan.InitialFile != null && pir.Plan.InitialFile.FileUploadId == fileId) || (pir.Plan.FinalFile != null && pir.Plan.FinalFile.FileUploadId == fileId)))
+                {
+                    objectivePath = Path.Combine(_appSettings.FilePath, "uploads/8Dattachments", pir.ControlNumber);
+                }
+
+                string filesPath = Path.Combine(_appSettings.FilePath, "Resources");
+                string fullPath = Path.Combine(_appSettings.FilePath, file.StorageFileName);
+
+                if (!System.IO.File.Exists(fullPath))
+                    return NotFound("Archivo físico no encontrado.");
+
+                var stream = System.IO.File.OpenRead(fullPath);
+                string contentType = file.ContentType ?? GetMimeType(file.StorageFileName);
+
+                return File(stream, contentType, file.FileName);
             }
-            else if (pir.Attachments != null && pir.Attachments.Any(f => f.FileUploadId == fileId))
-            {
-                objectivePath = Path.Combine(_appSettings.FilePath, "/uploads/attachents");
+            catch (Exception ex) 
+            { 
+                return StatusCode(500, $"Error al obtener el archivo: {ex.Message}");
             }
-            else if (pir.RANWarranty != null && pir.RANWarranty.Any(f => f.FileUploadId == fileId))
-            {
-                objectivePath = Path.Combine(_appSettings.FilePath, "/uploads/supplierdocumentation/RANWarranty", pir.ControlNumber);
-            }
-            else if (pir.RejectDocumentation != null && pir.RejectDocumentation.Any(f => f.FileUploadId == fileId))
-            {
-                objectivePath = Path.Combine(_appSettings.FilePath, "/RejectDocumentation", pir.ControlNumber);
-            }
-            else if (pir.Plan != null && ((pir.Plan.InitialFile != null && pir.Plan.InitialFile.FileUploadId == fileId) || (pir.Plan.FinalFile != null && pir.Plan.FinalFile.FileUploadId == fileId)))
-            {
-                objectivePath = Path.Combine(_appSettings.FilePath, "uploads/8Dattachments", pir.ControlNumber);
-            }
-
-            string filesPath = Path.Combine(_appSettings.FilePath, "Resources");
-            string fullPath = Path.Combine(_appSettings.FilePath, file.StorageFileName);
-
-            if (!System.IO.File.Exists(fullPath))
-                return NotFound("Archivo físico no encontrado.");
-
-            var stream = System.IO.File.OpenRead(fullPath);
-            string contentType = file.ContentType ?? GetMimeType(file.StorageFileName);
-
-            return File(stream, contentType, file.FileName);
         }
 
         //Added by Carlos

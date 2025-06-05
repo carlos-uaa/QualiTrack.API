@@ -36,7 +36,14 @@ namespace DigitalPIR.Server.Controllers
 
             var response = await _httpClient.GetAsync(localApiUrl);
             if (!response.IsSuccessStatusCode)
-                return NotFound("No se pudo obtener el archivo desde el servidor local.");
+            {
+                var statusCode = (int)response.StatusCode;
+                var reasonPhrase = response.ReasonPhrase; // Mensaje breve
+                var errorContent = await response.Content.ReadAsStringAsync(); // Posible contenido del error
+
+                return NotFound($"Error al obtener el archivo desde el servidor local. " +
+                                $"Código: {statusCode}, Razón: {reasonPhrase}, Contenido: {errorContent}");
+            }
 
             var stream = await response.Content.ReadAsStreamAsync();
             var contentType = response.Content.Headers.ContentType?.MediaType ?? "application/octet-stream";
