@@ -23,8 +23,8 @@ namespace DigitalPIR.Server.Controllers
 
             _httpClient = new HttpClient(handler)
             {
-                //BaseAddress = new Uri("https://10.91.49.59:10204/"),
-                BaseAddress = new Uri("https://localhost:7226/"),
+                BaseAddress = new Uri("https://10.91.49.59:10204/"),
+                //BaseAddress = new Uri("https://localhost:7226/"),
             };
 
             this._appSettings = appSettings.Value;
