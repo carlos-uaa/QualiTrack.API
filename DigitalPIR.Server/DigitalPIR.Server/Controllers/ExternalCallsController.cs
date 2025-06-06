@@ -23,8 +23,8 @@ namespace DigitalPIR.Server.Controllers
 
             _httpClient = new HttpClient(handler)
             {
-                BaseAddress = new Uri("https://10.91.49.59:10204/"),
-                //BaseAddress = new Uri("https://localhost:7226/"),
+                //BaseAddress = new Uri("https://10.91.49.59:10204/"),
+                BaseAddress = new Uri("https://localhost:7226/"),
             };
 
             this._appSettings = appSettings.Value;
@@ -49,6 +49,8 @@ namespace DigitalPIR.Server.Controllers
             var stream = await response.Content.ReadAsStreamAsync();
             var contentType = response.Content.Headers.ContentType?.MediaType ?? "application/octet-stream";
             var contentDisposition = response.Content.Headers.ContentDisposition?.FileName?.Trim('"') ?? "archivo";
+
+            Response.Headers.Add("Access-Control-Expose-Headers", "Content-Disposition");
 
             return File(stream, contentType, contentDisposition);
         }
