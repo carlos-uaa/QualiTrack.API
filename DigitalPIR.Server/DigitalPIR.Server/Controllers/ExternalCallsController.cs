@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.Options;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 
@@ -23,8 +24,8 @@ namespace DigitalPIR.Server.Controllers
 
             _httpClient = new HttpClient(handler)
             {
-                BaseAddress = new Uri("https://10.91.49.59:10204/"),
-                //BaseAddress = new Uri("https://localhost:7226/"),
+                //BaseAddress = new Uri("https://10.91.49.59:10204/"),
+                BaseAddress = new Uri("https://localhost:7226/"),
             };
 
             this._appSettings = appSettings.Value;
@@ -56,9 +57,21 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpPost("UploadFromExternal")]
-        public async Task<ActionResult<FileUpload>> UploadFromExternal([FromBody] MultipartFormDataContent file, [FromQuery] int pirId, [FromQuery] int type)
+            public async Task<ActionResult<FileUpload>> UploadFromExternal(IFormFile file, [FromQuery] int pirId, [FromQuery] int type)
         {
-            var response = await _httpClient.PostAsync($"Files/UploadSupplierDocumentation?pirId={pirId}&type={type}", file);
+            if (file == null || file.Length == 0)
+                return BadRequest("Archivo no proporcionado.");
+
+            using var memoryStream = new MemoryStream();
+            await file.CopyToAsync(memoryStream);
+            memoryStream.Position = 0;
+
+            using var content = new MultipartFormDataContent();
+            var streamContent = new StreamContent(memoryStream);
+            streamContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType ?? "application/octet-stream");
+            content.Add(streamContent, "file", file.FileName);
+
+            var response = await _httpClient.PostAsync($"Files/UploadSupplierDocumentation?pirId={pirId}&type={type}", content);
 
             if (!response.IsSuccessStatusCode)
             {
