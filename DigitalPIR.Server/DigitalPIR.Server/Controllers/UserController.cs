@@ -244,10 +244,10 @@ namespace DigitalPIR.Server.Controllers
             if (type == null)
                 return NotFound();
 
-            if (context.Users.Any(u => u.UserPrincipalName.Trim() == user.UserPrincipalName.Trim()))
-            {
+            if (user.UserPrincipalName != null && context.Users.Any(u => u.UserPrincipalName.Trim() == user.UserPrincipalName.Trim()))
                 return Conflict(new { message = $"A user {user.UserPrincipalName.Split('@').First()} Inspect Name already exists." });
-            }
+            else if(user.ID != null && context.Users.Any(u => u.ID == user.ID))
+                    return Conflict(new { message = $"A user with the {user.ID} Azure ID already exists." });
 
             var _user = new Users
             {
@@ -262,12 +262,22 @@ namespace DigitalPIR.Server.Controllers
                 IsActive = user.IsActive
             };
 
+            if (_user.UserPrincipalName == null)
+                _user.UserPrincipalName = string.Empty;
+
             _user.IsActive = type.IsActive;
             //_user.UserType = type;
 
-            context.Users.Add(_user);
-            await context.SaveChangesAsync();
-            return CreatedAtRoute("GetUser", new { id = _user.UserID }, _user);
+            try
+            {
+                context.Users.Add(_user);
+                await context.SaveChangesAsync();
+                return CreatedAtRoute("GetUser", new { id = _user.UserID }, _user);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Error saving the user: " + ex.Message);
+            }
         }
 
         [HttpPut]
