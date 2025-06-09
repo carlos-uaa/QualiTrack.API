@@ -6,7 +6,7 @@
 
         public Guid ID { get; set; }
 
-        public string UserPrincipalName { get; set; }
+        public string? UserPrincipalName { get; set; }
 
         public string DisplayName { get; set; }
 
