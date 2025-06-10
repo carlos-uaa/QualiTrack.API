@@ -100,7 +100,7 @@ namespace DigitalPIR.Server.Controllers
         }
 
         //Added by Carlos
-        [HttpGet("ServerFiles/PirVideo/{*path}")]
+        [HttpGet("PirVideo/{*path}")]
         public IActionResult GetVideo(string path)
         {
             if (!System.IO.File.Exists(path))
