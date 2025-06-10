@@ -57,7 +57,7 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpPost("UploadFromExternal")]
-            public async Task<ActionResult<FileUpload>> UploadFromExternal(IFormFile file, [FromQuery] int pirId, [FromQuery] int type)
+        public async Task<ActionResult<FileUpload>> UploadFromExternal(IFormFile file, [FromQuery] int pirId, [FromQuery] int type)
         {
             if (file == null || file.Length == 0)
                 return BadRequest("Archivo no proporcionado.");
@@ -93,6 +93,45 @@ namespace DigitalPIR.Server.Controllers
             {
                 return BadRequest($"No se pudo deserializar la respuesta: {ex.Message}");
             }
+        }
+
+        [HttpGet("PirVideoExternal")]
+        public async Task<IActionResult> GetVideoFromExternal([FromQuery] string path)
+        {
+            try
+            {
+                string fullPath = Path.Combine(_appSettings.FilePath, "Resources");
+                string absolutPath = Path.Combine(fullPath, path);
+
+                var url = $"ServerFiles/PirVideo/{absolutPath}";
+                var request = new HttpRequestMessage(HttpMethod.Get, url);
+                var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+
+                if (!response.IsSuccessStatusCode)
+                    return BadRequest("No se pudo obtener el video desde el servidor externo.");
+
+                var stream = await response.Content.ReadAsStreamAsync();
+                var contentType = GetVideoType(path);
+
+                return File(stream, contentType);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Error al obtener el video: " + ex.Message);
+            }
+        }
+
+        private string GetVideoType(string fileName)
+        {
+            var extension = Path.GetExtension(fileName).ToLowerInvariant();
+
+            return extension switch
+            {
+                ".mp4" => "video/mp4",
+                ".webm" => "video/webm",
+                ".ogg" => "video/ogg",
+                _ => "application/octet-stream"
+            };
         }
 
         [HttpPost("PirEvidenceExternal")]

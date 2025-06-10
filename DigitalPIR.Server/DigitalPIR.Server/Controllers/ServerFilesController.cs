@@ -22,6 +22,7 @@ namespace DigitalPIR.Server.Controllers
             _context = context;
         }
 
+        //Added by Carlos
         private string GetMimeType(string fileName)
         {
             var provider = new FileExtensionContentTypeProvider();
@@ -96,6 +97,38 @@ namespace DigitalPIR.Server.Controllers
             { 
                 return StatusCode(500, $"Error al obtener el archivo: {ex.Message}");
             }
+        }
+
+        //Added by Carlos
+        [HttpGet("ServerFiles/PirVideo/{*path}")]
+        public IActionResult GetVideo(string path)
+        {
+            if (!System.IO.File.Exists(path))
+                return NotFound();
+
+            try
+            {
+                var stream = new FileStream(path, FileMode.Open, FileAccess.Read);
+                var contentType = GetVideoType(path);
+                return File(stream, contentType, enableRangeProcessing: true);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Error leyendo el archivo: {ex.Message}");
+            }
+        }
+
+        private string GetVideoType(string fileName)
+        {
+            var extension = Path.GetExtension(fileName).ToLowerInvariant();
+
+            return extension switch
+            {
+                ".mp4" => "video/mp4",
+                ".webm" => "video/webm",
+                ".ogg" => "video/ogg",
+                _ => "application/octet-stream"
+            };
         }
 
         //Added by Carlos
