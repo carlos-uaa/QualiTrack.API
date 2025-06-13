@@ -108,8 +108,11 @@ namespace DigitalPIR.Server.Controllers
 
             try
             {
-                var stream = new FileStream(path, FileMode.Open, FileAccess.Read);
+                var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
                 var contentType = GetVideoType(path);
+                
+                stream.Position = 0;
+
                 return File(stream, contentType, enableRangeProcessing: true);
             }
             catch (Exception ex)
