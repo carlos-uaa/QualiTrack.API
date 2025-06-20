@@ -98,17 +98,42 @@ namespace DigitalPIR.Server.Controllers
 
             var _supplier = await context.Suppliers.Include(e => e.WindowPerson).Include(e => e.CostumeService).Include(e => e.Manager).Include(e => e.Director).Include(x=>x.Contacts).Include(x=>x.Contacts.Contacts).FirstOrDefaultAsync(e=>e.SupplierID == supplier.SupplierID);
 
-            if (_supplier.WindowPerson == null)
+            //se valida si tanto el windowperson, customeservice, manager y director del supplierDto no vengan vacios y asi crear la instancia en la entidad _supplier y asignarla
+            if (_supplier.WindowPerson == null && supplier.WindowPerson.Name!="")
+            {
                 _supplier.WindowPerson = new SupplierUserInfo();
+                _supplier.WindowPerson.Name = supplier.WindowPerson.Name;
+                _supplier.WindowPerson.Email = supplier.WindowPerson.Email;
+                _supplier.WindowPerson.PhoneNumber = supplier.WindowPerson.PhoneNumber;
+            }
+                
 
-            if (_supplier.CostumeService == null)
+            if (_supplier.CostumeService == null && supplier.CostumeService.Name!="")
+            {
                 _supplier.CostumeService = new SupplierUserInfo();
+                _supplier.CostumeService.Name = supplier.CostumeService.Name;
+                _supplier.CostumeService.Email = supplier.CostumeService.Email;
+                _supplier.CostumeService.PhoneNumber = supplier.CostumeService.PhoneNumber;
+            }
+                
 
-            if (_supplier.Manager == null)
+            if (_supplier.Manager == null && supplier.Manager.Name != "")
+            {
                 _supplier.Manager = new SupplierUserInfo();
+                _supplier.Manager.Name = supplier.Manager.Name;
+                _supplier.Manager.Email = supplier.Manager.Email;
+                _supplier.Manager.PhoneNumber = supplier.Manager.PhoneNumber;
+            }
+               
 
-            if (_supplier.Director == null)
+            if (_supplier.Director == null && supplier.Director.Name != "")
+            {
                 _supplier.Director = new SupplierUserInfo();
+                _supplier.Director.Name = supplier.Director.Name;
+                _supplier.Director.Email = supplier.Director.Email;
+                _supplier.Director.PhoneNumber = supplier.Director.PhoneNumber;
+            }
+               
 
             _supplier.SupplierName = supplier.SupplierName;
             _supplier.SupplierNumber = supplier.SupplierNumber;
@@ -117,21 +142,13 @@ namespace DigitalPIR.Server.Controllers
                 _supplier.Contacts = new ContactGroup();
             _supplier.Contacts.Description = supplier.Contacts.Description ?? string.Empty;
 
-            _supplier.WindowPerson.Name = supplier.WindowPerson.Name;
-            _supplier.WindowPerson.Email = supplier.WindowPerson.Email;
-            _supplier.WindowPerson.PhoneNumber = supplier.WindowPerson.PhoneNumber;
+           
 
-            _supplier.CostumeService.Name = supplier.CostumeService.Name;
-            _supplier.CostumeService.Email = supplier.CostumeService.Email;
-            _supplier.CostumeService.PhoneNumber = supplier.CostumeService.PhoneNumber;
+           
 
-            _supplier.Manager.Name = supplier.Manager.Name;
-            _supplier.Manager.Email = supplier.Manager.Email;
-            _supplier.Manager.PhoneNumber = supplier.Manager.PhoneNumber;
+            
 
-            _supplier.Director.Name = supplier.Director.Name;
-            _supplier.Director.Email = supplier.Director.Email;
-            _supplier.Director.PhoneNumber = supplier.Director.PhoneNumber;
+           
 
             var someList = new List<Users>();
 
