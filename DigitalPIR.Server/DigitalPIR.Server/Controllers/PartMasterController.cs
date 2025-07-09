@@ -43,7 +43,7 @@ namespace DigitalPIR.Server.Controllers
                     .Where(p => splrID == null || p.SupplierInfo.SupplierID == splrID)
                     .Where(p => cmpId == null || p.Company.CompanyID == cmpId)
                     .Where(p => p.PartNumber.IndexOf(filter) > -1
-                    || EF.Functions.Like(p.AditionalPartNumber.Replace(" ", ""),"%" + filter.Replace(" ", "") + "%")
+                    || (p.AditionalPartNumber != null && EF.Functions.Like(p.AditionalPartNumber.Replace(" ", ""), "%" + filter.Replace(" ", "") + "%"))
                     || p.PartDescription.IndexOf(filter) > -1
                     || p.Plant.Code.IndexOf(filter) > -1
                     || p.SupplierInfo.SupplierName.IndexOf(filter) > -1
@@ -59,8 +59,8 @@ namespace DigitalPIR.Server.Controllers
                     .Where(p => p.IsActive == true)
                     .Where(p=> splrID == null || p.SupplierInfo.SupplierID == splrID)
                     .Where(p => cmpId == null || p.Company.CompanyID == cmpId)
-                    .Where(p => p.PartNumber.IndexOf(filter) > -1 
-                    || EF.Functions.Like(p.AditionalPartNumber.Replace(" ", ""),"%" + filter.Replace(" ", "") + "%")
+                    .Where(p => p.PartNumber.IndexOf(filter) > -1
+                    || (p.AditionalPartNumber != null && EF.Functions.Like(p.AditionalPartNumber.Replace(" ", ""), "%" + filter.Replace(" ", "") + "%"))
                     || p.PartDescription.IndexOf(filter) > -1
                     || p.Plant.Code.IndexOf(filter) > -1
                     || p.SupplierInfo.SupplierName.IndexOf(filter) > -1 
