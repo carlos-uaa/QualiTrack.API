@@ -1999,6 +1999,8 @@ namespace DigitalPIR.Server.Controllers
                 .ThenInclude(e => e.PartInfo)
                 .Include(e => e.ColateralDamages)
                 .ThenInclude(e => e.Part)
+                .Include(e=>e.SupplierStaff)
+
                 .FirstOrDefaultAsync(m => m.PIRID == id);
             if (pIR == null)
             {
@@ -2044,6 +2046,7 @@ namespace DigitalPIR.Server.Controllers
                 .ThenInclude(e => e.PartInfo)
                 .Include(e => e.ColateralDamages)
                 .ThenInclude(e => e.Part)
+                .Include(e => e.SupplierStaff)
                 .FirstOrDefaultAsync(m => m.ControlNumber == cnumber);
             if (pIR == null)
             {
@@ -2273,6 +2276,7 @@ namespace DigitalPIR.Server.Controllers
 
             _pir.Company = await _context.Companies.Include(c => c.Flags).FirstOrDefaultAsync(c => c.CompanyID == request.pir.CompanyID);
             _pir.CompanyStaff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.CompanyStaffUserID);
+            _pir.SupplierStaff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.SupplierStaffUserID);
             _pir.MadeBy = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.MadeByUserID);
             _pir.Staff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.StaffUserID);
             _pir.Model = await _context.VehicleModels.FirstOrDefaultAsync(m => m.ModelID == request.pir.ModelID);
@@ -2736,6 +2740,7 @@ namespace DigitalPIR.Server.Controllers
 
             pir.Company = await _context.Companies.Include(c => c.Flags).FirstOrDefaultAsync(c => c.CompanyID == request.pir.CompanyID);
             pir.CompanyStaff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.CompanyStaffUserID);
+            pir.SupplierStaff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.SupplierStaffUserID);
             pir.MadeBy = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.MadeByUserID);
             pir.Staff = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.pir.StaffUserID);
             pir.Model = await _context.VehicleModels.FirstOrDefaultAsync(m => m.ModelID == request.pir.ModelID);

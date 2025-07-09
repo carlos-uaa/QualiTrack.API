@@ -147,7 +147,7 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult<PartMaster>> Get(int partID)
         {
             return await context.PartsMaster.Include(c => c.Company).ThenInclude(c=>c.Flags).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
-                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
+                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant).Include(c => c.SupplierStaff)
                 .FirstOrDefaultAsync(x => x.PartID == partID);
         }
 
@@ -155,7 +155,7 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult<PartMaster>> GetByPartNumber(string partNumber)
         {
             PartMaster part = await context.PartsMaster.Include(c => c.Company).ThenInclude(c => c.Flags).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
-                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
+                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant).Include(c => c.SupplierStaff)
                 .FirstOrDefaultAsync(x => x.PartNumber == partNumber);
 
             if(part == null)
@@ -202,6 +202,11 @@ namespace DigitalPIR.Server.Controllers
 
             _part.Company = context.Companies.FirstOrDefault(c => c.CompanyID == part.CompanyID);
             _part.CompasStaff = context.Users.FirstOrDefault(u => u.UserID == part.StaffUserID);
+            //agregamos el supplier staff si es que viene
+            if (part.SupplierStaffId != null)
+            {
+                _part.SupplierStaff = context.Users.FirstOrDefault(u => u.UserID == part.SupplierStaffId);
+            }
             if (part.MotherCompanyStaffUserID != null)
             {
                 _part.MotherCompanyStaff = context.Users.FirstOrDefault(u => u.UserID == part.MotherCompanyStaffUserID);
@@ -231,6 +236,12 @@ namespace DigitalPIR.Server.Controllers
 
             _part.Company = context.Companies.FirstOrDefault(c => c.CompanyID == part.CompanyID);
             _part.CompasStaff = context.Users.FirstOrDefault(u => u.UserID == part.StaffUserID);
+
+            //actualizamos el supplier staff si es que viene
+            if (part.SupplierStaffId != null)
+            {
+                _part.SupplierStaff = context.Users.FirstOrDefault(u => u.UserID == part.SupplierStaffId);
+            }
             if (part.MotherCompanyStaffUserID != null)
             {
                 _part.MotherCompanyStaff = context.Users.FirstOrDefault(u => u.UserID == part.MotherCompanyStaffUserID);

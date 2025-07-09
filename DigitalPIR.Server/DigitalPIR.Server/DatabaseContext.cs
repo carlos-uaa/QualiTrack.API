@@ -46,6 +46,7 @@ namespace DigitalPIR.Server
         public DbSet<LocalizationInformation> LocalizationInformation { get; set; }
         public DbSet<ColateralDamage> ColateralDamages { get; set; }
         public DbSet<RevisionDates> RevisionDates { get; set; }
+        public DbSet<RelationUsersUsersType> RelationUsersUsersTypes { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -54,6 +55,13 @@ namespace DigitalPIR.Server
             /* Modifying Entities Cascade Action So that if one is deleted it does not affect 
              * The rest of the data unless it's wanted as a feature
              */
+            //tabla de relaciones n a n usuarios tipo de usuarios
+            modelBuilder.Entity<RelationUsersUsersType>(e =>
+            {              
+                e.HasOne(p => p.User).WithMany(u=>u.AlternativeUsersTypes).HasForeignKey(p => p.UserID).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(p => p.UserType).WithMany(ut => ut.AlternativeUsersTypes).HasForeignKey(p => p.UserTypeID).OnDelete(DeleteBehavior.Cascade);
+            });
+
 
             modelBuilder.Entity<PartMaster>(
                 e =>
@@ -69,6 +77,9 @@ namespace DigitalPIR.Server
                     e.HasOne(p => p.Company)
                     .WithMany()
                     .OnDelete(DeleteBehavior.Cascade);
+
+                    //se agrega la relacion de 1 a n usuarios a partes
+                    e.HasOne(p=>p.SupplierStaff).WithMany(u=>u.UsersParts).HasForeignKey(p => p.SupplierStaffID).OnDelete(DeleteBehavior.SetNull);
                 }
             );
 
@@ -128,10 +139,12 @@ namespace DigitalPIR.Server
                 .OnDelete(DeleteBehavior.Restrict);
 
                 e.HasOne(p => p.CompanyStaff).WithMany().HasForeignKey("CompanyStaffUserID");
+                e.HasOne(p => p.SupplierStaff).WithMany().HasForeignKey("SupplierStaffUserID");
                 e.HasOne(p => p.Staff).WithMany().HasForeignKey("StaffUserID");
                 e.HasOne(p => p.MadeBy).WithMany().HasForeignKey("MadeByUserID");
 
                 e.HasOne(p => p.Ticket).WithOne(t=>t.PIR).HasForeignKey<NGTicket>(c=>c.PIRID).IsRequired(false).OnDelete(DeleteBehavior.SetNull);
+               
             });
 
             modelBuilder.Entity<PartStatus>(e =>

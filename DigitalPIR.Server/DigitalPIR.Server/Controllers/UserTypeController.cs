@@ -104,5 +104,46 @@ namespace DigitalPIR.Server.Controllers
             await context.SaveChangesAsync();
             return Ok();
         }
+
+        //endpoint para obtener los tipos de usuarios alternativos de un usuario por ID
+        [HttpGet("GetAlternativeUserTypes/{id}")]
+        public async Task<ActionResult<List<GetUsersTypeDto>>> GetAlternativeUsersTypeByUsersId(int id)
+        {
+            var listOfAlternativeUsersTypes = new List<GetUsersTypeDto>();
+            try
+            {
+                // Retrieve the user and their alternative user types
+                var user = await context.Users.Include(p => p.AlternativeUsersTypes).FirstOrDefaultAsync(p => p.UserID == id);
+
+                if (user == null || user.AlternativeUsersTypes == null)
+                {
+                    return NotFound(new UserNotFoundDto { Message = "User not found or has no alternative types." });
+                }
+
+                foreach (var item in user.AlternativeUsersTypes)
+                {
+                    var userType = await context.UserTypes.FirstOrDefaultAsync(p => p.UserTypeID == item.UserTypeID);
+                    if (userType != null)
+                    {
+                        listOfAlternativeUsersTypes.Add(new GetUsersTypeDto
+                        {
+                            UserTypeID = userType.UserTypeID,
+                            Description = userType.Description,
+                            WhenCanPirsBeSeen = userType.WhenCanPirsBeSeen,
+                            Position = userType.Position,
+                            RelationID = userType.RelationID,
+                            isPermited = userType.isPermited,
+                            IsActive = userType.IsActive
+                        });
+                    }
+                }
+
+                return Ok(listOfAlternativeUsersTypes);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new UserNotFoundDto { Message = "Error retrieving alternative user types: " + ex.Message });
+            }
+        }
     }
 }
