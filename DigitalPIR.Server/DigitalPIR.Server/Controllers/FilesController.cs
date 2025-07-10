@@ -1435,19 +1435,23 @@ namespace DigitalPIR.Server.Controllers
                                 {
                                     var typesId = row.Cell(6).Value.ToString().Split(',').Select(p => p.Trim()).ToList();
                                     var principalUserType = typesId.FirstOrDefault(); //para evitar el error de null en el primer elemento
-                                    Column.UserType = await context.UserTypes.FirstOrDefaultAsync(p => p.Description == principalUserType);
+                                    Column.UserType = await context.UserTypes.FirstOrDefaultAsync(p => p.UserTypeID ==int.Parse(principalUserType));
 
                                     typesId.Remove(principalUserType); //removemos el primer elemento ya que es el principal
                                     //agregamos los tipos de usuarios alternativos
-                                    foreach (var typeId in typesId)
+                                    if (typesId.Count > 0)
                                     {
-                                        var newRelationUsersUsersType = new RelationUsersUsersType
+                                        foreach (var typeId in typesId)
                                         {
-                                            UserID = Column.UserID,
-                                            UserTypeID = context.UserTypes.Where(p => p.Description == typeId).Select(p => p.UserTypeID).FirstOrDefault()
-                                        };
-                                        await context.RelationUsersUsersTypes.AddAsync(newRelationUsersUsersType);
+                                            var newRelationUsersUsersType = new RelationUsersUsersType
+                                            {
+                                                UserID = Column.UserID,
+                                                UserTypeID = int.Parse(typeId)
+                                            };
+                                            await context.RelationUsersUsersTypes.AddAsync(newRelationUsersUsersType);
+                                        }
                                     }
+                                    
                                 }
 
                             }

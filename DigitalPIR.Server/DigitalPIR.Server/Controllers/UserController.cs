@@ -246,7 +246,7 @@ namespace DigitalPIR.Server.Controllers
 
             if (user.UserPrincipalName != null && context.Users.Any(u => u.UserPrincipalName.Trim() == user.UserPrincipalName.Trim()))
                 return Conflict(new { message = $"A user {user.UserPrincipalName.Split('@').First()} Inspect Name already exists." });
-            else if(user.ID != null && context.Users.Any(u => u.ID == user.ID))
+            else if(user.ID != null && context.Users.Any(u => u.ID == user.ID && u.ID!=Guid.Empty))
                     return Conflict(new { message = $"A user with the {user.ID} Azure ID already exists." });
 
             var _user = new Users
