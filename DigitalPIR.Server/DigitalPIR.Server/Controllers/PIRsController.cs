@@ -104,10 +104,6 @@ namespace DigitalPIR.Server.Controllers
             catch (Exception ex)
             {
                 throw new Exception($"{ex.Message} {(ex.InnerException != null ? ex.InnerException.Message : "")}");
-
-                Console.WriteLine(ex.ToString() + ex.InnerException);
-                byte[] pdfBytes = new byte[0];
-                return pdfBytes;
             }
         }
 
