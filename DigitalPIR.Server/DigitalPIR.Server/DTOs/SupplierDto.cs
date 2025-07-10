@@ -10,10 +10,10 @@ namespace DigitalPIR.Server.DTOs
         public string CountryCode { get; set; } = string.Empty;
 
         public string SupplierName { get; set; } = string.Empty;
-        public SupplierUserInfo WindowPerson { get; set; } = new SupplierUserInfo();
-        public SupplierUserInfo CostumeService { get; set; } = new SupplierUserInfo();
-        public SupplierUserInfo Manager { get; set; } = new SupplierUserInfo();
-        public SupplierUserInfo Director { get; set; } = new SupplierUserInfo();
+        public SupplierUserInfoDto WindowPerson { get; set; } = new SupplierUserInfoDto();
+        public SupplierUserInfoDto CostumeService { get; set; } = new SupplierUserInfoDto();
+        public SupplierUserInfoDto Manager { get; set; } = new SupplierUserInfoDto();
+        public SupplierUserInfoDto Director { get; set; } = new SupplierUserInfoDto();
 
         public ContactGroupDto Contacts { get; set; } 
     }
