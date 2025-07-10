@@ -116,14 +116,14 @@ namespace DigitalPIR.Server.Controllers
         {
             try
             {
-                PIR pir = await _context.PIR.Include(p => p.Parts).ThenInclude(p => p.PartInfo).Include(p => p.Company).Include(p => p.MadeBy).ThenInclude(u => u.UserType).Include(p => p.Staff).ThenInclude(u => u.UserType)
-                    .Include(p => p.Supplier).Include(p => p.Model).Include(p => p.TotalTally).FirstOrDefaultAsync(p => p.PIRID == idPIR);
+                PIR pir = await _context.PIR.Where(p => p.PIRID == idPIR).Include(p => p.Parts).ThenInclude(p => p.PartInfo).Include(p => p.Company).Include(p => p.MadeBy).ThenInclude(u => u.UserType).Include(p => p.Staff).ThenInclude(u => u.UserType)
+                    .Include(p => p.Supplier).Include(p => p.Model).Include(p => p.TotalTally).FirstOrDefaultAsync();
 
                 var imgsPir = await _context.ResourceUris.Where(p => p.PIRID == idPIR && p.type != "vdo").ToListAsync();
 
                 if (pir == null )
                 {
-                    return NotFound();
+                    return NotFound($"Not found PIR GenerateInfinity with id {idPIR}");
                 }
 
                 RevisionDates revisionDate = await _context.RevisionDates.Where(r => r.CompanyID == pir.Company.CompanyID).OrderByDescending(r => r.RevisionDateID).LastOrDefaultAsync();
@@ -717,22 +717,50 @@ namespace DigitalPIR.Server.Controllers
         {
             try
             {
-                PIR pir = await _context.PIR.Include(p => p.Parts).ThenInclude(p => p.PartInfo).Include(p => p.Company).Include(p => p.MadeBy).ThenInclude(u => u.UserType).Include(p => p.Staff).ThenInclude(u => u.UserType)
-                    .Include(p => p.Supplier).Include(p => p.Model).Include(p => p.CompanyStaff).Include(p => p.TotalTally).FirstOrDefaultAsync(p => p.PIRID == idPIR);
+                PIR pir = await _context.PIR.Where(p => p.PIRID == idPIR)
+                       .Include(p => p.Parts).ThenInclude(p => p.PartInfo)
+                       .Include(p => p.Company)
+                       .Include(p => p.MadeBy).ThenInclude(u => u.UserType)
+                       .Include(p => p.Staff).ThenInclude(u => u.UserType)
+                       .Include(p => p.Supplier)
+                       .Include(p => p.Model)
+                       .Include(p => p.CompanyStaff)
+                       .Include(p => p.TotalTally)
+                       .FirstOrDefaultAsync();
 
                 var imgsPir = await _context.ResourceUris.Where(p => p.PIRID == idPIR && p.type != "vdo").ToListAsync();
 
                 if (pir == null)
-                {
-                    return NotFound();
-                }
+                    return NotFound($"Not found PIR Mercedes with id {idPIR}");
+                if (pir.Company == null)
+                    return BadRequest("La compañía no está asignada.");
 
-                RevisionDates revisionDate = await _context.RevisionDates.Where(r => r.CompanyID == pir.Company.CompanyID).OrderByDescending(r => r.RevisionDateID).LastOrDefaultAsync();
+                if (pir.MadeBy == null)
+                    return BadRequest("El usuario MadeBy no está asignado.");
+
+                if (pir.Staff == null)
+                    return BadRequest("El usuario Staff no está asignado.");
+
+                if (pir.Supplier == null)
+                    return BadRequest("El proveedor no está asignado.");
+
+                //if (pir.CompanyStaff == null)
+                //    return BadRequest("El usuario CompanyStaff no está asignado.");
+
+                if (pir.Model == null)
+                    return BadRequest("El modelo no está asignado.");
+
+                RevisionDates revisionDate = await _context.RevisionDates
+                    .Where(r => r.CompanyID == pir.Company.CompanyID)
+                    .OrderByDescending(r => r.RevisionDateID)
+                    .LastOrDefaultAsync();
 
                 if (revisionDate == null)
                     return BadRequest("No Revision Date for this Company");
 
                 ResourceUri logoimg = await _context.ResourceUris.FirstOrDefaultAsync(R => R.Uri.Contains("Imgs"));
+                if (logoimg == null || string.IsNullOrEmpty(logoimg.Uri))
+                    return BadRequest("No se encontró el logo de la compañía.");
 
                 logoimg.Uri = logoimg.Uri.Replace("\\", "/");
 
