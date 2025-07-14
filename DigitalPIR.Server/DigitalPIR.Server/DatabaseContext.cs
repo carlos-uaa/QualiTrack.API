@@ -133,7 +133,7 @@ namespace DigitalPIR.Server
                 e.HasOne(p => p.Model)
                 .WithMany()
                 .OnDelete(DeleteBehavior.NoAction);
-
+                 
                 e.HasOne(p => p.Company)
                 .WithMany()
                 .OnDelete(DeleteBehavior.Restrict);
@@ -346,244 +346,244 @@ namespace DigitalPIR.Server
 
             //AlerTimeLimits
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit{
-                AlertTimeID = 1,
-                Concept = "PIR Creation/Correction",
-                OnTime = 12,
-                Overdue = 12,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit{
+            //    AlertTimeID = 1,
+            //    Concept = "PIR Creation/Correction",
+            //    OnTime = 12,
+            //    Overdue = 12,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 2,
-                Concept = "PIR Review",
-                OnTime = 24,
-                Overdue = 48,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 2,
+            //    Concept = "PIR Review",
+            //    OnTime = 24,
+            //    Overdue = 48,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 3,
-                Concept = "Local Supplier PIR Response",
-                OnTime = 24,
-                Overdue = 24,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 3,
+            //    Concept = "Local Supplier PIR Response",
+            //    OnTime = 24,
+            //    Overdue = 24,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 4,
-                Concept = "Overseas Supplier PIR Response",
-                OnTime = 24,
-                Overdue = 48,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 4,
+            //    Concept = "Overseas Supplier PIR Response",
+            //    OnTime = 24,
+            //    Overdue = 48,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 5,
-                Concept = "PIR 1st Reminder Response",
-                OnTime = 24,
-                Overdue = 24,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 5,
+            //    Concept = "PIR 1st Reminder Response",
+            //    OnTime = 24,
+            //    Overdue = 24,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 6,
-                Concept = "PIR 2nd Reminder Response",
-                OnTime = 24,
-                Overdue = 24,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 6,
+            //    Concept = "PIR 2nd Reminder Response",
+            //    OnTime = 24,
+            //    Overdue = 24,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 7,
-                Concept = "PS Documentation",
-                OnTime = 24,
-                Overdue = 24,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 7,
+            //    Concept = "PS Documentation",
+            //    OnTime = 24,
+            //    Overdue = 24,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 8,
-                Concept = "CDCP Documentation",
-                OnTime = 24,
-                Overdue = 48,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 8,
+            //    Concept = "CDCP Documentation",
+            //    OnTime = 24,
+            //    Overdue = 48,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 9,
-                Concept = "Pick up part from PQA quarantine area",
-                OnTime = 24,
-                Overdue = 48,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 9,
+            //    Concept = "Pick up part from PQA quarantine area",
+            //    OnTime = 24,
+            //    Overdue = 48,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 10,
-                Concept = "Prepare Parts For Shipping",
-                OnTime = 12,
-                Overdue = 24,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 10,
+            //    Concept = "Prepare Parts For Shipping",
+            //    OnTime = 12,
+            //    Overdue = 24,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 11,
-                Concept = "Prepare Shipping Documentation",
-                OnTime = 12,
-                Overdue = 24,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 11,
+            //    Concept = "Prepare Shipping Documentation",
+            //    OnTime = 12,
+            //    Overdue = 24,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 12,
-                Concept = "Schedule Transport",
-                OnTime = 12,
-                Overdue = 24,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 12,
+            //    Concept = "Schedule Transport",
+            //    OnTime = 12,
+            //    Overdue = 24,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 13,
-                Concept = "PIR Aceptance of rejection from supplier",
-                OnTime = 12,
-                Overdue = 24,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 13,
+            //    Concept = "PIR Aceptance of rejection from supplier",
+            //    OnTime = 12,
+            //    Overdue = 24,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 14,
-                Concept = "PIR Dispute",
-                OnTime = 168,
-                Overdue = 168,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 14,
+            //    Concept = "PIR Dispute",
+            //    OnTime = 168,
+            //    Overdue = 168,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 15,
-                Concept = "8D Complete",
-                OnTime = 960,
-                Overdue = 960,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 15,
+            //    Concept = "8D Complete",
+            //    OnTime = 960,
+            //    Overdue = 960,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 16,
-                Concept = "Return By Truck",
-                OnTime = 168,
-                Overdue = 168,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 16,
+            //    Concept = "Return By Truck",
+            //    OnTime = 168,
+            //    Overdue = 168,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 17,
-                Concept = "Pick Up By Supplier",
-                OnTime = 144,
-                Overdue = 144,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 17,
+            //    Concept = "Pick Up By Supplier",
+            //    OnTime = 144,
+            //    Overdue = 144,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 18,
-                Concept = "Return By Shipping Account",
-                OnTime = 240,
-                Overdue = 240,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 18,
+            //    Concept = "Return By Shipping Account",
+            //    OnTime = 240,
+            //    Overdue = 240,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 19,
-                Concept = "Return By Container",
-                OnTime = 1440,
-                Overdue = 1440,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 19,
+            //    Concept = "Return By Container",
+            //    OnTime = 1440,
+            //    Overdue = 1440,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 20,
-                Concept = "Scrap At COMPAS",
-                OnTime = 144,
-                Overdue = 144,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 20,
+            //    Concept = "Scrap At COMPAS",
+            //    OnTime = 144,
+            //    Overdue = 144,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 21,
-                Concept = "Return By Dollies",
-                OnTime = 168,
-                Overdue = 168,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 21,
+            //    Concept = "Return By Dollies",
+            //    OnTime = 168,
+            //    Overdue = 168,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 22,
-                Concept = "By Airfreight",
-                OnTime = 504,
-                Overdue = 504,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 22,
+            //    Concept = "By Airfreight",
+            //    OnTime = 504,
+            //    Overdue = 504,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 23,
-                Concept = "PIR Acceptance",
-                OnTime = 960,
-                Overdue = 960,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 23,
+            //    Concept = "PIR Acceptance",
+            //    OnTime = 960,
+            //    Overdue = 960,
+            //    IsActive = true
+            //});
 
-            modelBuilder.Entity<AlertTimeLimit>().HasData(
-            new AlertTimeLimit
-            {
-                AlertTimeID = 24,
-                Concept = "Documentation Review",
-                OnTime = 24,
-                Overdue = 24,
-                IsActive = true
-            });
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 24,
+            //    Concept = "Documentation Review",
+            //    OnTime = 24,
+            //    Overdue = 24,
+            //    IsActive = true
+            //});
 
         }
 

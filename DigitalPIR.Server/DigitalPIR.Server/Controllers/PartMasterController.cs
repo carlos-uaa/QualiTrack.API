@@ -54,7 +54,7 @@ namespace DigitalPIR.Server.Controllers
                     || p.SupplierInfo.SupplierNumber.IndexOf(filter) > -1).Select(p=>p.PartNumber).Count();
 
                 parts = await context.PartsMaster.Include(c => c.Company).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
-                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
+                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant).Include(c => c.SupplierStaff)
                     .Where(p => p.IsActive == true)
                     .Where(p=> splrID == null || p.SupplierInfo.SupplierID == splrID)
                     .Where(p => cmpId == null || p.Company.CompanyID == cmpId)
@@ -83,7 +83,7 @@ namespace DigitalPIR.Server.Controllers
                     .Where(p => cmpId == null || p.Company.CompanyID == cmpId).Count();
 
                 parts = await context.PartsMaster.Include(c => c.Company).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
-                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
+                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant).Include(c => c.SupplierStaff)
                     .Where(p => p.IsActive == true)
                     .Where(p => splrID == null || p.SupplierInfo.SupplierID == splrID)
                     .Where(p => cmpId == null || p.Company.CompanyID == cmpId)
@@ -116,6 +116,13 @@ namespace DigitalPIR.Server.Controllers
 
                     if (part.CompasStaff.UserType != null)
                         spd.CompasStaff.UserType = new UtypePartDto { Description = part.CompasStaff.UserType.Description };
+                }
+                //agregamos al Supplier Staff si es que tiene
+                if (part.SupplierStaff != null)
+                {
+                    spd.SupplierStaff = new UserPartDto { UserID = part.SupplierStaff.UserID, DisplayName = part.SupplierStaff.DisplayName, Email = part.SupplierStaff.Email, PhoneNumber = part.SupplierStaff.PhoneNumber };
+                    if (part.SupplierStaff.UserType != null)
+                        spd.SupplierStaff.UserType = new UtypePartDto { Description = part.SupplierStaff.UserType.Description };
                 }
 
                 if (part.MotherCompanyStaff != null)
