@@ -246,7 +246,7 @@ namespace DigitalPIR.Server.Controllers
 
             if (user.UserPrincipalName != null && context.Users.Any(u => u.UserPrincipalName.Trim() == user.UserPrincipalName.Trim()))
                 return Conflict(new { message = $"A user {user.UserPrincipalName.Split('@').First()} Inspect Name already exists." });
-            else if(user.ID != null && context.Users.Any(u => u.ID == user.ID))
+            else if(user.ID != null && context.Users.Any(u => u.ID == user.ID && u.ID!=Guid.Empty))
                     return Conflict(new { message = $"A user with the {user.ID} Azure ID already exists." });
 
             var _user = new Users
@@ -272,7 +272,24 @@ namespace DigitalPIR.Server.Controllers
             {
                 context.Users.Add(_user);
                 await context.SaveChangesAsync();
+
+                //crear las relaciones de los tipos alternativos
+                if (user.AlternativeUserTypeList != null && user.AlternativeUserTypeList.Count > 0)
+                {
+                    foreach (var item in user.AlternativeUserTypeList)
+                    {
+                        var relation = new RelationUsersUsersType
+                        {
+                            UserID = _user.UserID,
+                            UserTypeID = item
+                        };
+                        context.RelationUsersUsersTypes.Add(relation);
+                    }
+                    await context.SaveChangesAsync();
+                }
                 return CreatedAtRoute("GetUser", new { id = _user.UserID }, _user);
+
+
             }
             catch (Exception ex)
             {
@@ -299,6 +316,27 @@ namespace DigitalPIR.Server.Controllers
                 trueUser.Superiror = context.Users.FirstOrDefault(p=>p.UserID == user.Superior);
 
             context.Entry(trueUser).State = EntityState.Modified;
+
+            //ACTUALIZAMOS LOS NUEVOS TIPOS DE USUARIO ALTERNATIVOS
+            //eliminar las relaciones de los tipos alternativos
+            var relations = context.RelationUsersUsersTypes.Where(p => p.UserID == user.UserID).ToList();
+            if (relations != null && relations.Count > 0)
+            {
+                context.RelationUsersUsersTypes.RemoveRange(relations);
+            }
+            //crear las relaciones de los tipos alternativos
+            if (user.AlternativeUserTypeList != null && user.AlternativeUserTypeList.Count > 0)
+            {
+                foreach (var item in user.AlternativeUserTypeList)
+                {
+                    var relation = new RelationUsersUsersType
+                    {
+                        UserID = trueUser.UserID,
+                        UserTypeID = item
+                    };
+                    context.RelationUsersUsersTypes.Add(relation);
+                }
+            }
             await context.SaveChangesAsync();
             return (Users)new CreatedAtRouteResult("GetUser", new { id = trueUser.UserID }, trueUser).Value;
         }
@@ -383,11 +421,83 @@ namespace DigitalPIR.Server.Controllers
             await context.SaveChangesAsync();
             return Ok();
         }
+
+
+        //endpoint para obtener los usuarios por relationId
+        [HttpGet("GetUsersBySupplierId/{relationId}")]
+        public async Task<ActionResult<List<Users>>> GetUsersByRelationId(int relationId)
+        {
+            List<Users> users = new List<Users>();
+            try
+            {
+                //checamos en que relaciones en UsersUsersType estan relacionadas con relationId y position=4 para filtrar a los usuarios
+                var relationUsers = await context.RelationUsersUsersTypes.Include(u=>u.UserType).
+                    Where(u=>u.UserType.Position==4 && u.UserType.RelationID == relationId).
+                    Select(u => u.UserID).ToListAsync();
+                if(relationUsers!=null || relationUsers.Count > 0)
+                {
+                    //agregamos a los usuarios que tengan su usertype principal (usertype) con el mismo relationID y position=4 y que sean diferentes de los que encontramos
+                    var usersPrincipalUserType = await context.Users
+                        .Include(u => u.UserType)
+                        .Where(u => u.UserType.Position == 4 && u.UserType.RelationID == relationId && !relationUsers.Contains(u.UserID))
+                        .ToListAsync();
+                    if (usersPrincipalUserType != null && usersPrincipalUserType.Count > 0)
+                    {
+                        users.AddRange(usersPrincipalUserType);
+                        foreach (var item in relationUsers)
+                        {
+                            var user = await context.Users.Include(u => u.UserType).FirstOrDefaultAsync(u => u.UserID == item);
+                            if (user != null)
+                            {
+                                users.Add(user);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        //si no hay usuarios con el relationId y position=4, buscamos los usuarios que tengan su usertype alternativo con el mismo relationID y position=4
+                        foreach (var item in relationUsers)
+                        {
+                            var user = await context.Users.Include(u => u.UserType).FirstOrDefaultAsync(u => u.UserID == item);
+                            if (user != null)
+                            {
+                                users.Add(user);
+                            }
+                        }
+                       
+                    }
+                }
+                else // si no hay relaciones de usuarios con el relationId, buscamos los usuarios que tengan su usertype principal con el mismo relationID y position=4
+                {
+                    var usersPrincipalUserType = await context.Users
+                        .Include(u => u.UserType)
+                        .Where(u => u.UserType.Position == 4 && u.UserType.RelationID == relationId && !relationUsers.Contains(u.UserID))
+                        .ToListAsync();
+
+                    if (usersPrincipalUserType != null && usersPrincipalUserType.Count > 0)
+                    {
+                        users.AddRange(usersPrincipalUserType);
+                    }
+                }
+                return Ok(users);
+
+            }
+            catch(Exception ex)
+            {
+                return BadRequest(new UserNotFoundDto { Message = "Error retrieving users by relation ID: " + ex.Message });
+            }
+        }
+
     }
 
 	public class UserItem
 	{
 		public int userid { get; init; }
 		public int? superid { get; init; }
-	}
+    }
+    public class UserNotFoundDto
+    {
+        public string Message{ get; set;  }
+    }
+
 }

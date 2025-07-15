@@ -15,6 +15,7 @@
         public int? StaffUserID { get; set; }
 
         public int? MotherCompanyStaffUserID { get; set; }
+        public int? SupplierStaffId { get; set; }
 
         public string PartDescription { get; set; }
 

@@ -13,6 +13,7 @@
         public ModelPartDto? Model { get; set; }
 
         public UserPartDto? CompasStaff { get; set; }
+        public UserPartDto? SupplierStaff { get; set; }
 
         public UserPartDto? MotherCompanyStaff { get; set; }
 

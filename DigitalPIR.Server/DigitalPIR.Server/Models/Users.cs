@@ -16,7 +16,7 @@ namespace DigitalPIR.Server.Models
         [Required]
         [MaxLength(100)]
         [StringLength(100)]
-        public string UserPrincipalName { get; set; }
+        public string UserPrincipalName { get; set; } 
 
         [Required]
         [MaxLength(100)]
@@ -35,6 +35,9 @@ namespace DigitalPIR.Server.Models
         public int? UserTypeID { get; set; }
 
         public UserType? UserType { get; set; }
+
+        public ICollection<RelationUsersUsersType>? AlternativeUsersTypes { get; set; }
+        public ICollection<PartMaster>? UsersParts { get; set; }
 
         public bool IsActive { get; set; }
 

@@ -55,7 +55,7 @@ namespace DigitalPIR.Server.Controllers
                     || p.SupplierInfo.SupplierNumber.IndexOf(filter) > -1).Select(p=>p.PartNumber).Count();
 
                 parts = await context.PartsMaster.Include(c => c.Company).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
-                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
+                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant).Include(c => c.SupplierStaff)
                     .Where(p => p.IsActive == true)
                     .Where(p=> splrID == null || p.SupplierInfo.SupplierID == splrID)
                     .Where(p => cmpId == null || p.Company.CompanyID == cmpId)
@@ -85,7 +85,7 @@ namespace DigitalPIR.Server.Controllers
                     .Where(p => cmpId == null || p.Company.CompanyID == cmpId).Count();
 
                 parts = await context.PartsMaster.Include(c => c.Company).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
-                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
+                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant).Include(c => c.SupplierStaff)
                     .Where(p => p.IsActive == true)
                     .Where(p => splrID == null || p.SupplierInfo.SupplierID == splrID)
                     .Where(p => cmpId == null || p.Company.CompanyID == cmpId)
@@ -119,6 +119,13 @@ namespace DigitalPIR.Server.Controllers
                     if (part.CompasStaff.UserType != null)
                         spd.CompasStaff.UserType = new UtypePartDto { Description = part.CompasStaff.UserType.Description };
                 }
+                //agregamos al Supplier Staff si es que tiene
+                if (part.SupplierStaff != null)
+                {
+                    spd.SupplierStaff = new UserPartDto { UserID = part.SupplierStaff.UserID, DisplayName = part.SupplierStaff.DisplayName, Email = part.SupplierStaff.Email, PhoneNumber = part.SupplierStaff.PhoneNumber };
+                    if (part.SupplierStaff.UserType != null)
+                        spd.SupplierStaff.UserType = new UtypePartDto { Description = part.SupplierStaff.UserType.Description };
+                }
 
                 if (part.MotherCompanyStaff != null)
                 {
@@ -149,7 +156,7 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult<PartMaster>> Get(int partID)
         {
             return await context.PartsMaster.Include(c => c.Company).ThenInclude(c=>c.Flags).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
-                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
+                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant).Include(c => c.SupplierStaff)
                 .FirstOrDefaultAsync(x => x.PartID == partID);
         }
 
@@ -157,7 +164,7 @@ namespace DigitalPIR.Server.Controllers
         public async Task<ActionResult<PartMaster>> GetByPartNumber(string partNumber)
         {
             PartMaster part = await context.PartsMaster.Include(c => c.Company).ThenInclude(c => c.Flags).Include(c => c.CompasStaff).Include(c => c.MotherCompanyStaff)
-                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant)
+                    .Include(c => c.SupplierInfo).Include(c => c.Model).Include(c => c.Plant).Include(c => c.SupplierStaff)
                 .FirstOrDefaultAsync(x => x.PartNumber == partNumber);
 
             if(part == null)
@@ -204,6 +211,11 @@ namespace DigitalPIR.Server.Controllers
 
             _part.Company = context.Companies.FirstOrDefault(c => c.CompanyID == part.CompanyID);
             _part.CompasStaff = context.Users.FirstOrDefault(u => u.UserID == part.StaffUserID);
+            //agregamos el supplier staff si es que viene
+            if (part.SupplierStaffId != null)
+            {
+                _part.SupplierStaff = context.Users.FirstOrDefault(u => u.UserID == part.SupplierStaffId);
+            }
             if (part.MotherCompanyStaffUserID != null)
             {
                 _part.MotherCompanyStaff = context.Users.FirstOrDefault(u => u.UserID == part.MotherCompanyStaffUserID);
@@ -233,6 +245,12 @@ namespace DigitalPIR.Server.Controllers
 
             _part.Company = context.Companies.FirstOrDefault(c => c.CompanyID == part.CompanyID);
             _part.CompasStaff = context.Users.FirstOrDefault(u => u.UserID == part.StaffUserID);
+
+            //actualizamos el supplier staff si es que viene
+            if (part.SupplierStaffId != null)
+            {
+                _part.SupplierStaff = context.Users.FirstOrDefault(u => u.UserID == part.SupplierStaffId);
+            }
             if (part.MotherCompanyStaffUserID != null)
             {
                 _part.MotherCompanyStaff = context.Users.FirstOrDefault(u => u.UserID == part.MotherCompanyStaffUserID);

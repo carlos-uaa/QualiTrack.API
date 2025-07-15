@@ -19,5 +19,6 @@
 
         public int UserTypeID { get; set; }
         public bool IsActive { get; set; } = true;
+        public List<int>? AlternativeUserTypeList { get; set; } = new List<int>();   
     }
 }

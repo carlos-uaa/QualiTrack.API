@@ -34,6 +34,7 @@ namespace DigitalPIR.Server.Models.PIR_Models
         public Users? Staff { get; set; }
 
         public Users? CompanyStaff { get; set; }
+        public Users? SupplierStaff { get; set; }
 
         public Supplier? Supplier { get; set; }
 

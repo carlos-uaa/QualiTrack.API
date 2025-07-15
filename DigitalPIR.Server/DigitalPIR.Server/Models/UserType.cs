@@ -46,6 +46,7 @@ namespace DigitalPIR.Server.Models
         public bool isPermited { get; set; }
         [Required]
         public bool IsActive { get; set; }
+        public ICollection<RelationUsersUsersType>? AlternativeUsersTypes { get; set; }
 
     }
 

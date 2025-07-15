@@ -1391,26 +1391,67 @@ namespace DigitalPIR.Server.Controllers
                                 Column = await context.Users.FirstOrDefaultAsync(p=>p.UserPrincipalName == row.Cell(1).Value.ToString()) ?? new Models.Users();
 
                                 if(Column.ID == Guid.Empty)
-                                    Column.ID = Guid.Empty;
+                                    //validamos que si viene el GUID asignarlo
+                                    if(!row.Cell(7).IsEmpty())
+                                        Column.ID = Guid.Parse(row.Cell(7).Value.ToString());
+                                    else
+                                        //si no viene el GUID asignamos uno vacio
+                                        Column.ID = Guid.Empty;
                                 if(Column.UserID == 0)
                                     Column.UserPrincipalName = row.Cell(1).Value.ToString();
                                 Column.DisplayName = row.Cell(2).Value.ToString();
                                 Column.JobTitle = row.Cell(3).Value.ToString();
                                 Column.Email = getEmail(row.Cell(4).Value.ToString());
-                                Column.PhoneNumber = row.Cell(5).Value.ToString();
-                                if (!row.Cell(6).IsEmpty())
-                                    Column.UserType = await context.UserTypes.FirstOrDefaultAsync(p => p.Description == row.Cell(6).Value.ToString());
-                                else
-                                    Column.UserType = null;
+                                Column.PhoneNumber = row.Cell(5).Value.ToString(); 
+                                
                                 Column.IsActive = true;
-
-                                if(Column.UserID != 0)
+                                
+                                if (Column.UserID != 0)
                                 {
                                     context.Update(Column);
                                 }
                                 else
                                 {
                                     context.Add(Column);
+                                    await context.SaveChangesAsync();
+                                }
+
+                                //agregamos las relaciones del usuario con partmaster
+                                if (!row.Cell(8).IsEmpty())
+                                {
+                                    var partmastersIds = row.Cell(8).Value.ToString().Split(',').Select(p => p.Trim()).ToList();
+
+                                    foreach (var partmasterId in partmastersIds)
+                                    {
+                                        var partmaster = await context.PartsMaster.FirstOrDefaultAsync(p => p.PartNumber == partmasterId);
+                                        if (partmaster != null)
+                                        {
+                                            partmaster.SupplierStaffID = Column.UserID;
+                                        }
+                                    }
+                                }
+                                //agregamos las relaciones del usuario con tipos de usuario
+                                if (!row.Cell(6).IsEmpty())
+                                {
+                                    var typesId = row.Cell(6).Value.ToString().Split(',').Select(p => p.Trim()).ToList();
+                                    var principalUserType = typesId.FirstOrDefault(); //para evitar el error de null en el primer elemento
+                                    Column.UserType = await context.UserTypes.FirstOrDefaultAsync(p => p.UserTypeID ==int.Parse(principalUserType));
+
+                                    typesId.Remove(principalUserType); //removemos el primer elemento ya que es el principal
+                                    //agregamos los tipos de usuarios alternativos
+                                    if (typesId.Count > 0)
+                                    {
+                                        foreach (var typeId in typesId)
+                                        {
+                                            var newRelationUsersUsersType = new RelationUsersUsersType
+                                            {
+                                                UserID = Column.UserID,
+                                                UserTypeID = int.Parse(typeId)
+                                            };
+                                            await context.RelationUsersUsersTypes.AddAsync(newRelationUsersUsersType);
+                                        }
+                                    }
+                                    
                                 }
 
                             }
@@ -1418,6 +1459,7 @@ namespace DigitalPIR.Server.Controllers
                     }
 
                     await context.SaveChangesAsync();
+
 
                 }
             }

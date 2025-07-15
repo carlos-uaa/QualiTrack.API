@@ -45,5 +45,8 @@ namespace DigitalPIR.Server.Models
         public string? Shop { get; set; }
 
         public bool IsActive { get; set; }
+ 
+        public int? SupplierStaffID { get; set; }
+        public Users? SupplierStaff { get; set; }
     }
 }
