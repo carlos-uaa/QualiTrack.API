@@ -103,10 +103,7 @@ namespace DigitalPIR.Server.Controllers
             }
             catch (Exception ex)
             {
-                throw(ex);
-                Console.WriteLine(ex.ToString() + ex.InnerException);
-                byte[] pdfBytes = new byte[0];
-                return pdfBytes;
+                throw new Exception($"{ex.Message} {(ex.InnerException != null ? ex.InnerException.Message : "")}");
             }
         }
 
@@ -116,14 +113,14 @@ namespace DigitalPIR.Server.Controllers
         {
             try
             {
-                PIR pir = await _context.PIR.Include(p => p.Parts).ThenInclude(p => p.PartInfo).Include(p => p.Company).Include(p => p.MadeBy).ThenInclude(u => u.UserType).Include(p => p.Staff).ThenInclude(u => u.UserType)
-                    .Include(p => p.Supplier).Include(p => p.Model).Include(p => p.TotalTally).FirstOrDefaultAsync(p => p.PIRID == idPIR);
+                PIR pir = await _context.PIR.Where(p => p.PIRID == idPIR).Include(p => p.Parts).ThenInclude(p => p.PartInfo).Include(p => p.Company).Include(p => p.MadeBy).ThenInclude(u => u.UserType).Include(p => p.Staff).ThenInclude(u => u.UserType)
+                    .Include(p => p.Supplier).Include(p => p.Model).Include(p => p.TotalTally).FirstOrDefaultAsync();
 
                 var imgsPir = await _context.ResourceUris.Where(p => p.PIRID == idPIR && p.type != "vdo").ToListAsync();
 
                 if (pir == null )
                 {
-                    return NotFound();
+                    return NotFound($"Not found PIR GenerateInfinity with id {idPIR}");
                 }
 
                 RevisionDates revisionDate = await _context.RevisionDates.Where(r => r.CompanyID == pir.Company.CompanyID).OrderByDescending(r => r.RevisionDateID).LastOrDefaultAsync();
@@ -364,7 +361,7 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--model'>";
                 htmlContent += "          <h2 class='report__row-title'>MODEL</h2>";
-                htmlContent += $"          <div class='report__information'>{pir.Model.Code}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.Model?.Code}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--status-pir'>";
                 htmlContent += "          <div class='report__arrow'></div>";
@@ -416,11 +413,11 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        <!-- ELABORATED, BOOTH, GROUP, STAFF -->";
                 htmlContent += "        <div class='report__row report__row--elaborated'>";
                 htmlContent += "          <h2 class='report__row-title'>ELABORO</h2>";
-                htmlContent += $"          <div class='report__information'>{pir.MadeBy.DisplayName}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.MadeBy?.DisplayName}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--booth'>";
                 htmlContent += "          <h2 class='report__row-title'>PUESTO</h2>";
-                htmlContent += $"          <div class='report__information'>{pir.MadeBy.JobTitle}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.MadeBy?.JobTitle}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--group'>";
                 htmlContent += "          <h2 class='report__row-title'>GRUPO</h2>";
@@ -428,19 +425,19 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--staff'>";
                 htmlContent += "          <h2 class='report__row-title'>STAFF</h2>";
-                htmlContent += $"          <div class='report__information'>{pir.Staff.DisplayName}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.Staff?.DisplayName}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--name'>";
                 htmlContent += "          <h2 class='report__row-title'>NOMBRE</h2>";
-                htmlContent += $"          <div class='report__information'>{pir.Supplier.SupplierName}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.Supplier?.SupplierName}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--code'>";
                 htmlContent += "          <h2 class='report__row-title'>CODIGO</h2>";
-                htmlContent += $"          <div class='report__information'>{pir.Supplier.SupplierNumber}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.Supplier?.SupplierNumber}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--origin'>";
                 htmlContent += "          <h2 class='report__row-title'>ORIGEN</h2>";
-                htmlContent += $"          <div class='report__information'>{pir.Supplier.CountryCode}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.Supplier?.CountryCode}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "";
                 htmlContent += "        <!-- SEPARATOR -->";
@@ -530,16 +527,16 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        </div>";
                 htmlContent += "";
                 htmlContent += "        <div class='report__row report__row--count'>";
-                htmlContent += $"          <div class='report__subtitle'>{pir.TotalTally.Inspected}</div>";
+                htmlContent += $"          <div class='report__subtitle'>{pir.TotalTally?.Inspected}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--count'>";
-                htmlContent += $"          <div class='report__subtitle'>{pir.TotalTally.Reworked_Scraped}</div>";
+                htmlContent += $"          <div class='report__subtitle'>{pir.TotalTally?.Reworked_Scraped}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--count'>";
-                htmlContent += $"          <div class='report__subtitle'>{pir.TotalTally.Rejected}</div>";
+                htmlContent += $"          <div class='report__subtitle'>{pir.TotalTally?.Rejected}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--count'>";
-                htmlContent += $"          <div class='report__subtitle'>{pir.TotalTally.Accepted}</div>";
+                htmlContent += $"          <div class='report__subtitle'>{pir.TotalTally?.Accepted}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "";
                 htmlContent += "        <!-- X -->";
@@ -717,22 +714,50 @@ namespace DigitalPIR.Server.Controllers
         {
             try
             {
-                PIR pir = await _context.PIR.Include(p => p.Parts).ThenInclude(p => p.PartInfo).Include(p => p.Company).Include(p => p.MadeBy).ThenInclude(u => u.UserType).Include(p => p.Staff).ThenInclude(u => u.UserType)
-                    .Include(p => p.Supplier).Include(p => p.Model).Include(p => p.CompanyStaff).Include(p => p.TotalTally).FirstOrDefaultAsync(p => p.PIRID == idPIR);
+                PIR pir = await _context.PIR.Where(p => p.PIRID == idPIR)
+                       .Include(p => p.Parts).ThenInclude(p => p.PartInfo)
+                       .Include(p => p.Company)
+                       .Include(p => p.MadeBy).ThenInclude(u => u.UserType)
+                       .Include(p => p.Staff).ThenInclude(u => u.UserType)
+                       .Include(p => p.Supplier)
+                       .Include(p => p.Model)
+                       .Include(p => p.CompanyStaff)
+                       .Include(p => p.TotalTally)
+                       .FirstOrDefaultAsync();
 
                 var imgsPir = await _context.ResourceUris.Where(p => p.PIRID == idPIR && p.type != "vdo").ToListAsync();
 
                 if (pir == null)
-                {
-                    return NotFound();
-                }
+                    return NotFound($"Not found PIR Mercedes with id {idPIR}");
+                if (pir.Company == null)
+                    return BadRequest("La compañía no está asignada.");
 
-                RevisionDates revisionDate = await _context.RevisionDates.Where(r => r.CompanyID == pir.Company.CompanyID).OrderByDescending(r => r.RevisionDateID).LastOrDefaultAsync();
+                if (pir.MadeBy == null)
+                    return BadRequest("El usuario MadeBy no está asignado.");
+
+                if (pir.Staff == null)
+                    return BadRequest("El usuario Staff no está asignado.");
+
+                if (pir.Supplier == null)
+                    return BadRequest("El proveedor no está asignado.");
+
+                //if (pir.CompanyStaff == null)
+                //    return BadRequest("El usuario CompanyStaff no está asignado.");
+
+                if (pir.Model == null)
+                    return BadRequest("El modelo no está asignado.");
+
+                RevisionDates revisionDate = await _context.RevisionDates
+                    .Where(r => r.CompanyID == pir.Company.CompanyID)
+                    .OrderByDescending(r => r.RevisionDateID)
+                    .LastOrDefaultAsync();
 
                 if (revisionDate == null)
                     return BadRequest("No Revision Date for this Company");
 
                 ResourceUri logoimg = await _context.ResourceUris.FirstOrDefaultAsync(R => R.Uri.Contains("Imgs"));
+                if (logoimg == null || string.IsNullOrEmpty(logoimg.Uri))
+                    return BadRequest("No se encontró el logo de la compañía.");
 
                 logoimg.Uri = logoimg.Uri.Replace("\\", "/");
 
@@ -1206,23 +1231,23 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--name'>";
                 htmlContent += "          <h2 class='report__row-title'>NAME</h2>";
-                htmlContent += $"          <div class='report__information'>{pir.MadeBy.DisplayName}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.MadeBy?.DisplayName}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--position'>";
                 htmlContent += "          <h2 class='report__row-title'>POSITION</h2>";
-                htmlContent += $"          <div class='report__information'>{pir.MadeBy.JobTitle}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.MadeBy?.JobTitle}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--name-left'>";
                 htmlContent += "          <h2 class='report__row-title'>NAME</h2>";
-                htmlContent += $"          <div class='report__information'>{pir.Supplier.SupplierName}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.Supplier?.SupplierName}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--key'>";
                 htmlContent += "          <h2 class='report__row-title'>KEY</h2>";
-                htmlContent += $"          <div class='report__information'>{pir.Supplier.SupplierNumber}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.Supplier?.SupplierNumber}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--country'>";
                 htmlContent += "          <h2 class='report__row-title'>COUNTRY</h2>";
-                htmlContent += $"          <div class='report__information'>{pir.Supplier.CountryCode}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.Supplier?.CountryCode}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "";
                 htmlContent += "        <!-- SEPARATOR -->";
@@ -1233,13 +1258,13 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "          <h2 class='report__row-title'>SQE STAFF</h2>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--empty'>";
-                htmlContent += $"          <div class='report__information'>{pir.CompanyStaff.DisplayName}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.CompanyStaff?.DisplayName}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--compas-staff'>";
                 htmlContent += "          <h2 class='report__row-title'>COMPAS STAFF</h2>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--name-user'>";
-                htmlContent += $"          <div class='report__information'>{pir.Staff.DisplayName}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.Staff?.DisplayName}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--inspection-detail'>";
                 htmlContent += "          <div class='report__information'>";
@@ -1252,19 +1277,19 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--inspected'>";
                 htmlContent += "          <h2 class='report__row-title'>INSPECTED</h2>";
-                htmlContent += $"          <div class='report__information'>{pir.TotalTally.Inspected}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.TotalTally?.Inspected}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--repair'>";
                 htmlContent += "          <h2 class='report__row-title'>REPAIR</h2>";
-                htmlContent += $"          <div class='report__information'>{pir.TotalTally.Reworked_Scraped}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.TotalTally?.Reworked_Scraped}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--scrap'>";
                 htmlContent += "          <h2 class='report__row-title'>SCRAP</h2>";
-                htmlContent += $"          <div class='report__information'>{pir.TotalTally.Rejected}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.TotalTally?.Rejected}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row report__row--accepted'>";
                 htmlContent += "          <h2 class='report__row-title'>ACCEPTED</h2>";
-                htmlContent += $"          <div class='report__information'>{pir.TotalTally.Accepted}</div>";
+                htmlContent += $"          <div class='report__information'>{pir.TotalTally?.Accepted}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "";
                 htmlContent += "        <!-- SEPARATOR -->";
@@ -1353,13 +1378,13 @@ namespace DigitalPIR.Server.Controllers
                                         {
                 htmlContent += "        <!-- DATA -->";
                 htmlContent += "        <div class='report__row bottom report__row--daimler'>";
-                htmlContent += $"          <div class='report__information'>{part.PartInfo.AditionalPartNumber}</div>";
+                htmlContent += $"          <div class='report__information'>{part.PartInfo?.AditionalPartNumber}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row bottom report__row--compas-part'>";
-                htmlContent += $"          <div class='report__information'>{part.PartInfo.PartNumber}</div>";
+                htmlContent += $"          <div class='report__information'>{part.PartInfo?.PartNumber}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row bottom report__row--part-name'>";
-                htmlContent += $"          <div class='report__information'>{part.PartInfo.PartDescription}</div>";
+                htmlContent += $"          <div class='report__information'>{part.PartInfo?.PartDescription}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row bottom report__row--pdsn'>";
                 htmlContent += $"          <div class='report__information'>{part.PDSN_RAN_VIN_TRIM}</div>";
@@ -1368,16 +1393,16 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += $"          <div class='report__information'>{part.Order}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row bottom report__row--inspected-b'>";
-                htmlContent += $"          <div class='report__information'>{part.Tally.Inspected}</div>";
+                htmlContent += $"          <div class='report__information'>{part.Tally?.Inspected}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row bottom report__row--repair-b'>";
-                htmlContent += $"          <div class='report__information'>{part.Tally.Reworked_Scraped}</div>";
+                htmlContent += $"          <div class='report__information'>{part.Tally?.Reworked_Scraped}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row bottom report__row--scrap-b'>";
-                htmlContent += $"          <div class='report__information'>{part.Tally.Rejected}</div>";
+                htmlContent += $"          <div class='report__information'>{part.Tally?.Rejected}</div>";
                 htmlContent += "        </div>";
                 htmlContent += "        <div class='report__row bottom report__row--accepted-b'>";
-                htmlContent += $"          <div class='report__information'>{part.Tally.Accepted}</div>";
+                htmlContent += $"          <div class='report__information'>{part.Tally?.Accepted}</div>";
                 htmlContent += "        </div>";
                                         }
                 htmlContent += "";
