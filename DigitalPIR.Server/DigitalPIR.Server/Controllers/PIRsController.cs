@@ -32,6 +32,7 @@ using DigitalPIR.Server.Configurations;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using static System.Net.WebRequestMethods;
 using DocumentFormat.OpenXml.InkML;
+using Humanizer;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -3341,6 +3342,43 @@ namespace DigitalPIR.Server.Controllers
                 Type = 0,
                 ActionType = 14,
                 Message = $"The staff {prevUser.DisplayName} was changed to {usr.DisplayName}",
+                Date = DateTime.Now
+            });
+
+            await _context.SaveChangesAsync();
+
+            return Ok();
+        }
+
+        [HttpPatch("ChangeSupplierStaff")]
+        [EnableCors]
+        public async Task<ActionResult> ChangeSupplierStaff(ChangeStaffDto request)
+        {
+            var _pir = await _context.PIR.Include(u => u.SupplierStaff).FirstOrDefaultAsync(p => p.PIRID == request.PIRID);
+            if (_pir.SupplierStaff == null)
+                _pir.SupplierStaff = new Users();
+            var prevUser = await _context.Users.FirstOrDefaultAsync(u => u.UserID == _pir.SupplierStaff.UserID);
+            var usr = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.UserID);
+            var author = await _context.Users.FirstOrDefaultAsync(u => u.UserID == request.Author);
+
+            _pir.SupplierStaff = usr;
+
+            string message = "";
+            if (prevUser == null || prevUser.UserID == 0)
+                message = "The supplier staff was changed to " + usr.DisplayName;
+            else
+                message = $"The staff {prevUser.DisplayName} was changed to {usr.DisplayName}";
+
+            _context.Entry(_pir).State = EntityState.Modified;
+
+            //Creae a History action
+            _context.Add(new PIR_ActionHistory
+            {
+                Pir = _pir,
+                EditedBy = author,
+                Type = 0,
+                ActionType = 14,
+                Message = message,
                 Date = DateTime.Now
             });
 
