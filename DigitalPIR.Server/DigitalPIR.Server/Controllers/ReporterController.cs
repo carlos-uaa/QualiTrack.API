@@ -213,6 +213,8 @@ namespace DigitalPIR.Server.Controllers
                                 .Include(p => p.Plan).ThenInclude(p => p.InitialFile).Include(p => p.Plan).ThenInclude(p => p.FinalFile)
                                 .Include(q => q.Q3).Include(c => c.Company).ThenInclude(c => c.Flags)
                                 .Where(pir => PIRIDs.Contains(pir.PIRID)).ToList();
+
+                DateTime date1, date2;
                 var templateUri = await _context.ResourceUris.Where(r => r.Name.Contains("Bitacora") && r.type.Contains("xlsx")).FirstOrDefaultAsync();
                 string templatePath = templateUri.Uri;
                 using (var workbook = new XLWorkbook(templatePath))
@@ -230,7 +232,7 @@ namespace DigitalPIR.Server.Controllers
                             worksheet.Row(currentRow).Style = templateRowStyle;
 
                             worksheet.Cell(currentRow, 1).Value = pir.ControlNumber;
-                            worksheet.Cell(currentRow, 2).Value = pir.Date.ToString("dd/MM/yyyy");
+                            worksheet.Cell(currentRow, 2).Value = new DateTime(pir.Date.Year, pir.Date.Month, pir.Date.Day);
                             worksheet.Cell(currentRow, 3).Value = pir.MadeBy.DisplayName;
                             worksheet.Cell(currentRow, 4).Value = pir.Area;
                             worksheet.Cell(currentRow, 5).Value = pir.Parts.FirstOrDefault()?.PartInfo.PartNumber;
@@ -242,15 +244,25 @@ namespace DigitalPIR.Server.Controllers
                             worksheet.Cell(currentRow, 11).Value = pir.TotalTally.Rejected;
                             worksheet.Cell(currentRow, 12).Value = pir.Staff.DisplayName;
                             if (pir.Q3 != null && pir.Q3.Count > 0)
-                                worksheet.Cell(currentRow, 13).Value = FormatDate(pir.Q3.FirstOrDefault().UploadDate);
+                            {
+                                date1 = DateTime.Parse(FormatDate(pir.Q3.FirstOrDefault().UploadDate));
+                                worksheet.Cell(currentRow, 13).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
+                            }                               
                             else
                                 worksheet.Cell(currentRow, 13).Value = "No 4D";
                             if (pir.Plan != null)
                             {
                                 if (pir.Plan.FinalFile != null)
-                                    worksheet.Cell(currentRow, 14).Value = FormatDate(pir.Plan.FinalFile.UploadDate);
+                                {
+                                    date1 = DateTime.Parse(FormatDate(pir.Plan.FinalFile.UploadDate));
+                                    worksheet.Cell(currentRow, 14).Value = new DateTime(date1.Year,date1.Month,date1.Day);
+                                }                                  
                                 else if (pir.Plan.InitialFile != null)
-                                    worksheet.Cell(currentRow, 14).Value = FormatDate(pir.Plan.InitialFile.UploadDate);
+                                {
+                                    date1 = DateTime.Parse(FormatDate(pir.Plan.InitialFile.UploadDate));
+                                    worksheet.Cell(currentRow, 14).Value = new DateTime(date1.Year, date1.Date.Month, date1.Date.Day);
+                                }
+                                   
                                 else
                                     worksheet.Cell(currentRow, 14).Value = "No 8D";
                             }
@@ -258,42 +270,187 @@ namespace DigitalPIR.Server.Controllers
                                 worksheet.Cell(currentRow, 14).Value = "No 8D";
 
                             //Revision COMPAS
-                            worksheet.Cell(currentRow, 15).Value = GetStatusDate(true, 7, pir);
-                            worksheet.Cell(currentRow, 16).Value = GetStatusDate(false, 7, pir);
+                            if(GetStatusDate(true, 7, pir) == "-")
+                            {
+                                worksheet.Cell(currentRow, 15).Value = "-";                              
+                            }
+                            else
+                            {
+                                date1 = DateTime.Parse(GetStatusDate(true, 7, pir));                               
+                                worksheet.Cell(currentRow, 15).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);                               
+                            }
+                            if(GetStatusDate(false, 7, pir) == "-")
+                            {
+                                worksheet.Cell(currentRow, 16).Value = "-";
+                            }
+                            else
+                            {
+                                date2 = DateTime.Parse(GetStatusDate(false, 7, pir));
+                                worksheet.Cell(currentRow, 16).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
+                            }
                             worksheet.Cell(currentRow, 17).Value = await GetStatusTime(7, pir);
                             worksheet.Cell(currentRow, 18).Value = await GetTimeOut(7, pir);
+
+
+
                             //Revision Supplier
-                            worksheet.Cell(currentRow, 19).Value = GetStatusDate(true, 3, pir);
-                            worksheet.Cell(currentRow, 20).Value = GetStatusDate(false, 3, pir);
+                            if (GetStatusDate(true, 3, pir) == "-")
+                            {
+                                worksheet.Cell(currentRow, 19).Value = "-";
+                            }
+                            else
+                            {
+                                date1 = DateTime.Parse(GetStatusDate(true, 3, pir));
+                                worksheet.Cell(currentRow, 19).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
+                            }
+                            if (GetStatusDate(false, 3, pir) == "-")
+                            {
+                                worksheet.Cell(currentRow, 20).Value = "-";
+                            }
+                            else
+                            {
+                                date2 = DateTime.Parse(GetStatusDate(false, 3, pir));
+                                worksheet.Cell(currentRow, 20).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
+                            }
                             worksheet.Cell(currentRow, 21).Value = await GetStatusTime(3, pir);
                             worksheet.Cell(currentRow, 22).Value = await GetTimeOut(3, pir);
+
+
+
                             //Creation of Documentation
-                            worksheet.Cell(currentRow, 23).Value = GetStatusDate(true, 2, pir);
-                            worksheet.Cell(currentRow, 24).Value = GetStatusDate(false, 2, pir);
+
+
+                            if (GetStatusDate(true, 2, pir) == "-")
+                            {
+                                worksheet.Cell(currentRow, 23).Value = "-";
+                            }
+                            else
+                            {
+                                date1 = DateTime.Parse(GetStatusDate(true, 2, pir));
+                                worksheet.Cell(currentRow, 23).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
+                            }
+                            if (GetStatusDate(false, 2, pir) == "-")
+                            {
+                                worksheet.Cell(currentRow, 24).Value = "-";
+                            }
+                            else
+                            {
+                                date2 = DateTime.Parse(GetStatusDate(false, 2, pir));
+                                worksheet.Cell(currentRow, 24).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
+                            }
+                            
                             worksheet.Cell(currentRow, 25).Value = await GetStatusTime(2, pir);
                             worksheet.Cell(currentRow, 26).Value = await GetTimeOut(2, pir);
+
+
+
+
                             //Documentation Review
-                            worksheet.Cell(currentRow, 27).Value = GetStatusDate(true, 10, pir);
-                            worksheet.Cell(currentRow, 28).Value = GetStatusDate(false, 10, pir);
+
+
+                            if (GetStatusDate(true, 10, pir) == "-")
+                            {
+                                worksheet.Cell(currentRow, 27).Value = "-";
+                            }
+                            else
+                            {
+                                date1 = DateTime.Parse(GetStatusDate(true, 10, pir));
+                                worksheet.Cell(currentRow, 27).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
+                            }
+                            if (GetStatusDate(false, 10, pir) == "-")
+                            {
+                                worksheet.Cell(currentRow, 28).Value = "-";
+                            }
+                            else
+                            {
+                                date2 = DateTime.Parse(GetStatusDate(false, 10, pir));
+                                worksheet.Cell(currentRow, 28).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
+                            }
                             worksheet.Cell(currentRow, 29).Value = await GetStatusTime(10, pir);
                             worksheet.Cell(currentRow, 30).Value = await GetTimeOut(10, pir);
                             //Ready to Send Parts
-                            worksheet.Cell(currentRow, 31).Value = GetStatusDate(true, 5, pir);
-                            worksheet.Cell(currentRow, 32).Value = GetStatusDate(false, 5, pir);
+
+
+                            if (GetStatusDate(true, 5, pir) == "-")
+                            {
+                                worksheet.Cell(currentRow, 31).Value = "-";
+                            }
+                            else
+                            {
+                                date1 = DateTime.Parse(GetStatusDate(true, 5, pir));
+                                worksheet.Cell(currentRow, 31).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
+                            }
+                            if (GetStatusDate(false, 5, pir) == "-")
+                            {
+                                worksheet.Cell(currentRow, 32).Value = "-";
+                            }
+                            else
+                            {
+                                date2 = DateTime.Parse(GetStatusDate(false, 5, pir));
+                                worksheet.Cell(currentRow, 32).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
+                            }
                             worksheet.Cell(currentRow, 33).Value = await GetStatusTime(5, pir);
                             worksheet.Cell(currentRow, 34).Value = await GetTimeOut(5, pir);
                             //Parts Sent
-                            worksheet.Cell(currentRow, 35).Value = GetStatusDate(true, 5, pir);
-                            worksheet.Cell(currentRow, 36).Value = GetStatusDate(false, 5, pir);
+
+
+                            if (GetStatusDate(true, 5, pir) == "-")
+                            {
+                                worksheet.Cell(currentRow, 35).Value = "-";
+                            }
+                            else
+                            {
+                                date1 = DateTime.Parse(GetStatusDate(true, 5, pir));
+                                worksheet.Cell(currentRow, 35).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
+                            }
+                            if (GetStatusDate(false, 5, pir) == "-")
+                            {
+                                worksheet.Cell(currentRow, 36).Value = "-";
+                            }
+                            else
+                            {
+                                date2 = DateTime.Parse(GetStatusDate(false, 5, pir));
+                                worksheet.Cell(currentRow, 36).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
+                            }                          
                             worksheet.Cell(currentRow, 37).Value = await GetStatusTime(5, pir);
                             worksheet.Cell(currentRow, 38).Value = await GetTimeOut(5, pir);
                             //Ready to Close
-                            worksheet.Cell(currentRow, 39).Value = GetStatusDate(true, 6, pir);
-                            worksheet.Cell(currentRow, 40).Value = GetStatusDate(false, 6, pir);
+
+
+
+                            if (GetStatusDate(true, 6, pir) == "-")
+                            {
+                                worksheet.Cell(currentRow, 39).Value = "-";
+                            }
+                            else
+                            {
+                                date1 = DateTime.Parse(GetStatusDate(true, 6, pir));
+                                worksheet.Cell(currentRow, 39).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
+                            }
+                            if (GetStatusDate(false, 6, pir) == "-")
+                            {
+                                worksheet.Cell(currentRow, 40).Value = "-";
+                            }
+                            else
+                            {
+                                date2 = DateTime.Parse(GetStatusDate(false, 6, pir));
+                                worksheet.Cell(currentRow, 40).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
+                            }
                             worksheet.Cell(currentRow, 41).Value = await GetStatusTime(6, pir);
                             worksheet.Cell(currentRow, 42).Value = await GetTimeOut(6, pir);
                             //Closed
-                            worksheet.Cell(currentRow, 43).Value = GetStatusDate(true, 11, pir);
+
+
+                            if (GetStatusDate(true, 11, pir) == "-")
+                            {
+                                worksheet.Cell(currentRow, 43).Value = "-";
+                            }
+                            else
+                            {
+                                date1 = DateTime.Parse(GetStatusDate(true, 11, pir));
+                                worksheet.Cell(currentRow, 43).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
+                            }
+                         
                         }
                         else
                         {
@@ -301,7 +458,7 @@ namespace DigitalPIR.Server.Controllers
                             newRow.Style = templateRowStyle;
 
                             newRow.Cell(1).Value = pir.ControlNumber;
-                            newRow.Cell(2).Value = pir.Date.ToString("dd/MM/yyyy");
+                            newRow.Cell(2).Value = new DateTime(pir.Date.Year, pir.Date.Month, pir.Date.Day);
                             newRow.Cell(3).Value = pir.MadeBy.DisplayName;
                             newRow.Cell(4).Value = pir.Area;
                             newRow.Cell(5).Value = pir.Parts.FirstOrDefault()?.PartInfo.PartNumber;
@@ -313,52 +470,219 @@ namespace DigitalPIR.Server.Controllers
                             newRow.Cell(11).Value = pir.TotalTally.Rejected;
                             newRow.Cell(12).Value = pir.Staff.DisplayName;
                             if (pir.Q3 != null && pir.Q3.Count > 0)
-                                newRow.Cell(13).Value = FormatDate(pir.Q3.FirstOrDefault().UploadDate);
+                            {
+                                date1 = DateTime.Parse(FormatDate(pir.Q3.FirstOrDefault().UploadDate));
+                                worksheet.Cell(currentRow, 13).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
+                            }
                             else
                                 newRow.Cell(13).Value = "No 4D";
                             if (pir.Plan != null && pir.Plan.InitialFile != null)
-                                newRow.Cell(14).Value = FormatDate(pir.Plan.InitialFile.UploadDate);
+                            {
+                                date1 = DateTime.Parse(FormatDate(pir.Plan.InitialFile.UploadDate));
+                                worksheet.Cell(currentRow, 14).Value = new DateTime(date1.Year, date1.Date.Month, date1.Date.Day);
+                            }
                             else
                                 newRow.Cell(14).Value = "No 8D";
+
+
                             //Revision COMPAS
-                            newRow.Cell(15).Value = GetStatusDate(true, 7, pir);
-                            newRow.Cell(16).Value = GetStatusDate(false, 7, pir);
+
+
+                            if (GetStatusDate(true, 7, pir) == "-")
+                            {
+                                newRow.Cell(15).Value = "-";
+                            }
+                            else
+                            {
+                                date1 = DateTime.Parse(GetStatusDate(true, 7, pir));
+                                newRow.Cell(15).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
+                            }
+                            if (GetStatusDate(false, 7, pir) == "-")
+                            {
+                                newRow.Cell(16).Value = "-";
+                            }
+                            else
+                            {
+                                date2 = DateTime.Parse(GetStatusDate(false, 7, pir));
+                                newRow.Cell(16).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
+                            }
                             newRow.Cell(17).Value = await GetStatusTime(7, pir);
                             newRow.Cell(18).Value = await GetTimeOut(7, pir);
+
                             //Revision Supplier
-                            newRow.Cell(19).Value = GetStatusDate(true, 3, pir);
-                            newRow.Cell(20).Value = GetStatusDate(false, 3, pir);
+
+
+                            if (GetStatusDate(true, 3, pir) == "-")
+                            {
+                                newRow.Cell(19).Value = "-";
+                            }
+                            else
+                            {
+                                date1 = DateTime.Parse(GetStatusDate(true, 3, pir));
+                                newRow.Cell(19).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
+                            }
+                            if (GetStatusDate(false, 3, pir) == "-")
+                            {
+                                newRow.Cell(20).Value = "-";
+                            }
+                            else
+                            {
+                                date2 = DateTime.Parse(GetStatusDate(false, 3, pir));
+                                newRow.Cell(20).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
+                            }
                             newRow.Cell(21).Value = await GetStatusTime(3, pir);
                             newRow.Cell(22).Value = await GetTimeOut(3, pir);
+
                             //Creation of Documentation
-                            newRow.Cell(23).Value = GetStatusDate(true, 2, pir);
-                            newRow.Cell(24).Value = GetStatusDate(false, 2, pir);
+
+
+                            if (GetStatusDate(true, 2, pir) == "-")
+                            {
+                                newRow.Cell(23).Value = "-";
+                            }
+                            else
+                            {
+                                date1 = DateTime.Parse(GetStatusDate(true, 2, pir));
+                                newRow.Cell(23).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
+                            }
+                            if (GetStatusDate(false, 2, pir) == "-")
+                            {
+                                newRow.Cell(24).Value = "-";
+                            }
+                            else
+                            {
+                                date2 = DateTime.Parse(GetStatusDate(false, 2, pir));
+                                newRow.Cell(24).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
+                            }
                             newRow.Cell(25).Value = await GetStatusTime(2, pir);
                             newRow.Cell(26).Value = await GetTimeOut(2, pir);
                             //Documentation Review
-                            newRow.Cell(27).Value = GetStatusDate(true, 10, pir);
-                            newRow.Cell(28).Value = GetStatusDate(false, 10, pir);
+
+
+                            if (GetStatusDate(true, 10, pir) == "-")
+                            {
+                                newRow.Cell(27).Value = "-";
+                            }
+                            else
+                            {
+                                date1 = DateTime.Parse(GetStatusDate(true, 10, pir));
+                                newRow.Cell(27).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
+                            }
+                            if (GetStatusDate(false, 10, pir) == "-")
+                            {
+                                newRow.Cell(28).Value = "-";
+                            }
+                            else
+                            {
+                                date2 = DateTime.Parse(GetStatusDate(false, 10, pir));
+                                newRow.Cell(28).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
+                            }
                             newRow.Cell(29).Value = await GetStatusTime(10, pir);
                             newRow.Cell(30).Value = await GetTimeOut(10, pir);
                             //Ready to Send Parts
-                            newRow.Cell(31).Value = GetStatusDate(true, 5, pir);
-                            newRow.Cell(32).Value = GetStatusDate(false, 5, pir);
+
+
+                            if (GetStatusDate(true, 5, pir) == "-")
+                            {
+                                newRow.Cell(31).Value = "-";
+                            }
+                            else
+                            {
+                                date1 = DateTime.Parse(GetStatusDate(true, 5, pir));
+                                newRow.Cell(31).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
+                            }
+                            if (GetStatusDate(false, 5, pir) == "-")
+                            {
+                                newRow.Cell(32).Value = "-";
+                            }
+                            else
+                            {
+                                date2 = DateTime.Parse(GetStatusDate(false, 5, pir));
+                                newRow.Cell(32).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
+                            }
                             newRow.Cell(33).Value = await GetStatusTime(5, pir);
                             newRow.Cell(34).Value = await GetTimeOut(5, pir);
+
                             //Parts Sent
-                            newRow.Cell(35).Value = GetStatusDate(true, 5, pir);
-                            newRow.Cell(36).Value = GetStatusDate(false, 5, pir);
+
+
+                            if (GetStatusDate(true, 5, pir) == "-")
+                            {
+                                newRow.Cell(35).Value = "-";
+                            }
+                            else
+                            {
+                                date1 = DateTime.Parse(GetStatusDate(true, 5, pir));
+                                newRow.Cell(35).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
+                            }
+                            if (GetStatusDate(false, 5, pir) == "-")
+                            {
+                                newRow.Cell(36).Value = "-";
+                            }
+                            else
+                            {
+                                date2 = DateTime.Parse(GetStatusDate(false, 5, pir));
+                                newRow.Cell(36).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
+                            }
                             newRow.Cell(37).Value = await GetStatusTime(5, pir);
                             newRow.Cell(38).Value = await GetTimeOut(5, pir);
+
                             //Ready to Close
-                            newRow.Cell(39).Value = GetStatusDate(true, 6, pir);
-                            newRow.Cell(40).Value = GetStatusDate(false, 6, pir);
+
+
+                            if (GetStatusDate(true, 6, pir) == "-")
+                            {
+                                newRow.Cell(39).Value = "-";
+                            }
+                            else
+                            {
+                                date1 = DateTime.Parse(GetStatusDate(true, 6, pir));
+                                newRow.Cell(39).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
+                            }
+                            if (GetStatusDate(false, 6, pir) == "-")
+                            {
+                                newRow.Cell(40).Value = "-";
+                            }
+                            else
+                            {
+                                date2 = DateTime.Parse(GetStatusDate(false, 6, pir));
+                                newRow.Cell(40).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
+                            }
                             newRow.Cell(41).Value = await GetStatusTime(6, pir);
                             newRow.Cell(42).Value = await GetTimeOut(6, pir);
                             //Closed
-                            newRow.Cell(43).Value = GetStatusDate(true, 11, pir);
-                        }
 
+
+                            if (GetStatusDate(true, 11, pir) == "-")
+                            {
+                                newRow.Cell(43).Value = "-";
+                            }
+                            else
+                            {
+                                date1 = DateTime.Parse(GetStatusDate(true, 11, pir));
+                                newRow.Cell(43).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
+                            }
+                           
+                        }
+                        //date format
+                        worksheet.Column(2).Style.DateFormat.SetFormat("dd/MM/yyyy");
+                        worksheet.Column(13).Style.DateFormat.SetFormat("dd/MM/yyyy");
+                        worksheet.Column(14).Style.DateFormat.SetFormat("dd/MM/yyyy");
+                        worksheet.Column(15).Style.DateFormat.SetFormat("dd/MM/yyyy");
+                        worksheet.Column(16).Style.DateFormat.SetFormat("dd/MM/yyyy");
+                        worksheet.Column(19).Style.DateFormat.SetFormat("dd/MM/yyyy");
+                        worksheet.Column(20).Style.DateFormat.SetFormat("dd/MM/yyyy");
+                        worksheet.Column(23).Style.DateFormat.SetFormat("dd/MM/yyyy");
+                        worksheet.Column(24).Style.DateFormat.SetFormat("dd/MM/yyyy");
+                        worksheet.Column(27).Style.DateFormat.SetFormat("dd/MM/yyyy");
+                        worksheet.Column(28).Style.DateFormat.SetFormat("dd/MM/yyyy");
+                        worksheet.Column(31).Style.DateFormat.SetFormat("dd/MM/yyyy");
+                        worksheet.Column(32).Style.DateFormat.SetFormat("dd/MM/yyyy");
+                        worksheet.Column(35).Style.DateFormat.SetFormat("dd/MM/yyyy");
+                        worksheet.Column(36).Style.DateFormat.SetFormat("dd/MM/yyyy");
+                        worksheet.Column(39).Style.DateFormat.SetFormat("dd/MM/yyyy");
+                        worksheet.Column(40).Style.DateFormat.SetFormat("dd/MM/yyyy");
+                        worksheet.Column(43).Style.DateFormat.SetFormat("dd/MM/yyyy");
                         for (int col = 1; col <= 43; col++)
                         {
                             var cell = worksheet.Cell(currentRow, col);

@@ -1637,7 +1637,7 @@ namespace DigitalPIR.Server.Controllers
                                 //Verificamos que no es fila vacia
                                 if (!row.IsEmpty())
                                 {
-                                    Column = await context.Users.FirstOrDefaultAsync(p => p.Email == row.Cell(4).Value.ToString()) ?? new Models.Users();
+                                    Column = await context.Users.FirstOrDefaultAsync(p => p.Email == row.Cell(4).Value.ToString().Trim()) ?? new Models.Users();
 
                                   
                                     //si el usuario no existe lo creamos
@@ -1653,7 +1653,7 @@ namespace DigitalPIR.Server.Controllers
                                         Column.UserPrincipalName = "";
                                         Column.DisplayName = row.Cell(2).Value.ToString();
                                         Column.JobTitle = row.Cell(3).Value.ToString();
-                                        Column.Email = getEmail(row.Cell(4).Value.ToString());
+                                        Column.Email = row.Cell(4).Value.ToString();
                                         Column.PhoneNumber = row.Cell(5).Value.ToString();
                                         Column.IsActive = true;
 
@@ -1664,7 +1664,7 @@ namespace DigitalPIR.Server.Controllers
                                         if (!row.Cell(8).IsEmpty())
                                         {
 
-                                            var partMasterV = await context.PartsMaster.Include(p => p.SupplierInfo).FirstOrDefaultAsync(p => p.PartNumber == row.Cell(8).Value.ToString());
+                                            var partMasterV = await context.PartsMaster.Include(p => p.SupplierInfo).FirstOrDefaultAsync(p => p.PartNumber == row.Cell(8).Value.ToString() || p.AditionalPartNumber==row.Cell(8).Value.ToString());
 
 
                                             if (partMasterV != null)
@@ -1754,7 +1754,9 @@ namespace DigitalPIR.Server.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, $"Error updating users: {ex.Message + ex.InnerException}");
+                response.Message = $"Error updating users: {ex.Message + ex.InnerException}";
+                response.Success = false;
+                return Ok(response);
             }
         }
 
