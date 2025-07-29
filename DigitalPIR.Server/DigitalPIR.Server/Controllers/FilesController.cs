@@ -1704,7 +1704,7 @@ namespace DigitalPIR.Server.Controllers
                                         if (!row.Cell(8).IsEmpty())
                                         {
                                            
-                                            var partMasterV = await context.PartsMaster.Include(p => p.SupplierInfo).FirstOrDefaultAsync(p => p.PartNumber == row.Cell(8).Value.ToString());
+                                            var partMasterV = await context.PartsMaster.Include(p => p.SupplierInfo).FirstOrDefaultAsync(p => p.PartNumber == row.Cell(8).Value.ToString() || p.AditionalPartNumber == row.Cell(8).Value.ToString());
                                             
 
                                             if (partMasterV != null)
