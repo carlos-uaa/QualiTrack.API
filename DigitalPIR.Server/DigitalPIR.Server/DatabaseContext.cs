@@ -47,6 +47,7 @@ namespace DigitalPIR.Server
         public DbSet<ColateralDamage> ColateralDamages { get; set; }
         public DbSet<RevisionDates> RevisionDates { get; set; }
         public DbSet<RelationUsersUsersType> RelationUsersUsersTypes { get; set; }
+        public DbSet<SupplierUserInfo> SupplierUserInfo { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
