@@ -189,6 +189,70 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
+        [HttpPost("AddSupplierUserInfoToSupplier")]
+        public async Task<ActionResult<ServiceResponse<bool>>>AddSupplierUserInfoToSupplier(SupplierUserInfoDto supplierUserInfo, int supplierId, string type)
+        {
+            var response = new ServiceResponse<bool>();
+            try
+            {
+                // Verificar si el Supplier existe
+                var supplier = await context.Suppliers.Include(s => s.WindowPerson)
+                    .Include(s => s.CostumeService)
+                    .Include(s => s.Manager)
+                    .Include(s => s.Director)
+                    .FirstOrDefaultAsync(s => s.SupplierID == supplierId);
+                if (supplier == null)
+                {
+                    response.Success = false;
+                    response.Message = "Supplier not found.";
+                    return NotFound(response);
+                }
+                else
+                {
+                    // Crear un nuevo SupplierUserInfo y asignarlo al Supplier según el tipo
+                    var newSupplierUserInfo = new SupplierUserInfo
+                    {
+                        Name = supplierUserInfo.Name,
+                        Email = supplierUserInfo.Email,
+                        PhoneNumber = supplierUserInfo.PhoneNumber
+                    };
+                    await context.SupplierUserInfo.AddAsync(newSupplierUserInfo);
+                    await context.SaveChangesAsync(); 
+
+                    switch (type)
+                    {
+                        case "WP":
+                            supplier.WindowPerson = newSupplierUserInfo;
+                            break;
+                        case "CS":
+                            supplier.CostumeService = newSupplierUserInfo;
+                            break;
+                        case "MG":
+                            supplier.Manager = newSupplierUserInfo;
+                            break;
+                        case "DT":
+                            supplier.Director = newSupplierUserInfo;
+                            break;
+                        default:
+                            response.Success = false;
+                            response.Message = "Invalid type specified.";
+                            return BadRequest(response);
+                    }
+                    await context.SaveChangesAsync();
+                    response.Data = true;
+                    response.Success = true;
+                    response.Message = "Supplier user info added successfully.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+                return BadRequest(response);
+            }
+            return response;
+        }
+
         [HttpPut("UpdateSupplierInfo")]
         public async Task<ActionResult<ServiceResponse<bool>>> UpdateSupplierUserInfo(SupplierUserInfoDto supplierUserInfo)
         {
