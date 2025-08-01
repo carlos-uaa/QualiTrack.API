@@ -1639,6 +1639,7 @@ namespace DigitalPIR.Server.Controllers
                                 //Verificamos que no es fila vacia
                                 if (!row.IsEmpty())
                                 {
+                                   // var email = row.Cell(4).Value.ToString().Trim(); 
                                     Column = await context.Users.FirstOrDefaultAsync(p => p.Email == row.Cell(4).Value.ToString().Trim()) ?? new Models.Users();
 
                                   
@@ -1655,7 +1656,7 @@ namespace DigitalPIR.Server.Controllers
                                         Column.UserPrincipalName = "";
                                         Column.DisplayName = row.Cell(2).Value.ToString();
                                         Column.JobTitle = row.Cell(3).Value.ToString();
-                                        Column.Email = row.Cell(4).Value.ToString();
+                                        Column.Email = row.Cell(4).Value.ToString().Trim();
                                         Column.PhoneNumber = row.Cell(5).Value.ToString();
                                         Column.IsActive = true;
 
