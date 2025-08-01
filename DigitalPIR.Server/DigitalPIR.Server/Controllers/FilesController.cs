@@ -1602,6 +1602,7 @@ namespace DigitalPIR.Server.Controllers
         {
             var response = new ServiceResponse<UploadResumeDto>();
             var info = new UploadResumeDto();
+            List<string> notFoundParts = new List<string>();
             if (file == null || file.Length == 0)
             {
                 response.Data = info;
@@ -1619,6 +1620,7 @@ namespace DigitalPIR.Server.Controllers
                     await file.OpenReadStream().CopyToAsync(memStream);
                     using (XLWorkbook workBook = new XLWorkbook(memStream))
                     {
+                      
                         //Read the first Sheet from Excel file.
                         IXLWorksheet workSheet = workBook.Worksheet(1);
 
@@ -1691,6 +1693,7 @@ namespace DigitalPIR.Server.Controllers
                                             else 
                                             { 
                                                 info.NotFoundPartsCount++;
+                                                notFoundParts.Add(row.Cell(8).Value.ToString());
                                             }
 
                                         }
@@ -1730,6 +1733,7 @@ namespace DigitalPIR.Server.Controllers
                                             else
                                             {
                                                 info.NotFoundPartsCount++;
+                                                notFoundParts.Add(row.Cell(8).Value.ToString());
                                             }
 
                                         }
@@ -1745,6 +1749,11 @@ namespace DigitalPIR.Server.Controllers
 
 
                     }
+                }
+                //si hay partes que no se encontraron las agregamos al response
+                if (notFoundParts.Count > 0)
+                {
+                    info.NotFoundParts = notFoundParts;
                 }
                 response.Data = info;
                 response.Success = true;
