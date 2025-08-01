@@ -1596,8 +1596,293 @@ namespace DigitalPIR.Server.Controllers
                 }
             }
         }
-    }
 
+        [HttpPost("UpdatePartialUsersInfo")]
+        public async Task<ActionResult<ServiceResponse<UploadResumeDto>>> UpdatePartialUsersInfo(IFormFile file)
+        {
+            var response = new ServiceResponse<UploadResumeDto>();
+            var info = new UploadResumeDto();
+            List<string> notFoundParts = new List<string>();
+            if (file == null || file.Length == 0)
+            {
+                response.Data = info;
+                response.Success = false;
+                response.Message = "File is empty or not provided.";
+                return BadRequest(response);
+            }
+            try
+            {
+                Models.Users Column;
+
+
+                using (Stream memStream = new MemoryStream())
+                {
+                    await file.OpenReadStream().CopyToAsync(memStream);
+                    using (XLWorkbook workBook = new XLWorkbook(memStream))
+                    {
+                      
+                        //Read the first Sheet from Excel file.
+                        IXLWorksheet workSheet = workBook.Worksheet(1);
+
+                        //Loop through the Worksheet rows.
+                        bool firstRow = true;
+
+                        foreach (IXLRow row in workSheet.Rows())
+                        {
+                            //Use the first row to add columns to DataTable.
+                            if (firstRow)
+                            {
+                                firstRow = false;
+                            }
+                            else
+                            {
+                                //Verificamos que no es fila vacia
+                                if (!row.IsEmpty())
+                                {
+                                   // var email = row.Cell(4).Value.ToString().Trim(); 
+                                    Column = await context.Users.FirstOrDefaultAsync(p => p.Email == row.Cell(4).Value.ToString().Trim()) ?? new Models.Users();
+
+                                  
+                                    //si el usuario no existe lo creamos
+                                    if (Column.UserID == 0)
+                                    {
+                                        info.NewUsersCount++;
+                                        //validamos que si viene el GUID asignarlo
+                                        if (!row.Cell(7).IsEmpty())
+                                            Column.ID = Guid.Parse(row.Cell(7).Value.ToString());
+                                        else
+                                            //si no viene el GUID asignamos uno vacio
+                                            Column.ID = Guid.Empty;
+                                        Column.UserPrincipalName = "";
+                                        Column.DisplayName = row.Cell(2).Value.ToString();
+                                        Column.JobTitle = row.Cell(3).Value.ToString();
+                                        Column.Email = row.Cell(4).Value.ToString().Trim();
+                                        Column.PhoneNumber = row.Cell(5).Value.ToString();
+                                        Column.IsActive = true;
+
+                                        context.Add(Column);
+                                        await context.SaveChangesAsync();
+
+                                        //agregamos las relaciones del usuario con partmaster
+                                        if (!row.Cell(8).IsEmpty())
+                                        {
+
+                                            var partMasterV = await context.PartsMaster.Include(p => p.SupplierInfo).FirstOrDefaultAsync(p => p.PartNumber == row.Cell(8).Value.ToString() || p.AditionalPartNumber==row.Cell(8).Value.ToString());
+
+
+                                            if (partMasterV != null)
+                                            {
+                                                if (partMasterV.SupplierInfo != null)
+                                                {
+                                                    UsersTypeAsignationsPartialInfo(partMasterV, Column,info).Wait();
+
+                                                    //relacionamos la parte con el usuario
+                                                    if(partMasterV.SupplierStaffID==0 || partMasterV.SupplierStaffID == null)
+                                                    {
+                                                        partMasterV.SupplierStaffID = Column.UserID;
+                                                        await context.SaveChangesAsync();
+                                                        info.PartsBindingCorrectlyCount++;
+                                                    }
+                                                    
+                                                }
+                                                else 
+                                                { 
+                                                    info.SupplierInfoNotFoundCount++;
+                                                }
+
+                                            }
+                                            else 
+                                            { 
+                                                info.NotFoundPartsCount++;
+                                                notFoundParts.Add(row.Cell(8).Value.ToString());
+                                            }
+
+                                        }
+
+                                    }
+                                    //de existir el usuario simplemente creamos la relacion con el partmaster
+                                    else
+                                    {
+
+                                        //agregamos las relaciones del usuario con partmaster
+                                        if (!row.Cell(8).IsEmpty())
+                                        {
+                                           
+                                            var partMasterV = await context.PartsMaster.Include(p => p.SupplierInfo).FirstOrDefaultAsync(p => p.PartNumber == row.Cell(8).Value.ToString() || p.AditionalPartNumber == row.Cell(8).Value.ToString());
+                                            
+
+                                            if (partMasterV != null)
+                                            {
+                                                if(partMasterV.SupplierInfo != null)
+                                                {
+                                                   UsersTypeAsignationsPartialInfo(partMasterV, Column,info).Wait();
+                                                    //relacionamos la parte con el usuario
+                                                    if (partMasterV.SupplierStaffID == 0 || partMasterV.SupplierStaffID == null)
+                                                    {
+                                                        partMasterV.SupplierStaffID = Column.UserID;
+                                                        await context.SaveChangesAsync();
+                                                        info.PartsBindingCorrectlyCount++;
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    info.SupplierInfoNotFoundCount++;
+                                                }
+
+
+                                            }
+                                            else
+                                            {
+                                                info.NotFoundPartsCount++;
+                                                notFoundParts.Add(row.Cell(8).Value.ToString());
+                                            }
+
+                                        }
+                                    }
+
+                                   
+
+                                }
+                            }
+                        }
+
+                        
+
+
+                    }
+                }
+                //si hay partes que no se encontraron las agregamos al response
+                if (notFoundParts.Count > 0)
+                {
+                    info.NotFoundParts = notFoundParts;
+                }
+                response.Data = info;
+                response.Success = true;
+                response.Message = "Users updated successfully";
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                response.Message = $"Error updating users: {ex.Message + ex.InnerException}";
+                response.Success = false;
+                return Ok(response);
+            }
+        }
+
+
+        protected async Task<bool> UsersTypeAsignationsPartialInfo(PartMaster partMasterV, Models.Users Column,UploadResumeDto info)
+        {
+            //buscamos si existe un usertype ligado al supplier de la parte de no existir lo agregamos
+            var usertype = await context.UserTypes.FirstOrDefaultAsync(p => p.Position == 4 && p.RelationID == partMasterV.SupplierInfo.SupplierID);
+
+            //si el usertype existe checamos si el usuario ya tiene ese usertype asignado tanto en su principal como en sus alternativos
+            if (usertype != null)
+            {
+                if (Column.UserTypeID == 0 || Column.UserTypeID == null)
+                {
+                    Column.UserType = usertype;
+                    context.Update(Column);
+                    await context.SaveChangesAsync();
+                }
+                else
+                {
+                    var relation = await context.RelationUsersUsersTypes.FirstOrDefaultAsync(p => p.UserID == Column.UserID && p.UserTypeID == usertype.UserTypeID);
+                    if (relation == null && Column.UserTypeID!=usertype.UserTypeID)
+                    {
+                        var newRelationUsersUsersType = new RelationUsersUsersType
+                        {
+                            UserID = Column.UserID,
+                            UserTypeID = usertype.UserTypeID
+                        };
+                        await context.RelationUsersUsersTypes.AddAsync(newRelationUsersUsersType);
+                        await context.SaveChangesAsync();
+                    }
+                }
+
+            }
+            else //en caso de que no exista el usertype hay que crearlo
+            {
+                //creamos los permisos para el usertype
+                var pirPermits = new Permits
+                {
+                    View = true,
+                    Create = false,
+                    Update = false,
+                    Deactivate = false,
+                    Delete = false,
+                };
+
+                var ochoDPermits = new Permits
+                {
+                    View = true,
+                    Create = true,
+                    Update = true,
+                    Deactivate = false,
+                    Delete = false,
+                };
+                await context.Permits.AddAsync(pirPermits);
+                await context.Permits.AddAsync(ochoDPermits);
+                await context.SaveChangesAsync();
+
+
+                var newUserType = new UserType
+                {
+                    Position = 4,
+                    Description = $"{partMasterV.SupplierInfo.SupplierName} Staff",
+                    RelationID = partMasterV.SupplierInfo.SupplierID,
+                    WhenCanPirsBeSeen = 3,
+                    isPermited = true,
+                    IsActive = true,
+                    PirPermits = pirPermits,
+                    _8DPermits = ochoDPermits,
+                    PirExtras = new PirExtraPermits
+                    {
+                        CanSendToStaff = false,
+                        CanAnalyzeStaff = false,
+                        CanUpdateTally = false,
+                        CanAnalyzeSupplier = true,
+                        CanUploadPartDocumentation = false,
+                        CanMarkAsSendParts = false,
+                        CanMarkAsPirComplete = false,
+                        CanMarkAsEscalation = false,
+                        CanAnalyze8DFiles = false,
+                        CanReviewDocumentation = false,
+                        CanChangeStaff = false,
+                        CanReviewStaffRejection = false
+                    }
+                };
+
+                await context.UserTypes.AddAsync(newUserType);
+                await context.SaveChangesAsync();
+
+                //en caso de que el usuario aun no tenga un usertype principal asignado lo asignamos
+                if (Column.UserTypeID == 0 || Column.UserTypeID == null)
+                {
+                    Column.UserType = newUserType;
+                    context.Update(Column);
+                    await context.SaveChangesAsync();
+                }
+                else
+                {
+                    //si ya tiene un usertype asignado simplemente agregamos la relacion
+                    var newRelationUsersUsersType = new RelationUsersUsersType
+                    {
+                        UserID = Column.UserID,
+                        UserTypeID = newUserType.UserTypeID
+                    };
+                    await context.RelationUsersUsersTypes.AddAsync(newRelationUsersUsersType);
+                    await context.SaveChangesAsync();
+                }
+                info.NewUsersTypeCount++;
+            }
+
+
+
+            return true;
+        }
+    }
+   
     public class DbbContentDto
     {
         public int ID { get; set; }

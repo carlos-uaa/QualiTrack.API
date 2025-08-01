@@ -97,6 +97,7 @@ namespace DigitalPIR.Server.Controllers
         {
 
             var _supplier = await context.Suppliers.Include(e => e.WindowPerson).Include(e => e.CostumeService).Include(e => e.Manager).Include(e => e.Director).Include(x=>x.Contacts).Include(x=>x.Contacts.Contacts).FirstOrDefaultAsync(e=>e.SupplierID == supplier.SupplierID);
+            
 
             //se valida si tanto el windowperson, customeservice, manager y director del supplierDto no vengan vacios y asi crear la instancia en la entidad _supplier y asignarla
             if (_supplier.WindowPerson == null && supplier.WindowPerson.Name!="")
@@ -186,6 +187,189 @@ namespace DigitalPIR.Server.Controllers
             item.IsActive = false;
             await context.SaveChangesAsync();
             return Ok();
+        }
+
+        [HttpPost("AddSupplierUserInfoToSupplier")]
+        public async Task<ActionResult<ServiceResponse<bool>>>AddSupplierUserInfoToSupplier(SupplierUserInfoDto supplierUserInfo, int supplierId, string type)
+        {
+            var response = new ServiceResponse<bool>();
+            try
+            {
+                // Verificar si el Supplier existe
+                var supplier = await context.Suppliers.Include(s => s.WindowPerson)
+                    .Include(s => s.CostumeService)
+                    .Include(s => s.Manager)
+                    .Include(s => s.Director)
+                    .FirstOrDefaultAsync(s => s.SupplierID == supplierId);
+                if (supplier == null)
+                {
+                    response.Success = false;
+                    response.Message = "Supplier not found.";
+                    return NotFound(response);
+                }
+                else
+                {
+                    // Crear un nuevo SupplierUserInfo y asignarlo al Supplier según el tipo
+                    var newSupplierUserInfo = new SupplierUserInfo
+                    {
+                        Name = supplierUserInfo.Name,
+                        Email = supplierUserInfo.Email,
+                        PhoneNumber = supplierUserInfo.PhoneNumber
+                    };
+                    await context.SupplierUserInfo.AddAsync(newSupplierUserInfo);
+                    await context.SaveChangesAsync(); 
+
+                    switch (type)
+                    {
+                        case "WP":
+                            supplier.WindowPerson = newSupplierUserInfo;
+                            break;
+                        case "CS":
+                            supplier.CostumeService = newSupplierUserInfo;
+                            break;
+                        case "MG":
+                            supplier.Manager = newSupplierUserInfo;
+                            break;
+                        case "DT":
+                            supplier.Director = newSupplierUserInfo;
+                            break;
+                        default:
+                            response.Success = false;
+                            response.Message = "Invalid type specified.";
+                            return BadRequest(response);
+                    }
+                    await context.SaveChangesAsync();
+                    response.Data = true;
+                    response.Success = true;
+                    response.Message = "Supplier user info added successfully.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+                return BadRequest(response);
+            }
+            return response;
+        }
+
+        [HttpPut("UpdateSupplierInfo")]
+        public async Task<ActionResult<ServiceResponse<bool>>> UpdateSupplierUserInfo(SupplierUserInfoDto supplierUserInfo)
+        {
+            var response = new ServiceResponse<bool>();
+            try
+            {
+                // Verificar si el SupplierUserInfo existe
+                var supplierInfoToUpdate = await context.SupplierUserInfo
+                    .FirstOrDefaultAsync(s => s.SupplierUserID == supplierUserInfo.SupplierUserID);
+                if (supplierInfoToUpdate == null)
+                {
+                    response.Success = false;
+                    response.Message = "Supplier user info not found.";
+                    return NotFound(response);
+                }
+                else
+                {
+                    // Actualizar los campos del SupplierUserInfo
+                    supplierInfoToUpdate.Name = supplierUserInfo.Name;
+                    supplierInfoToUpdate.Email = supplierUserInfo.Email;
+                    supplierInfoToUpdate.PhoneNumber = supplierUserInfo.PhoneNumber;                   
+                    await context.SaveChangesAsync();
+                    response.Data = true;
+                    response.Success = true;
+                    response.Message = "Supplier user info updated successfully.";
+                }
+
+
+            }
+            catch(Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+                return BadRequest(response);
+            }
+
+            return response;
+        }
+
+        [HttpDelete("DeleteSupplierUserInfo")]
+        public async Task<ActionResult<ServiceResponse<bool>>>DeleteSupplierUserInfo(int supplierUserInfoId, int supplierId, string type)
+        {
+            var response = new ServiceResponse<bool>();
+            try
+            {
+                //quitamos la relacion del supplierUserInfo con el supplier dependiendo de su tipo
+                var supplier = await context.Suppliers.Include(s => s.WindowPerson)
+                    .Include(s => s.CostumeService)
+                    .Include(s => s.Manager)
+                    .Include(s => s.Director)
+                    .FirstOrDefaultAsync(s => s.SupplierID == supplierId);
+                if (supplier == null)
+                {
+                    response.Success = false;
+                    response.Message = "Supplier not found.";
+                    return NotFound(response);
+                }
+                else
+                {
+                    switch (type)
+                    {
+                        case "WP":
+                            if (supplier.WindowPerson != null )
+                            {
+                                supplier.WindowPerson = null;
+                            }
+                            break;
+                        case "CS":
+                            if (supplier.CostumeService != null)
+                            {
+                                supplier.CostumeService = null;
+                            }
+                            break;
+                        case "MG":
+                            if (supplier.Manager != null)
+                            {
+                                supplier.Manager = null;
+                            }
+                            break;
+                        case "DT":
+                            if (supplier.Director != null)
+                            {
+                                supplier.Director = null;
+                            }
+                            break;
+                        default:
+                            response.Success = false;
+                            response.Message = "Invalid type specified.";
+                            return BadRequest(response);
+                    }
+                    await context.SaveChangesAsync();
+
+                    // Eliminar el SupplierUserInfo
+                    var supplierUserInfo = await context.SupplierUserInfo.FindAsync(supplierUserInfoId);
+                    if (supplierUserInfo == null)
+                    {
+                        response.Success = false;
+                        response.Message = "Supplier user info not found.";
+                        return NotFound(response);
+                    }
+                    context.SupplierUserInfo.Remove(supplierUserInfo);
+                    await context.SaveChangesAsync();
+                    response.Data = true;
+                    response.Success = true;
+                    response.Message = "Supplier user info deleted successfully.";
+                }
+
+
+            }
+            catch(Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+                return BadRequest(response);
+            }
+
+            return response;
         }
     }
 }
