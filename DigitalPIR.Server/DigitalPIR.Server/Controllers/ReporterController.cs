@@ -245,7 +245,7 @@ namespace DigitalPIR.Server.Controllers
                             worksheet.Cell(currentRow, 12).Value = pir.Staff.DisplayName;
                             if (pir.Q3 != null && pir.Q3.Count > 0)
                             {
-                                date1 = DateTime.Parse(FormatDate(pir.Q3.FirstOrDefault().UploadDate));
+                                date1 = pir.Q3.FirstOrDefault().UploadDate;
                                 worksheet.Cell(currentRow, 13).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }                               
                             else
@@ -254,12 +254,12 @@ namespace DigitalPIR.Server.Controllers
                             {
                                 if (pir.Plan.FinalFile != null)
                                 {
-                                    date1 = DateTime.Parse(FormatDate(pir.Plan.FinalFile.UploadDate));
+                                    date1 = pir.Plan.FinalFile.UploadDate;
                                     worksheet.Cell(currentRow, 14).Value = new DateTime(date1.Year,date1.Month,date1.Day);
                                 }                                  
                                 else if (pir.Plan.InitialFile != null)
                                 {
-                                    date1 = DateTime.Parse(FormatDate(pir.Plan.InitialFile.UploadDate));
+                                    date1 = pir.Plan.InitialFile.UploadDate;
                                     worksheet.Cell(currentRow, 14).Value = new DateTime(date1.Year, date1.Date.Month, date1.Date.Day);
                                 }
                                    
@@ -471,14 +471,14 @@ namespace DigitalPIR.Server.Controllers
                             newRow.Cell(12).Value = pir.Staff.DisplayName;
                             if (pir.Q3 != null && pir.Q3.Count > 0)
                             {
-                                date1 = DateTime.Parse(FormatDate(pir.Q3.FirstOrDefault().UploadDate));
+                                date1 = pir.Q3.FirstOrDefault().UploadDate;
                                 worksheet.Cell(currentRow, 13).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
                             else
                                 newRow.Cell(13).Value = "No 4D";
                             if (pir.Plan != null && pir.Plan.InitialFile != null)
                             {
-                                date1 = DateTime.Parse(FormatDate(pir.Plan.InitialFile.UploadDate));
+                                date1 =pir.Plan.InitialFile.UploadDate;
                                 worksheet.Cell(currentRow, 14).Value = new DateTime(date1.Year, date1.Date.Month, date1.Date.Day);
                             }
                             else
