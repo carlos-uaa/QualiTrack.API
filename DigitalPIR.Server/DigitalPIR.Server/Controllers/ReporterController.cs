@@ -12,6 +12,7 @@ using System.Text.Json.Serialization;
 using Newtonsoft.Json;
 using System.Linq;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -215,6 +216,7 @@ namespace DigitalPIR.Server.Controllers
                                 .Where(pir => PIRIDs.Contains(pir.PIRID)).ToList();
 
                 DateTime date1, date2;
+                var culture = new CultureInfo("es-MX");
                 var templateUri = await _context.ResourceUris.Where(r => r.Name.Contains("Bitacora") && r.type.Contains("xlsx")).FirstOrDefaultAsync();
                 string templatePath = templateUri.Uri;
                 using (var workbook = new XLWorkbook(templatePath))
@@ -245,7 +247,7 @@ namespace DigitalPIR.Server.Controllers
                             worksheet.Cell(currentRow, 12).Value = pir.Staff.DisplayName;
                             if (pir.Q3 != null && pir.Q3.Count > 0)
                             {
-                                date1 = DateTime.Parse(FormatDate(pir.Q3.FirstOrDefault().UploadDate));
+                                date1 = pir.Q3.FirstOrDefault().UploadDate;
                                 worksheet.Cell(currentRow, 13).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }                               
                             else
@@ -254,12 +256,12 @@ namespace DigitalPIR.Server.Controllers
                             {
                                 if (pir.Plan.FinalFile != null)
                                 {
-                                    date1 = DateTime.Parse(FormatDate(pir.Plan.FinalFile.UploadDate));
+                                    date1 = pir.Plan.FinalFile.UploadDate;
                                     worksheet.Cell(currentRow, 14).Value = new DateTime(date1.Year,date1.Month,date1.Day);
                                 }                                  
                                 else if (pir.Plan.InitialFile != null)
                                 {
-                                    date1 = DateTime.Parse(FormatDate(pir.Plan.InitialFile.UploadDate));
+                                    date1 = pir.Plan.InitialFile.UploadDate;
                                     worksheet.Cell(currentRow, 14).Value = new DateTime(date1.Year, date1.Date.Month, date1.Date.Day);
                                 }
                                    
@@ -276,7 +278,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 7, pir));                               
+                                date1 = DateTime.Parse(GetStatusDate(true, 7, pir), culture);                               
                                 worksheet.Cell(currentRow, 15).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);                               
                             }
                             if(GetStatusDate(false, 7, pir) == "-")
@@ -285,7 +287,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date2 = DateTime.Parse(GetStatusDate(false, 7, pir));
+                                date2 = DateTime.Parse(GetStatusDate(false, 7, pir), culture);
                                 worksheet.Cell(currentRow, 16).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
                             }
                             worksheet.Cell(currentRow, 17).Value = await GetStatusTime(7, pir);
@@ -300,7 +302,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 3, pir));
+                                date1 = DateTime.Parse(GetStatusDate(true, 3, pir), culture);
                                 worksheet.Cell(currentRow, 19).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
                             if (GetStatusDate(false, 3, pir) == "-")
@@ -309,7 +311,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date2 = DateTime.Parse(GetStatusDate(false, 3, pir));
+                                date2 = DateTime.Parse(GetStatusDate(false, 3, pir), culture);
                                 worksheet.Cell(currentRow, 20).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
                             }
                             worksheet.Cell(currentRow, 21).Value = await GetStatusTime(3, pir);
@@ -326,7 +328,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 2, pir));
+                                date1 = DateTime.Parse(GetStatusDate(true, 2, pir), culture);
                                 worksheet.Cell(currentRow, 23).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
                             if (GetStatusDate(false, 2, pir) == "-")
@@ -335,7 +337,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date2 = DateTime.Parse(GetStatusDate(false, 2, pir));
+                                date2 = DateTime.Parse(GetStatusDate(false, 2, pir), culture);
                                 worksheet.Cell(currentRow, 24).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
                             }
                             
@@ -354,7 +356,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 10, pir));
+                                date1 = DateTime.Parse(GetStatusDate(true, 10, pir), culture);
                                 worksheet.Cell(currentRow, 27).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
                             if (GetStatusDate(false, 10, pir) == "-")
@@ -363,7 +365,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date2 = DateTime.Parse(GetStatusDate(false, 10, pir));
+                                date2 = DateTime.Parse(GetStatusDate(false, 10, pir), culture);
                                 worksheet.Cell(currentRow, 28).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
                             }
                             worksheet.Cell(currentRow, 29).Value = await GetStatusTime(10, pir);
@@ -377,7 +379,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 5, pir));
+                                date1 = DateTime.Parse(GetStatusDate(true, 5, pir), culture);
                                 worksheet.Cell(currentRow, 31).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
                             if (GetStatusDate(false, 5, pir) == "-")
@@ -386,7 +388,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date2 = DateTime.Parse(GetStatusDate(false, 5, pir));
+                                date2 = DateTime.Parse(GetStatusDate(false, 5, pir), culture);
                                 worksheet.Cell(currentRow, 32).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
                             }
                             worksheet.Cell(currentRow, 33).Value = await GetStatusTime(5, pir);
@@ -400,7 +402,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 5, pir));
+                                date1 = DateTime.Parse(GetStatusDate(true, 5, pir), culture);
                                 worksheet.Cell(currentRow, 35).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
                             if (GetStatusDate(false, 5, pir) == "-")
@@ -409,7 +411,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date2 = DateTime.Parse(GetStatusDate(false, 5, pir));
+                                date2 = DateTime.Parse(GetStatusDate(false, 5, pir), culture);
                                 worksheet.Cell(currentRow, 36).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
                             }                          
                             worksheet.Cell(currentRow, 37).Value = await GetStatusTime(5, pir);
@@ -424,7 +426,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 6, pir));
+                                date1 = DateTime.Parse(GetStatusDate(true, 6, pir), culture);
                                 worksheet.Cell(currentRow, 39).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
                             if (GetStatusDate(false, 6, pir) == "-")
@@ -433,7 +435,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date2 = DateTime.Parse(GetStatusDate(false, 6, pir));
+                                date2 = DateTime.Parse(GetStatusDate(false, 6, pir), culture);
                                 worksheet.Cell(currentRow, 40).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
                             }
                             worksheet.Cell(currentRow, 41).Value = await GetStatusTime(6, pir);
@@ -447,7 +449,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 11, pir));
+                                date1 = DateTime.Parse(GetStatusDate(true, 11, pir), culture);
                                 worksheet.Cell(currentRow, 43).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
                          
@@ -471,14 +473,14 @@ namespace DigitalPIR.Server.Controllers
                             newRow.Cell(12).Value = pir.Staff.DisplayName;
                             if (pir.Q3 != null && pir.Q3.Count > 0)
                             {
-                                date1 = DateTime.Parse(FormatDate(pir.Q3.FirstOrDefault().UploadDate));
+                                date1 = pir.Q3.FirstOrDefault().UploadDate;
                                 worksheet.Cell(currentRow, 13).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
                             else
                                 newRow.Cell(13).Value = "No 4D";
                             if (pir.Plan != null && pir.Plan.InitialFile != null)
                             {
-                                date1 = DateTime.Parse(FormatDate(pir.Plan.InitialFile.UploadDate));
+                                date1 =pir.Plan.InitialFile.UploadDate;
                                 worksheet.Cell(currentRow, 14).Value = new DateTime(date1.Year, date1.Date.Month, date1.Date.Day);
                             }
                             else
@@ -494,7 +496,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 7, pir));
+                                date1 = DateTime.Parse(GetStatusDate(true, 7, pir), culture);
                                 newRow.Cell(15).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
                             if (GetStatusDate(false, 7, pir) == "-")
@@ -503,7 +505,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date2 = DateTime.Parse(GetStatusDate(false, 7, pir));
+                                date2 = DateTime.Parse(GetStatusDate(false, 7, pir), culture);
                                 newRow.Cell(16).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
                             }
                             newRow.Cell(17).Value = await GetStatusTime(7, pir);
@@ -518,7 +520,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 3, pir));
+                                date1 = DateTime.Parse(GetStatusDate(true, 3, pir), culture);
                                 newRow.Cell(19).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
                             if (GetStatusDate(false, 3, pir) == "-")
@@ -527,7 +529,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date2 = DateTime.Parse(GetStatusDate(false, 3, pir));
+                                date2 = DateTime.Parse(GetStatusDate(false, 3, pir), culture);
                                 newRow.Cell(20).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
                             }
                             newRow.Cell(21).Value = await GetStatusTime(3, pir);
@@ -542,7 +544,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 2, pir));
+                                date1 = DateTime.Parse(GetStatusDate(true, 2, pir), culture);
                                 newRow.Cell(23).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
                             if (GetStatusDate(false, 2, pir) == "-")
@@ -551,7 +553,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date2 = DateTime.Parse(GetStatusDate(false, 2, pir));
+                                date2 = DateTime.Parse(GetStatusDate(false, 2, pir), culture);
                                 newRow.Cell(24).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
                             }
                             newRow.Cell(25).Value = await GetStatusTime(2, pir);
@@ -565,7 +567,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 10, pir));
+                                date1 = DateTime.Parse(GetStatusDate(true, 10, pir), culture);
                                 newRow.Cell(27).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
                             if (GetStatusDate(false, 10, pir) == "-")
@@ -574,7 +576,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date2 = DateTime.Parse(GetStatusDate(false, 10, pir));
+                                date2 = DateTime.Parse(GetStatusDate(false, 10, pir), culture);
                                 newRow.Cell(28).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
                             }
                             newRow.Cell(29).Value = await GetStatusTime(10, pir);
@@ -588,7 +590,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 5, pir));
+                                date1 = DateTime.Parse(GetStatusDate(true, 5, pir), culture);
                                 newRow.Cell(31).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
                             if (GetStatusDate(false, 5, pir) == "-")
@@ -597,7 +599,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date2 = DateTime.Parse(GetStatusDate(false, 5, pir));
+                                date2 = DateTime.Parse(GetStatusDate(false, 5, pir), culture);
                                 newRow.Cell(32).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
                             }
                             newRow.Cell(33).Value = await GetStatusTime(5, pir);
@@ -612,7 +614,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 5, pir));
+                                date1 = DateTime.Parse(GetStatusDate(true, 5, pir), culture);
                                 newRow.Cell(35).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
                             if (GetStatusDate(false, 5, pir) == "-")
@@ -621,7 +623,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date2 = DateTime.Parse(GetStatusDate(false, 5, pir));
+                                date2 = DateTime.Parse(GetStatusDate(false, 5, pir), culture);
                                 newRow.Cell(36).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
                             }
                             newRow.Cell(37).Value = await GetStatusTime(5, pir);
@@ -636,7 +638,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 6, pir));
+                                date1 = DateTime.Parse(GetStatusDate(true, 6, pir), culture);
                                 newRow.Cell(39).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
                             if (GetStatusDate(false, 6, pir) == "-")
@@ -645,7 +647,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date2 = DateTime.Parse(GetStatusDate(false, 6, pir));
+                                date2 = DateTime.Parse(GetStatusDate(false, 6, pir), culture);
                                 newRow.Cell(40).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
                             }
                             newRow.Cell(41).Value = await GetStatusTime(6, pir);
@@ -659,7 +661,7 @@ namespace DigitalPIR.Server.Controllers
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 11, pir));
+                                date1 = DateTime.Parse(GetStatusDate(true, 11, pir), culture);
                                 newRow.Cell(43).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
                            

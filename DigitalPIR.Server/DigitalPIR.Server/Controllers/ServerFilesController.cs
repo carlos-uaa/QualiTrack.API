@@ -49,10 +49,13 @@ namespace DigitalPIR.Server.Controllers
                     .Include(p => p.Attachments)
                     .Include(p => p.RANWarranty)
                     .Include(p => p.RejectDocumentation)
+                    .Include(p => p.Documentation)
                     .Include(p => p.Plan)
                         .ThenInclude(plan => plan.InitialFile)
                     .Include(p => p.Plan)
                         .ThenInclude(plan => plan.FinalFile)
+                    .Include(p => p.Company)
+                        .ThenInclude(p => p.Flags)
                     .FirstOrDefaultAsync(p => p.PIRID == pirId);
 
                 if (pir == null)
@@ -79,6 +82,10 @@ namespace DigitalPIR.Server.Controllers
                 else if (pir.Plan != null && ((pir.Plan.InitialFile != null && pir.Plan.InitialFile.FileUploadId == fileId) || (pir.Plan.FinalFile != null && pir.Plan.FinalFile.FileUploadId == fileId)))
                 {
                     objectivePath = Path.Combine(_appSettings.FilePath, "uploads\\8Dattachments", pir.ControlNumber);
+                }
+                else if (pir.Documentation != null && pir.Documentation.Any(f => f.FileUploadId == fileId))
+                {
+                    objectivePath = Path.Combine(_appSettings.FilePath, $"uploads\\documentation\\{pir.Company.Flags.DocumentationName}", pir.ControlNumber);
                 }
 
                 string filesPath = Path.Combine(_appSettings.FilePath, "Resources");
