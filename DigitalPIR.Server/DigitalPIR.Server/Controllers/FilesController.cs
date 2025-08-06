@@ -716,7 +716,7 @@ namespace DigitalPIR.Server.Controllers
 
             if (_appSettings.Enviroment.IsSupplierTarget) 
             {
-                path = $"uploads\\8Dattachments\\{pir.ControlNumber}";
+                path = Path.Combine(_appSettings.FilePath, $"uploads\\8Dattachments\\{pir.ControlNumber}");
                 using var content = new MultipartFormDataContent();
                 var fileContent = new StreamContent(_8d.Files.OpenReadStream());
                 fileContent.Headers.ContentType = new MediaTypeHeaderValue(_8d.Files.ContentType);
@@ -785,35 +785,6 @@ namespace DigitalPIR.Server.Controllers
             uploadResult.StorageFileName = trustedFileNameForStorage;
             uploadResult.ContentType = _8d.Files.ContentType;
             uploadResult.UploadDate = DateTime.Now;
-
-            /*Delete the file and replace the old one   (Unused in current vertion)*/
-            //if (pir.Plan.File == null)
-            //{
-            //    pir.Plan.File = uploadResult;
-            //}
-            //else
-            //{
-            //    var FFpath = Path.Combine(path, pir.Plan.File.StorageFileName);
-
-            //    pir.Plan.File.FileName = uploadResult.FileName;
-            //    pir.Plan.File.StorageFileName = uploadResult.StorageFileName;
-            //    pir.Plan.File.ContentType = uploadResult.ContentType;
-            //    pir.Plan.File.UploadDate = uploadResult.UploadDate;
-
-
-
-            //    if (Directory.Exists(path))
-            //    {
-
-            //        if (System.IO.File.Exists(FFpath))
-            //        {
-            //            System.IO.File.Delete(FFpath);
-            //        }
-            //        if (Directory.GetFiles(path).Length == 0)
-            //            Directory.Delete(path);
-            //    }
-            //}
-
 
             if (_8d.ChangeState)
             {

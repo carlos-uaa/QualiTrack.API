@@ -24,14 +24,14 @@ namespace DigitalPIR.Server.Controllers
         private readonly DatabaseContext context;
         private readonly IWebHostEnvironment _env;
         private readonly AppSettings _appSettings;
-        //private readonly HttpClient http;
+        private readonly HttpClient http;
 
-        public PartStatusController(DatabaseContext context, IWebHostEnvironment environment, IOptions<AppSettings> appSettings/*, HttpClient http*/)
+        public PartStatusController(DatabaseContext context, IWebHostEnvironment environment, IOptions<AppSettings> appSettings, HttpClient http)
         {
             this.context = context;
             _env = environment;
             _appSettings = appSettings.Value;
-            //this.http = http;
+            this.http = http;
         }
 
         [HttpGet("all/{pirId}", Name = "getPrtSts")]
@@ -118,16 +118,31 @@ namespace DigitalPIR.Server.Controllers
                 Files = new List<FileUpload>()
             };
 
-            #region remote
-            //var path = $"uploads\\PSFiles\\{status.CtrlNmbr}";
-            #endregion
+            string path = string.Empty;
 
-            #region local
-            var path = Path.Combine(_appSettings.FilePath, $"uploads\\PSFiles\\{status.CtrlNmbr}");
-            if (!Directory.Exists(path))
+            if (_appSettings.Enviroment.IsSupplierTarget)
             {
-                Directory.CreateDirectory(path);
+                path = $"uploads\\PSFiles\\{status.CtrlNmbr}";
             }
+            else
+            {
+                path = Path.Combine(_appSettings.FilePath, $"uploads\\PSFiles\\{status.CtrlNmbr}");
+                if (!Directory.Exists(path))
+                {
+                    Directory.CreateDirectory(path);
+                }
+            }
+
+                #region remote
+                //var path = $"uploads\\PSFiles\\{status.CtrlNmbr}";
+                #endregion
+
+                #region local
+                //var path = Path.Combine(_appSettings.FilePath, $"uploads\\PSFiles\\{status.CtrlNmbr}");
+                //if (!Directory.Exists(path))
+                //{
+                //    Directory.CreateDirectory(path);
+                //}
             #endregion
 
             if (status.Files != null)
@@ -140,11 +155,39 @@ namespace DigitalPIR.Server.Controllers
 
                     trustedFileNameForStorage = Path.GetRandomFileName();
 
-                    #region local
-                    var finalpath = Path.Combine(path, trustedFileNameForStorage);
+                    if (_appSettings.Enviroment.IsSupplierTarget)
+                    {
+                        using var content = new MultipartFormDataContent();
+                        var fileContent = new StreamContent(file.OpenReadStream());
+                        fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
 
-                    await using FileStream fs = new(finalpath, FileMode.Create);
-                    await file.CopyToAsync(fs);
+                        content.Add(content: new StringContent(path), name: "dir");
+                        content.Add(content: new StringContent(trustedFileNameForStorage), name: "trusted");
+                        content.Add(
+                            content: fileContent,
+                            name: "file",
+                            fileName: file.FileName
+                        );
+
+                        var response = await http.PostAsync("ServerFiles/SaveTrusted", content);
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading attachment file {file.FileName}");
+                        }
+                    }
+                    else
+                    {
+                        var finalpath = Path.Combine(path, trustedFileNameForStorage);
+
+                        await using FileStream fs = new(finalpath, FileMode.Create);
+                        await file.CopyToAsync(fs);
+                    }
+
+                    #region local
+                    //var finalpath = Path.Combine(path, trustedFileNameForStorage);
+
+                    //await using FileStream fs = new(finalpath, FileMode.Create);
+                    //await file.CopyToAsync(fs);
                     #endregion
 
                     #region remote
@@ -191,8 +234,19 @@ namespace DigitalPIR.Server.Controllers
             if (sts == null)
                 return NotFound();
 
+            string path = string.Empty;
+
+            if (_appSettings.Enviroment.IsSupplierTarget)
+            {
+                path = $"uploads\\PSFiles\\{status.CtrlNmbr}";
+            }
+            else
+            {
+                path = Path.Combine(_appSettings.FilePath, $"uploads\\PSFiles\\{status.CtrlNmbr}");
+            }
+
             #region local
-            var path = Path.Combine(_appSettings.FilePath, $"uploads\\PSFiles\\{status.CtrlNmbr}");
+            //var path = Path.Combine(_appSettings.FilePath, $"uploads\\PSFiles\\{status.CtrlNmbr}");
             #endregion
 
             #region remote
@@ -205,8 +259,19 @@ namespace DigitalPIR.Server.Controllers
                 {
                     var single = sts.Files.FirstOrDefault(p => p.FileUploadId == id);
 
+                    string FFpath = string.Empty;
+
+                    if (_appSettings.Enviroment.IsSupplierTarget)
+                    {
+                        await http.GetAsync($"ServerFiles/DeleteFile?dir={path}&&name={single.StorageFileName}");
+                    }
+                    else
+                    {
+                        FFpath = Path.Combine(path, single.StorageFileName);
+                    }
+
                     #region local
-                    var FFpath = Path.Combine(path, single.StorageFileName);
+                    //var FFpath = Path.Combine(path, single.StorageFileName);
 
                     if (Directory.Exists(path))
                     {
@@ -233,11 +298,19 @@ namespace DigitalPIR.Server.Controllers
             {
                 sts.Files ??= new List<FileUpload>();
 
-                #region local
-                if (!Directory.Exists(path))
+                if (!_appSettings.Enviroment.IsSupplierTarget)
                 {
-                    Directory.CreateDirectory(path);
+                    if (!Directory.Exists(path))
+                    {
+                        Directory.CreateDirectory(path);
+                    }
                 }
+
+                #region local
+                //if (!Directory.Exists(path))
+                //{
+                //    Directory.CreateDirectory(path);
+                //}
                 #endregion
 
                 foreach (var file in status.Files)
@@ -248,11 +321,39 @@ namespace DigitalPIR.Server.Controllers
 
                     trustedFileNameForStorage = Path.GetRandomFileName();
 
-                    #region local
-                    var finalpath = Path.Combine(path, trustedFileNameForStorage);
+                    if (_appSettings.Enviroment.IsSupplierTarget)
+                    {
+                        using var content = new MultipartFormDataContent();
+                        var fileContent = new StreamContent(file.OpenReadStream());
+                        fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
 
-                    await using FileStream fs = new(finalpath, FileMode.Create);
-                    await file.CopyToAsync(fs);
+                        content.Add(content: new StringContent(path), name: "dir");
+                        content.Add(content: new StringContent(trustedFileNameForStorage), name: "trusted");
+                        content.Add(
+                            content: fileContent,
+                            name: "file",
+                            fileName: file.FileName
+                        );
+
+                        var response = await http.PostAsync("ServerFiles/SaveTrusted", content);
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading attachment file {file.FileName}");
+                        }
+                    }
+                    else
+                    {
+                        var finalpath = Path.Combine(path, trustedFileNameForStorage);
+
+                        await using FileStream fs = new(finalpath, FileMode.Create);
+                        await file.CopyToAsync(fs);
+                    }
+
+                    #region local
+                    //var finalpath = Path.Combine(path, trustedFileNameForStorage);
+
+                    //await using FileStream fs = new(finalpath, FileMode.Create);
+                    //await file.CopyToAsync(fs);
                     #endregion
 
                     #region remote
@@ -315,21 +416,44 @@ namespace DigitalPIR.Server.Controllers
 
             var SF = std.Files.FirstOrDefault(p=>p.FileUploadId == sfid);
 
-            #region local
-            var path = Path.Combine(_appSettings.FilePath, $"uploads\\PSFiles\\{clnm}");
-
-            var FFpath = Path.Combine(path, SF.StorageFileName);
-
-            if (Directory.Exists(path))
+            if (_appSettings.Enviroment.IsSupplierTarget)
             {
-
-                if (System.IO.File.Exists(FFpath))
-                {
-                    System.IO.File.Delete(FFpath);
-                }
-                if (Directory.GetFiles(path).Length == 0)
-                    Directory.Delete(path);
+                var path = $"uploads\\PSFiles\\{clnm}";
+                await http.GetAsync($"ServerFiles/DeleteFile?dir={path}&&name={SF.StorageFileName}");
             }
+            else
+            {
+                var path = Path.Combine(_appSettings.FilePath, $"uploads\\PSFiles\\{clnm}");
+
+                var FFpath = Path.Combine(path, SF.StorageFileName);
+
+                if (Directory.Exists(path))
+                {
+
+                    if (System.IO.File.Exists(FFpath))
+                    {
+                        System.IO.File.Delete(FFpath);
+                    }
+                    if (Directory.GetFiles(path).Length == 0)
+                        Directory.Delete(path);
+                }
+            }
+
+            #region local
+            //var path = Path.Combine(_appSettings.FilePath, $"uploads\\PSFiles\\{clnm}");
+
+            //var FFpath = Path.Combine(path, SF.StorageFileName);
+
+            //if (Directory.Exists(path))
+            //{
+
+            //    if (System.IO.File.Exists(FFpath))
+            //    {
+            //        System.IO.File.Delete(FFpath);
+            //    }
+            //    if (Directory.GetFiles(path).Length == 0)
+            //        Directory.Delete(path);
+            //}
             #endregion
 
             #region remote
@@ -361,20 +485,46 @@ namespace DigitalPIR.Server.Controllers
         {
             var ps = await context.PartStatuses.Include(e => e.Files).Include(p=>p.Pir).FirstOrDefaultAsync(p => p.StatusID == id);
 
-            #region local
-            var basePath = System.IO.Path.Combine(_appSettings.FilePath, $"uploads\\PSFiles\\{ps.Pir.ControlNumber}");
-            if (Directory.Exists(basePath))
+            if (_appSettings.Enviroment.IsSupplierTarget)
             {
-                var files = Directory.GetFiles(basePath);
-                foreach (var file in files)
+                var dir = $"uploads\\PSFiles\\{ps.Pir.ControlNumber}";
+                var response = await http.GetAsync($"ServerFiles/DeleteDirectory?dir={dir}");
+                if (!response.IsSuccessStatusCode)
                 {
-                    if (System.IO.File.Exists(file))
-                    {
-                        System.IO.File.Delete(file);
-                    }
+                    return StatusCode(((int)HttpStatusCode.InternalServerError), "Problem Removing files");
                 }
-                Directory.Delete(basePath);
             }
+            else
+            {
+                var basePath = System.IO.Path.Combine(_appSettings.FilePath, $"uploads\\PSFiles\\{ps.Pir.ControlNumber}");
+                if (Directory.Exists(basePath))
+                {
+                    var files = Directory.GetFiles(basePath);
+                    foreach (var file in files)
+                    {
+                        if (System.IO.File.Exists(file))
+                        {
+                            System.IO.File.Delete(file);
+                        }
+                    }
+                    Directory.Delete(basePath);
+                }
+            }
+
+            #region local
+            //var basePath = System.IO.Path.Combine(_appSettings.FilePath, $"uploads\\PSFiles\\{ps.Pir.ControlNumber}");
+            //if (Directory.Exists(basePath))
+            //{
+            //    var files = Directory.GetFiles(basePath);
+            //    foreach (var file in files)
+            //    {
+            //        if (System.IO.File.Exists(file))
+            //        {
+            //            System.IO.File.Delete(file);
+            //        }
+            //    }
+            //    Directory.Delete(basePath);
+            //}
             #endregion
 
             #region remote
