@@ -111,22 +111,28 @@ namespace DigitalPIR.Server.Controllers
         public IActionResult GetVideo(string path)
         {
             
-            path = Path.GetFullPath(path.Replace('/', '\\'));
-
-            if (!path.StartsWith(_appSettings.FilePath, StringComparison.OrdinalIgnoreCase))
+            // Normalize path separators
+            path = path.Replace('/', '\\');
+            
+            // Get base directory from configuration instead of hardcoding
+            var baseDir = Path.GetFullPath(_appSettings.VideoBasePath ?? "C:\\YourBaseDirectory\\");
+            
+            // Combine paths safely to prevent directory traversal
+            var fullPath = Path.GetFullPath(Path.Combine(baseDir, path));
+            
+            // Ensure the path is within an allowed base directory
+            if (!fullPath.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase))
                 return Forbid();
 
-            if (!System.IO.File.Exists(path))
+            if (!System.IO.File.Exists(fullPath))
                 return NotFound();
 
             try
             {
-                var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-                var contentType = GetVideoType(path);
+                var contentType = GetVideoType(fullPath);
                 
-                stream.Position = 0;
-
-                return File(stream, contentType);
+                // Use PhysicalFile for better streaming support
+                return PhysicalFile(fullPath, contentType, enableRangeProcessing: true);
             }
             catch (Exception ex)
             {
