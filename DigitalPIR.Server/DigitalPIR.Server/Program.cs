@@ -41,6 +41,7 @@ builder.Services.Configure<AppSettings>(appSettingsSection);
 builder.Services.AddHttpClient("COMPASAPI", client =>
 {
     client.BaseAddress = new Uri("https://10.91.49.59:10204/");
+    //client.BaseAddress = new Uri("https://localhost:7226/");
     client.Timeout = Timeout.InfiniteTimeSpan;
 });
 

@@ -110,6 +110,13 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("PirVideo/{*path}")]
         public IActionResult GetVideo(string path)
         {
+            path = path.Replace('/', '\\');
+
+            while (path.Contains("\\\\"))
+            {
+                path = path.Replace("\\\\", "\\");
+            }
+
             if (!System.IO.File.Exists(path))
                 return NotFound();
 
