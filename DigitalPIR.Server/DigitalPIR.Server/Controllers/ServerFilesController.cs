@@ -112,9 +112,8 @@ namespace DigitalPIR.Server.Controllers
         {
             
             path = Path.GetFullPath(path.Replace('/', '\\'));
-            // Ensure the path is within an allowed base directory
-            var baseDir = Path.GetFullPath("C:\\YourBaseDirectory\\");
-            if (!path.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase))
+
+            if (!path.StartsWith(_appSettings.FilePath, StringComparison.OrdinalIgnoreCase))
                 return Forbid();
 
             if (!System.IO.File.Exists(path))
