@@ -110,6 +110,17 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("PirVideo/{*path}")]
         public IActionResult GetVideo(string path)
         {
+            
+            //Added by Carlos
+        [HttpGet("PirVideo/{*path}")]
+        public IActionResult GetVideo(string path)
+        {
+            
+            path = Path.GetFullPath(path.Replace('/', '\\'));
+
+            if (!path.StartsWith(_appSettings.FilePath, StringComparison.OrdinalIgnoreCase))
+                return Forbid();
+
             if (!System.IO.File.Exists(path))
                 return NotFound();
 
@@ -126,6 +137,7 @@ namespace DigitalPIR.Server.Controllers
             {
                 return StatusCode(500, $"Error leyendo el archivo: {ex.Message}");
             }
+        }
         }
 
         private string GetVideoType(string fileName)
