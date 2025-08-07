@@ -111,33 +111,33 @@ namespace DigitalPIR.Server.Controllers
         public IActionResult GetVideo(string path)
         {
             
-            // Normalize path separators
-            path = path.Replace('/', '\\');
+            //Added by Carlos
+        [HttpGet("PirVideo/{*path}")]
+        public IActionResult GetVideo(string path)
+        {
             
-            // Get base directory from configuration instead of hardcoding
-            var baseDir = Path.GetFullPath(_appSettings.VideoBasePath ?? "C:\\YourBaseDirectory\\");
-            
-            // Combine paths safely to prevent directory traversal
-            var fullPath = Path.GetFullPath(Path.Combine(baseDir, path));
-            
-            // Ensure the path is within an allowed base directory
-            if (!fullPath.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase))
+            path = Path.GetFullPath(path.Replace('/', '\\'));
+
+            if (!path.StartsWith(_appSettings.FilePath, StringComparison.OrdinalIgnoreCase))
                 return Forbid();
 
-            if (!System.IO.File.Exists(fullPath))
+            if (!System.IO.File.Exists(path))
                 return NotFound();
 
             try
             {
-                var contentType = GetVideoType(fullPath);
+                var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+                var contentType = GetVideoType(path);
                 
-                // Use PhysicalFile for better streaming support
-                return PhysicalFile(fullPath, contentType, enableRangeProcessing: true);
+                stream.Position = 0;
+
+                return File(stream, contentType);
             }
             catch (Exception ex)
             {
                 return StatusCode(500, $"Error leyendo el archivo: {ex.Message}");
             }
+        }
         }
 
         private string GetVideoType(string fileName)
