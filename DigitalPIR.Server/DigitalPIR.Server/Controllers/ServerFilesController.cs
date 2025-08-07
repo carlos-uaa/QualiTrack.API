@@ -110,12 +110,12 @@ namespace DigitalPIR.Server.Controllers
         [HttpGet("PirVideo/{*path}")]
         public IActionResult GetVideo(string path)
         {
-            path = path.Replace('/', '\\');
-
-            while (path.Contains("\\\\"))
-            {
-                path = path.Replace("\\\\", "\\");
-            }
+            
+            path = Path.GetFullPath(path.Replace('/', '\\'));
+            // Ensure the path is within an allowed base directory
+            var baseDir = Path.GetFullPath("C:\\YourBaseDirectory\\");
+            if (!path.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase))
+                return Forbid();
 
             if (!System.IO.File.Exists(path))
                 return NotFound();
