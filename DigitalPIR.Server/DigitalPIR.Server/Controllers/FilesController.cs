@@ -51,13 +51,21 @@ namespace DigitalPIR.Server.Controllers
         private List<Plants> AllPlants;
         private List<Supplier> AllSuppliers;
 
-        public FilesController(DatabaseContext context, IMapper mapper, IWebHostEnvironment env, IOptions<AppSettings> appSettings, HttpClient client)
+        public FilesController(DatabaseContext context, IMapper mapper, IWebHostEnvironment env, IOptions<AppSettings> appSettings)
         {
             this.context = context;
             this.mapper = mapper;
             _env = env;
             _appSettings = appSettings.Value;
-            this.client = client;
+
+            HttpClientHandler handler = new HttpClientHandler();
+            handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
+
+            client = new HttpClient(handler)
+            {
+                BaseAddress = new Uri("https://10.91.49.59:10204/"),
+                //BaseAddress = new Uri("https://localhost:7226/"),
+            };
         }
 
         [EnableCors]
@@ -729,7 +737,7 @@ namespace DigitalPIR.Server.Controllers
                     fileName: _8d.Files.FileName
                 );
 
-                var response = await client.PostAsync("https://10.91.49.59:10204/ServerFiles/SaveTrusted", content);
+                var response = await client.PostAsync("ServerFiles/SaveTrusted", content);
                 if (!response.IsSuccessStatusCode)
                 {
                     return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading documentation file {_8d.Files.FileName}");
