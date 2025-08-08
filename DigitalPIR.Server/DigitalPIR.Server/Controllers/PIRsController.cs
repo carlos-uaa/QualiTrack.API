@@ -2378,7 +2378,7 @@ namespace DigitalPIR.Server.Controllers
             string dbPath = "";
             string basePath = "";
 
-            if (_appSettings.Enviroment.IsSupplierTarget)
+            if (_appSettings.Enviroment.IsSuppliersTarget)
             {
                 string directory = System.IO.Path.Combine("Resources", _pir.ControlNumber);
                 dbPath = $"{http.BaseAddress.OriginalString}Resources/{_pir.ControlNumber}";
@@ -2425,7 +2425,7 @@ namespace DigitalPIR.Server.Controllers
                     _pir.ColateralDamages.Add(damaged);
                 }
 
-            if (!_appSettings.Enviroment.IsSupplierTarget) 
+            if (!_appSettings.Enviroment.IsSuppliersTarget) 
             {
                 try
                 {
@@ -2458,7 +2458,7 @@ namespace DigitalPIR.Server.Controllers
                 {
                     string dbFilePath = System.IO.Path.Combine(dbPath, file.FileName);
 
-                    if(_appSettings.Enviroment.IsSupplierTarget)
+                    if(_appSettings.Enviroment.IsSuppliersTarget)
                     {
                         using var content = new MultipartFormDataContent();
                         var fileContent = new StreamContent(file.OpenReadStream());
@@ -2662,7 +2662,7 @@ namespace DigitalPIR.Server.Controllers
             string dbPath = "";
             string basePath = "";
 
-            if (_appSettings.Enviroment.IsSupplierTarget)
+            if (_appSettings.Enviroment.IsSuppliersTarget)
             {
                 string directory = System.IO.Path.Combine("Resources", pir.ControlNumber);
                 dbPath = $"{http.BaseAddress.OriginalString}Resources/{pir.ControlNumber}";
@@ -2854,7 +2854,7 @@ namespace DigitalPIR.Server.Controllers
 
             if (request.Files != null)
             {
-                if (!_appSettings.Enviroment.IsSupplierTarget)
+                if (!_appSettings.Enviroment.IsSuppliersTarget)
                 {
                     try
                     {
@@ -2885,7 +2885,7 @@ namespace DigitalPIR.Server.Controllers
                 {
                     string dbFilePath = System.IO.Path.Combine(dbPath, file.FileName);
 
-                    if (_appSettings.Enviroment.IsSupplierTarget)
+                    if (_appSettings.Enviroment.IsSuppliersTarget)
                     {
                         using var content = new MultipartFormDataContent();
                         var fileContent = new StreamContent(file.OpenReadStream());
@@ -3514,7 +3514,7 @@ namespace DigitalPIR.Server.Controllers
         {
             var pir = await _context.PIR.Include(e => e.Resources).FirstOrDefaultAsync(p => p.PIRID == id);
 
-            if (_appSettings.Enviroment.IsSupplierTarget)
+            if (_appSettings.Enviroment.    IsSuppliersTarget)
             {
                 var basePath = System.IO.Path.Combine("wwwroot", "Resources", pir.ControlNumber);
 

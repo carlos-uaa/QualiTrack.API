@@ -120,7 +120,7 @@ namespace DigitalPIR.Server.Controllers
 
             string path = string.Empty;
 
-            if (_appSettings.Enviroment.IsSupplierTarget)
+            if (_appSettings.Enviroment.IsSuppliersTarget)
             {
                 path = $"uploads\\PSFiles\\{status.CtrlNmbr}";
             }
@@ -155,7 +155,7 @@ namespace DigitalPIR.Server.Controllers
 
                     trustedFileNameForStorage = Path.GetRandomFileName();
 
-                    if (_appSettings.Enviroment.IsSupplierTarget)
+                    if (_appSettings.Enviroment.IsSuppliersTarget)
                     {
                         using var content = new MultipartFormDataContent();
                         var fileContent = new StreamContent(file.OpenReadStream());
@@ -236,7 +236,7 @@ namespace DigitalPIR.Server.Controllers
 
             string path = string.Empty;
 
-            if (_appSettings.Enviroment.IsSupplierTarget)
+            if (_appSettings.Enviroment.IsSuppliersTarget)
             {
                 path = $"uploads\\PSFiles\\{status.CtrlNmbr}";
             }
@@ -261,7 +261,7 @@ namespace DigitalPIR.Server.Controllers
 
                     string FFpath = string.Empty;
 
-                    if (_appSettings.Enviroment.IsSupplierTarget)
+                    if (_appSettings.Enviroment.IsSuppliersTarget)
                     {
                         await http.GetAsync($"ServerFiles/DeleteFile?dir={path}&&name={single.StorageFileName}");
                     }
@@ -298,7 +298,7 @@ namespace DigitalPIR.Server.Controllers
             {
                 sts.Files ??= new List<FileUpload>();
 
-                if (!_appSettings.Enviroment.IsSupplierTarget)
+                if (!_appSettings.Enviroment.IsSuppliersTarget)
                 {
                     if (!Directory.Exists(path))
                     {
@@ -321,7 +321,7 @@ namespace DigitalPIR.Server.Controllers
 
                     trustedFileNameForStorage = Path.GetRandomFileName();
 
-                    if (_appSettings.Enviroment.IsSupplierTarget)
+                    if (_appSettings.Enviroment.IsSuppliersTarget)
                     {
                         using var content = new MultipartFormDataContent();
                         var fileContent = new StreamContent(file.OpenReadStream());
@@ -416,7 +416,7 @@ namespace DigitalPIR.Server.Controllers
 
             var SF = std.Files.FirstOrDefault(p=>p.FileUploadId == sfid);
 
-            if (_appSettings.Enviroment.IsSupplierTarget)
+            if (_appSettings.Enviroment.IsSuppliersTarget)
             {
                 var path = $"uploads\\PSFiles\\{clnm}";
                 await http.GetAsync($"ServerFiles/DeleteFile?dir={path}&&name={SF.StorageFileName}");
@@ -485,7 +485,7 @@ namespace DigitalPIR.Server.Controllers
         {
             var ps = await context.PartStatuses.Include(e => e.Files).Include(p=>p.Pir).FirstOrDefaultAsync(p => p.StatusID == id);
 
-            if (_appSettings.Enviroment.IsSupplierTarget)
+            if (_appSettings.Enviroment.IsSuppliersTarget)
             {
                 var dir = $"uploads\\PSFiles\\{ps.Pir.ControlNumber}";
                 var response = await http.GetAsync($"ServerFiles/DeleteDirectory?dir={dir}");

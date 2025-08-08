@@ -164,7 +164,7 @@ namespace DigitalPIR.Server.Controllers
 
             trustedFileNameForStorage = Path.GetRandomFileName();
 
-            if (_appSettings.Enviroment.IsSupplierTarget)
+            if (_appSettings.Enviroment.IsSuppliersTarget)
             {
                 var path = "uploads\\attachents";
                 using var content = new MultipartFormDataContent();
@@ -268,7 +268,7 @@ namespace DigitalPIR.Server.Controllers
             {
                 trustedFileNameForStorage = Path.GetRandomFileName();
 
-                if (_appSettings.Enviroment.IsSupplierTarget)
+                if (_appSettings.Enviroment.IsSuppliersTarget)
                 {
                     var baseD = $"uploads\\documentation\\{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}";
                     await client.GetAsync($"ServerFiles/CreateDirectory?dir={baseD}");
@@ -396,7 +396,7 @@ namespace DigitalPIR.Server.Controllers
             {
                 trustedFileNameForStorage = Path.GetRandomFileName();
 
-                if (_appSettings.Enviroment.IsSupplierTarget)
+                if (_appSettings.Enviroment.IsSuppliersTarget)
                 {
                     var baseD = $"uploads\\supplierdocumentation\\{extension}\\{pir.ControlNumber}";
                     await client.GetAsync($"ServerFiles/CreateDirectory?dir={baseD}");
@@ -549,7 +549,7 @@ namespace DigitalPIR.Server.Controllers
             {
                 trustedFileNameForStorage = Path.GetRandomFileName();
 
-                if (_appSettings.Enviroment.IsSupplierTarget)
+                if (_appSettings.Enviroment.IsSuppliersTarget)
                 {
                     var baseD = $"uploads\\rejectdocumentation\\{pir.ControlNumber}";
                     await client.GetAsync($"ServerFiles/CreateDirectory?dir={baseD}");
@@ -714,7 +714,7 @@ namespace DigitalPIR.Server.Controllers
 
             string path = string.Empty;
 
-            if(_appSettings.Enviroment.IsSupplierTarget)
+            if(_appSettings.Enviroment.IsSuppliersTarget)
             {
                 path = Path.Combine(_appSettings.FilePath, $"uploads\\8Dattachments\\{pir.ControlNumber}");
                 using var content = new MultipartFormDataContent();
@@ -808,7 +808,7 @@ namespace DigitalPIR.Server.Controllers
                 switch (pir.Plan.status - 1)
                 {
                     case 0:
-                        if(_appSettings.Enviroment.IsSupplierTarget)
+                        if(_appSettings.Enviroment.IsSuppliersTarget)
                             FFpath = pir.Plan.InitialFile.StorageFileName;
                         else
                             FFpath = Path.Combine(path, pir.Plan.InitialFile.StorageFileName);
@@ -827,7 +827,7 @@ namespace DigitalPIR.Server.Controllers
                         pir.Plan.InitialUploadDate = DateTime.Now;
                         break;
                     case 1:
-                        if (_appSettings.Enviroment.IsSupplierTarget)
+                        if (_appSettings.Enviroment.IsSuppliersTarget)
                             FFpath = pir.Plan.FinalFile.StorageFileName;
                         else
                             FFpath = Path.Combine(path, pir.Plan.FinalFile.StorageFileName);
@@ -847,7 +847,7 @@ namespace DigitalPIR.Server.Controllers
                         break;
                 }
 
-                if(_appSettings.Enviroment.IsSupplierTarget)
+                if(_appSettings.Enviroment.IsSuppliersTarget)
                     await client.GetAsync($"ServerFiles/DeleteFile?dir={path}&&name={FFpath}");
                 else
                 {
@@ -948,7 +948,7 @@ namespace DigitalPIR.Server.Controllers
                     }
                 }
 
-                if(_appSettings.Enviroment.IsSupplierTarget)
+                if(_appSettings.Enviroment.IsSuppliersTarget)
                 {
                     var path = Path.Combine("uploads", dir, FileInfo.StorageFileName);
                     var dwnfile = await client.GetAsync($"ServerFiles/Download?dir={path}&&type={FileInfo.ContentType}");
@@ -1013,7 +1013,7 @@ namespace DigitalPIR.Server.Controllers
                     break;
             }
 
-            if (_appSettings.Enviroment.IsSupplierTarget)
+            if (_appSettings.Enviroment.IsSuppliersTarget)
             {
                 var content = new MultipartFormDataContent();
                 content.Add(content: new StringContent(path), name: "dir");

@@ -9,6 +9,6 @@
 
     public class EnviromentSettings
     {
-        public bool IsSupplierTarget { get; set; }
+        public bool IsSuppliersTarget { get; set; }
     }
 }
