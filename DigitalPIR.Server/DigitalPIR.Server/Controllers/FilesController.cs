@@ -729,7 +729,7 @@ namespace DigitalPIR.Server.Controllers
                     fileName: _8d.Files.FileName
                 );
 
-                var response = await client.PostAsync("https://19.90.49.59:10204/ServerFiles/SaveTrusted", content);
+                var response = await client.PostAsync("https://10.91.49.59:10204/ServerFiles/SaveTrusted", content);
                 if (!response.IsSuccessStatusCode)
                 {
                     return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading documentation file {_8d.Files.FileName}");
