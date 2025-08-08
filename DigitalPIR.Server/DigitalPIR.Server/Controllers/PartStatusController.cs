@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using System.Net;
+using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Mime;
 using static System.Net.WebRequestMethods;
@@ -26,12 +27,20 @@ namespace DigitalPIR.Server.Controllers
         private readonly AppSettings _appSettings;
         private readonly HttpClient http;
 
-        public PartStatusController(DatabaseContext context, IWebHostEnvironment environment, IOptions<AppSettings> appSettings, HttpClient http)
+        public PartStatusController(DatabaseContext context, IWebHostEnvironment environment, IOptions<AppSettings> appSettings)
         {
             this.context = context;
             _env = environment;
             _appSettings = appSettings.Value;
-            this.http = http;
+
+            HttpClientHandler handler = new HttpClientHandler();
+            handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
+
+            http = new HttpClient(handler)
+            {
+                BaseAddress = new Uri("https://10.91.49.59:10204/"),
+                //BaseAddress = new Uri("https://localhost:7226/"),
+            };
         }
 
         [HttpGet("all/{pirId}", Name = "getPrtSts")]
@@ -169,7 +178,7 @@ namespace DigitalPIR.Server.Controllers
                             fileName: file.FileName
                         );
 
-                        var response = await http.PostAsync("https://10.91.49.59:10204/ServerFiles/SaveTrusted", content);
+                        var response = await http.PostAsync("ServerFiles/SaveTrusted", content);
                         if (!response.IsSuccessStatusCode)
                         {
                             return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading attachment file {file.FileName}");
