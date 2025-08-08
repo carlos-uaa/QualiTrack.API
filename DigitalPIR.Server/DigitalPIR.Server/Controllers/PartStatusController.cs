@@ -169,7 +169,7 @@ namespace DigitalPIR.Server.Controllers
                             fileName: file.FileName
                         );
 
-                        var response = await http.PostAsync("ServerFiles/SaveTrusted", content);
+                        var response = await http.PostAsync("https://19.90.49.59:10204/ServerFiles/SaveTrusted", content);
                         if (!response.IsSuccessStatusCode)
                         {
                             return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading attachment file {file.FileName}");
