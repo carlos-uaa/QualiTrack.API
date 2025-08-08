@@ -714,7 +714,7 @@ namespace DigitalPIR.Server.Controllers
 
             string path = string.Empty;
 
-            if (_appSettings.Enviroment.IsSupplierTarget) 
+            if(_appSettings.Enviroment.IsSupplierTarget)
             {
                 path = Path.Combine(_appSettings.FilePath, $"uploads\\8Dattachments\\{pir.ControlNumber}");
                 using var content = new MultipartFormDataContent();
@@ -729,7 +729,7 @@ namespace DigitalPIR.Server.Controllers
                     fileName: _8d.Files.FileName
                 );
 
-                var response = await client.PostAsync("ServerFiles/SaveTrusted", content);
+                var response = await client.PostAsync("https://19.90.49.59:10204/ServerFiles/SaveTrusted", content);
                 if (!response.IsSuccessStatusCode)
                 {
                     return StatusCode(((int)HttpStatusCode.InternalServerError), $"Problem uploading documentation file {_8d.Files.FileName}");
