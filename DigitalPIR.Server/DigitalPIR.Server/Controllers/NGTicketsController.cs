@@ -412,7 +412,7 @@ namespace DigitalPIR.Server.Controllers
             if (tkt.Evidence != null)
             {
                 string dbFilePath = "";
-                if (_appSettings.Enviroment.IsSupplierTarget)
+                if (_appSettings.Enviroment.IsSuppliersTarget)
                 {
                     string directory = System.IO.Path.Combine("NgTicketsMedia", tkt.ControlNumber);
                     string dbPath = $"{http.BaseAddress.OriginalString}NgTicketsMedia/{tkt.ControlNumber}";
@@ -534,7 +534,7 @@ namespace DigitalPIR.Server.Controllers
 
             string path = "";
 
-            if (_appSettings.Enviroment.IsSupplierTarget)
+            if (_appSettings.Enviroment.IsSuppliersTarget)
                 path = Path.Combine("uploads", "NgTickets", tkt.ControlNumber);
             else
             {
@@ -569,7 +569,7 @@ namespace DigitalPIR.Server.Controllers
 
                 trustedFileNameForStorage = Path.GetRandomFileName();
 
-                if (_appSettings.Enviroment.IsSupplierTarget)
+                if (_appSettings.Enviroment.IsSuppliersTarget)
                 {
                     using var content = new MultipartFormDataContent();
                     var fileContent = new StreamContent(tkt.File4M.OpenReadStream());
@@ -641,7 +641,7 @@ namespace DigitalPIR.Server.Controllers
                     var trusted = Path.GetRandomFileName();
                     var untrust = file.FileName;
 
-                    if (_appSettings.Enviroment.IsSupplierTarget)
+                    if (_appSettings.Enviroment.IsSuppliersTarget)
                     {
                         using var content = new MultipartFormDataContent();
                         var fileContent = new StreamContent(file.OpenReadStream());
@@ -774,7 +774,7 @@ namespace DigitalPIR.Server.Controllers
                         string dbFilePath = "";
                         string basePath = "";
 
-                        if (_appSettings.Enviroment.IsSupplierTarget)
+                        if (_appSettings.Enviroment.IsSuppliersTarget)
                         {
                             string oldDir = Path.Combine("wwwroot", "NgTicketsMedia", oldPath);
                             string directory = System.IO.Path.Combine("NgTicketsMedia", tkt.Part + tkt.JudgeDate.Value.ToString("'_'yyyyMMdd'_'HHmm"));
@@ -934,7 +934,7 @@ namespace DigitalPIR.Server.Controllers
                         }
                         if (entry.Evidence != null && tkt.RemEvid)
                         {
-                            if(_appSettings.Enviroment.IsSupplierTarget)
+                            if(_appSettings.Enviroment.IsSuppliersTarget)
                                 await http.GetAsync($"ServerFiles/DeleteFile?dir={basePath}&&name={entry.Evidence.Name}");
                             else
                             {
@@ -963,7 +963,7 @@ namespace DigitalPIR.Server.Controllers
                     {
                         string dbFilePath = "";
 
-                        if (_appSettings.Enviroment.IsSupplierTarget)
+                        if (_appSettings.Enviroment.IsSuppliersTarget)
                         {
                             string oldDir = Path.Combine("wwwroot", "NgTicketsMedia", oldPath);
                             string directory = System.IO.Path.Combine("NgTicketsMedia", tkt.ControlNumber);
@@ -1050,7 +1050,7 @@ namespace DigitalPIR.Server.Controllers
                     string prevPath = "";
                     string path = "";
 
-                    if (_appSettings.Enviroment.IsSupplierTarget)
+                    if (_appSettings.Enviroment.IsSuppliersTarget)
                     {
                         prevPath = Path.Combine("uploads", "NgTickets", oldPath);
                         path = Path.Combine("uploads", "NgTickets", tkt.ControlNumber);
@@ -1121,7 +1121,7 @@ namespace DigitalPIR.Server.Controllers
 
                         HttpResponseMessage response = null;
 
-                        if (_appSettings.Enviroment.IsSupplierTarget)
+                        if (_appSettings.Enviroment.IsSuppliersTarget)
                         {
                             response = await http.GetAsync($"ServerFiles/DirectoryExist?dir={prevPath}");
                             var boolean = JsonConvert.DeserializeObject<bool>(await response.Content.ReadAsStringAsync());
@@ -1146,7 +1146,7 @@ namespace DigitalPIR.Server.Controllers
 
                         if (entry.File4M != null && tkt.RemF4M)
                         {
-                            if (_appSettings.Enviroment.IsSupplierTarget)
+                            if (_appSettings.Enviroment.IsSuppliersTarget)
                                 await http.GetAsync($"ServerFiles/DeleteFile?dir={path}&&name={entry.File4M.StorageFileName}");
                             else
                             {
@@ -1170,7 +1170,7 @@ namespace DigitalPIR.Server.Controllers
                             _context.Remove(entry.File4M);
                         }
 
-                        if (_appSettings.Enviroment.IsSupplierTarget)
+                        if (_appSettings.Enviroment.IsSuppliersTarget)
                         {
                             using var content = new MultipartFormDataContent();
                             var fileContent = new StreamContent(tkt.File4M.OpenReadStream());
@@ -1232,7 +1232,7 @@ namespace DigitalPIR.Server.Controllers
                     }
                     else if (oldPath.Contains("Draft") && tkt.Status != 0)
                     {
-                        if (_appSettings.Enviroment.IsSupplierTarget)
+                        if (_appSettings.Enviroment.IsSuppliersTarget)
                         {
                             var response = await http.GetAsync($"ServerFiles/DirectoryExist?dir={prevPath}");
                             var boolean = JsonConvert.DeserializeObject<bool>(await response.Content.ReadAsStringAsync());
@@ -1328,7 +1328,7 @@ namespace DigitalPIR.Server.Controllers
                             var trusted = Path.GetRandomFileName();
                             var untrust = file.FileName;
 
-                            if (_appSettings.Enviroment.IsSupplierTarget)
+                            if (_appSettings.Enviroment.IsSuppliersTarget)
                             {
                                 using var content = new MultipartFormDataContent();
                                 var fileContent = new StreamContent(file.OpenReadStream());
@@ -1435,7 +1435,7 @@ namespace DigitalPIR.Server.Controllers
 
                             string prevPath = "";
 
-                            if (_appSettings.Enviroment.IsSupplierTarget)
+                            if (_appSettings.Enviroment.IsSuppliersTarget)
                                 prevPath = Path.Combine("uploads", "NgTickets", entry.ControlNumber);
                             else
                                 prevPath = Path.Combine(_appSettings.FilePath, "uploads", "NgTickets", entry.ControlNumber);
@@ -1456,7 +1456,7 @@ namespace DigitalPIR.Server.Controllers
                                     var trusted = Path.GetRandomFileName();
                                     var untrust = file.FileName;
 
-                                    if (_appSettings.Enviroment.IsSupplierTarget)
+                                    if (_appSettings.Enviroment.IsSuppliersTarget)
                                     {
                                         using var content = new MultipartFormDataContent();
                                         var fileContent = new StreamContent(file.OpenReadStream());
@@ -1561,7 +1561,7 @@ namespace DigitalPIR.Server.Controllers
 
             var SF = ttd.Attachments.FirstOrDefault(p => p.FileUploadId == sfid);
 
-            if (_appSettings.Enviroment.IsSupplierTarget)
+            if (_appSettings.Enviroment.IsSuppliersTarget)
             {
                 var path = $"uploads\\NgTickets\\{ttd.ControlNumber}";
                 await http.GetAsync($"ServerFiles/DeleteFile?dir={path}&&name={SF.StorageFileName}");
@@ -1634,7 +1634,7 @@ namespace DigitalPIR.Server.Controllers
             var ps = await _context.NGTickets.Include(p => p.To).Include(p => p.File4M).Include(p => p.Evidence).Include(p => p.Attachments)
                 .FirstOrDefaultAsync(p => p.TicketID == id);
 
-            if (_appSettings.Enviroment.IsSupplierTarget)
+            if (_appSettings.Enviroment.IsSuppliersTarget)
             {
                 var evidence = Path.Combine("wwwroot", "NgTicketsMedia", ps.ControlNumber);
                 var response = await http.GetAsync($"ServerFiles/DeleteDirectory?dir={evidence}");
