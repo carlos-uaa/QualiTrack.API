@@ -125,7 +125,7 @@ namespace DigitalPIR.Server.Controllers
                 
                 stream.Position = 0;
 
-                return File(stream, contentType);
+                return File(stream, contentType, enableRangeProcessing: true);
             }
             catch (Exception ex)
             {

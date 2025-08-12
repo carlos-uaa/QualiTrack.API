@@ -113,8 +113,6 @@ namespace DigitalPIR.Server.Controllers
                 var stream = await response.Content.ReadAsStreamAsync();
                 var contentType = GetVideoType(path);
 
-                //stream.Position = 0;
-
                 return File(stream, contentType, enableRangeProcessing: true);
             }
             catch (Exception ex)
