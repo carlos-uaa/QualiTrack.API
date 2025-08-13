@@ -27,6 +27,9 @@ namespace DigitalPIR.Server.Controllers
                 BaseAddress = new Uri("https://10.91.49.59:10204/"),
                 //BaseAddress = new Uri("https://localhost:7226/"),
             };
+            _httpClient.Timeout = TimeSpan.FromMinutes(10);
+            _httpClient.DefaultRequestHeaders.ConnectionClose = false;
+
 
             this._appSettings = appSettings.Value;
         }
