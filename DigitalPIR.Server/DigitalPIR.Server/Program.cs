@@ -98,10 +98,11 @@ builder.Services.AddSingleton<INotificationService, NotificationService>(sp =>
 });
 
 //Configuracion para el FFmpeg que se usar'a para comprimir archivos
+var ffmpegPath = builder.Configuration.GetSection("AppSettings:FFMpegPath").Value;
 GlobalFFOptions.Configure(new FFOptions
 {
-    BinaryFolder = Path.Combine(appSettings.FFMpegPath, "bin"), // Donde están ffmpeg.exe y ffprobe.exe
-    TemporaryFilesFolder = Path.Combine(appSettings.FFMpegPath, "Temp") // Opcional: carpeta para archivos temporales
+    BinaryFolder = Path.Combine(ffmpegPath, "bin"), // Donde están ffmpeg.exe y ffprobe.exe
+    TemporaryFilesFolder = Path.Combine(ffmpegPath, "Temp") // Opcional: carpeta para archivos temporales
 });
 
 var app = builder.Build();
