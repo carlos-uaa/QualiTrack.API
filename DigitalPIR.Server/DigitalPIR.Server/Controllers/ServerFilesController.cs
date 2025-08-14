@@ -106,30 +106,107 @@ namespace DigitalPIR.Server.Controllers
             }
         }
 
-        [HttpGet("PirVideo/{*path}")]
-        public IActionResult GetVideo(string path)
+        //Endpoint de prueba de compresion de video
+        [HttpPost("CompressVideo")]
+        public IActionResult CompressVideo([FromBody] string relativePath)
         {
-            
-            path = Path.GetFullPath(path.Replace('/', '\\'));
-
-            if (!path.StartsWith(_appSettings.FilePath, StringComparison.OrdinalIgnoreCase))
-                return Forbid();
-
-            if (!System.IO.File.Exists(path))
-                return NotFound();
-
             try
             {
-                //var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-                var contentType = GetVideoType(path);
-                
-                //stream.Position = 0;
+                var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
-                return PhysicalFile(path, contentType, enableRangeProcessing: true);
+                // Construir ruta completa
+                string fullPath = Path.Combine(_appSettings.FilePath, "Resources");
+                string inputPath = Path.Combine(fullPath, relativePath);
+
+                if (!System.IO.File.Exists(inputPath))
+                    return NotFound("El archivo original no existe.");
+
+                // Ruta de salida
+                string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + "_compressed.mp4";
+                string outputPath = Path.Combine(_appSettings.FilePath, "Tools\\FFMpeg\\Compressed", outputFileName);
+
+                // Crear carpeta de salida si no existe
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                // Comprimir usando FFMpegCore
+                FFMpegCore.FFMpegArguments
+                    .FromFileInput(inputPath)
+                    .OutputToFile(outputPath, overwrite: true, options => options
+                        .WithVideoCodec(FFMpegCore.Enums.VideoCodec.LibX264)
+                        .WithConstantRateFactor(28)
+                        .WithAudioCodec(FFMpegCore.Enums.AudioCodec.Aac)
+                        .WithFastStart()
+                    )
+                    .ProcessSynchronously();
+
+                stopwatch.Stop();
+
+                // Obtener tamaños
+                long originalSize = new FileInfo(inputPath).Length;
+                long compressedSize = new FileInfo(outputPath).Length;
+
+                // Retornar evidencia
+                return Ok(new
+                {
+                    Compressed = true,
+                    OriginalFile = inputPath,
+                    CompressedFile = outputPath,
+                    OriginalSizeMB = Math.Round(originalSize / 1024.0 / 1024.0, 2),
+                    CompressedSizeMB = Math.Round(compressedSize / 1024.0 / 1024.0, 2),
+                    TimeElapsedSeconds = Math.Round(stopwatch.Elapsed.TotalSeconds, 2)
+                });
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"Error leyendo el archivo: {ex.Message}");
+                return StatusCode(500, new
+                {
+                    Compressed = false,
+                    Error = ex.Message
+                });
+            }
+        }
+
+        [HttpGet("PirVideo/{*path}")]
+        public async Task<IActionResult> GetCompressedVideo(string path)
+        {
+            try
+            {
+                // 🔧 Normalizar y validar ruta
+                path = Path.GetFullPath(path.Replace('/', '\\'));
+
+                if (!path.StartsWith(_appSettings.FilePath, StringComparison.OrdinalIgnoreCase))
+                    return Forbid();
+
+                if (!System.IO.File.Exists(path))
+                    return NotFound("Archivo original no encontrado.");
+
+                // 📦 Ruta de salida comprimida
+                string outputFileName = Path.GetFileNameWithoutExtension(path) + "_compressed.mp4";
+                string outputPath = Path.Combine(_appSettings.FFMpegPath, "Temp", outputFileName);
+
+                // 🧠 Comprimir usando FFmpegCore
+                await FFMpegCore.FFMpegArguments
+                    .FromFileInput(path)
+                    .OutputToFile(outputPath, overwrite: true, options => options
+                        .WithVideoCodec(FFMpegCore.Enums.VideoCodec.LibX264)
+                        .WithConstantRateFactor(28)
+                        .WithAudioCodec(FFMpegCore.Enums.AudioCodec.Aac)
+                        .WithFastStart()
+                    )
+                    .ProcessAsynchronously();
+
+                // 🎯 Retornar archivo comprimido
+                var contentType = "video/mp4";
+                var fileBytes = await System.IO.File.ReadAllBytesAsync(outputPath);
+
+                // ⚠️ Eliminar el archivo después de servirlo
+                System.IO.File.Delete(outputPath);
+
+                return File(fileBytes, contentType, outputFileName);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Error procesando el video: {ex.Message} \n Inner Exception: {ex.InnerException}");
             }
         }
 

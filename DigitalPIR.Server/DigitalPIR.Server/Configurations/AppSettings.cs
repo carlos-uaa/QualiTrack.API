@@ -4,6 +4,7 @@
     {
         public string FilePath { get; set; }
         public string DigitalPIRUrl { get; set; }
+        public string FFMpegPath { get; set; }
         public EnviromentSettings Enviroment { get; set; }
     }
 

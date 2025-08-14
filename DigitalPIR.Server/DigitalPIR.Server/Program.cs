@@ -9,6 +9,7 @@ using System.Text;
 using DigitalPIR.Server.Configurations;
 using Microsoft.Extensions.Options;
 using System.Configuration;
+using FFMpegCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -96,6 +97,13 @@ builder.Services.AddSingleton<INotificationService, NotificationService>(sp =>
     return new NotificationService(scopeFactory, config, appSettings);
 });
 
+//Configuracion para el FFmpeg que se usar'a para comprimir archivos
+var ffmpegPath = builder.Configuration.GetSection("AppSettings:FFMpegPath").Value;
+GlobalFFOptions.Configure(new FFOptions
+{
+    BinaryFolder = Path.Combine(ffmpegPath, "bin"), // Donde están ffmpeg.exe y ffprobe.exe
+    TemporaryFilesFolder = Path.Combine(ffmpegPath, "Temp") // Opcional: carpeta para archivos temporales
+});
 
 var app = builder.Build();
 
