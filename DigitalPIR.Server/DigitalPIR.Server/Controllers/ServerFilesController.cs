@@ -202,7 +202,7 @@ namespace DigitalPIR.Server.Controllers
                 // ⚠️ Eliminar el archivo después de servirlo
                 System.IO.File.Delete(outputPath);
 
-                return File(fileBytes, contentType, outputFileName);
+                return File(fileBytes, contentType, outputFileName, enableRangeProcessing:true);
             }
             catch (Exception ex)
             {
