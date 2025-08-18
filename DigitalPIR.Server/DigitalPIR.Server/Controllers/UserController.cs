@@ -546,6 +546,8 @@ namespace DigitalPIR.Server.Controllers
                 }
                 if (alternativeUserUsersTypes.Count > 0)
                 {
+                    //tambien agregamos los usertypes alternativos al userEntity
+                    userEntity.AlternativeUsersTypes = alternativeUserUsersTypes;
                     foreach (var item in alternativeUserUsersTypes)
                     {
                         //por cada usertype alternativo combinamos cada uno de los permisos del usertype principal si ese permiso ya se tiene habilitado (es decir en true) se queda igual si no se agrega lo que tenga el alternativo
