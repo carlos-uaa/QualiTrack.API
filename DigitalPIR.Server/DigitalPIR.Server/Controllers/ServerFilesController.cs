@@ -1,9 +1,11 @@
 ﻿using DigitalPIR.Server.Configurations;
 using DigitalPIR.Server.Models.PIR_Models;
+using FFMpegCore;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using System.Diagnostics;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -207,6 +209,45 @@ namespace DigitalPIR.Server.Controllers
             catch (Exception ex)
             {
                 return StatusCode(500, $"Error procesando el video: {ex.Message} \n Inner Exception: {ex.InnerException}");
+            }
+        }
+
+        [HttpGet("PirVideoThumbnail")]
+        public async Task<string> GetVideoThumbnail([FromQuery] string path)
+        {
+            try
+            {
+                // Ruta real en el servidor externo
+                string fullPath = Path.Combine(_appSettings.FilePath, "Resources", path);
+
+                if (!System.IO.File.Exists(fullPath))
+                    return null;
+
+                // Generar thumbnail temporal
+                string tempFolder = FFMpegCore.GlobalFFOptions.Current.TemporaryFilesFolder;
+                string thumbPath = Path.Combine(tempFolder, $"{Guid.NewGuid()}.jpg");
+
+                // 🧠 Generar thumbnail con FFMpegCore
+                await FFMpegArguments
+                    .FromFileInput(fullPath)
+                    .OutputToFile(thumbPath, overwrite: true, options => options
+                        .Seek(TimeSpan.FromSeconds(0.1))   // segundo 1
+                        .WithFrameOutputCount(1)
+                    )
+                    .ProcessAsynchronously();
+
+                var info = new FileInfo(thumbPath);
+                Console.WriteLine($"Thumbnail size: {info.Length} bytes");
+
+                // Convertir a base64
+                var bytes = await System.IO.File.ReadAllBytesAsync(thumbPath);
+                System.IO.File.Delete(thumbPath); // borra el archivo temporal
+                return $"data:image/jpeg;base64,{Convert.ToBase64String(bytes)}";
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error generando thumbnail: {ex.Message}");
+                return null;
             }
         }
 

@@ -3,10 +3,12 @@ using DigitalPIR.Server.Models.PIR_Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.Options;
+using System.Diagnostics;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using static Org.BouncyCastle.Math.EC.ECCurve;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -118,6 +120,34 @@ namespace DigitalPIR.Server.Controllers
             catch (Exception ex)
             {
                 return BadRequest("Error al obtener el video: " + ex.Message + "Inner: " + ex.InnerException);
+            }
+        }
+
+        [HttpGet("PirVideoThumbnail")]
+        public async Task<IActionResult> GetVideoThumbnail([FromQuery] string path)
+        {
+            try
+            {
+                var url = $"ServerFiles/PirVideoThumbnail?path={Uri.EscapeDataString(path)}";
+                var response = await _httpClient.GetAsync(url);
+
+                if (!response.IsSuccessStatusCode)
+                    return BadRequest("No se pudo obtener el thumbnail desde el servidor externo.");
+
+                var base64 = await response.Content.ReadAsStringAsync();
+                if (string.IsNullOrEmpty(base64))
+                    return NotFound();
+
+                var commaIndex = base64.IndexOf(",");
+                if (commaIndex >= 0)
+                    base64 = base64.Substring(commaIndex + 1);
+
+                var bytes = Convert.FromBase64String(base64);
+                return File(bytes, "image/jpeg");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error al obtener thumbnail: {ex.Message}");
             }
         }
 
