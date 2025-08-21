@@ -26,5 +26,6 @@
         public string? Shop { get; set; }
 
         public bool IsActive { get; set; } = true;
+        public int SupplierStaffID { get; set; }
     }
 }
