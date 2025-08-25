@@ -1870,7 +1870,10 @@ namespace DigitalPIR.Server.Controllers
                                     //de existir el usuario simplemente creamos la relacion con el partmaster
                                     else
                                     {
-
+                                        //validamos que si viene el GUID asignarlo
+                                        if (!row.Cell(7).IsEmpty())
+                                            Column.ID = Guid.Parse(row.Cell(7).Value.ToString());
+                                            await context.SaveChangesAsync();
                                         //agregamos las relaciones del usuario con partmaster
                                         if (!row.Cell(8).IsEmpty())
                                         {
