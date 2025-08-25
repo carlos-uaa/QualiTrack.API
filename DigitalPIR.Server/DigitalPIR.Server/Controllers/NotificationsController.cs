@@ -617,7 +617,7 @@ namespace DigitalPIR.Server.Controllers
                     {
                         target = $"({PartSentRelation.ControlNumber})";
                     }
-                    NotiMessage = $"The PIR {target} related parts have been shiped, you can check details in the DigitalPIR system" + messageForPlant; break;
+                    NotiMessage = $"The PIR {target} related parts have been shipped, you can check details in the DigitalPIR system" + messageForPlant; break;
                 case "StaffChanged":
                     PIR StaffChangedRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
                     if (StaffChangedRelation != null && !StaffChangedRelation.ControlNumber.IsNullOrEmpty())
@@ -658,13 +658,13 @@ namespace DigitalPIR.Server.Controllers
                     }
                     NotiMessage = $"The General {_noti.MadeBy} reviewed your PIR Rejection in the PIR {target} and concluded that the rejection is valid. The PIR was canceled & no more actions are needed for it. You can check the details in the DigitalPIR system" + messageForPlant; break;
 
-                case "PIRCompleated":
+                case "PIRCompleted":
                     PIR completedRealtion = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
                     if (completedRealtion != null && !completedRealtion.ControlNumber.IsNullOrEmpty())
                     {
                         target = $"({completedRealtion.ControlNumber})";
                     }
-                    NotiMessage = $"The PIR {target} has been marked as compleated, you can check details in the DigitalPIR system" + messageForPlant; break;
+                    NotiMessage = $"The PIR {target} has been marked as completed, you can check details in the DigitalPIR system" + messageForPlant; break;
                 case "PIRClosed":
                     NotiMessage = $"{_noti.Message}, you can check details in the DigitalPIR system" + messageForPlant; break;
 
@@ -837,7 +837,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             target = $"({PartSentRelation.ControlNumber})";
                         }
-                        NotiMessage = $"The PIR {target} related parts have been shiped, you can check details in the DigitalPIR system" + messageForPlant; break;
+                        NotiMessage = $"The PIR {target} related parts have been shipped, you can check details in the DigitalPIR system" + messageForPlant; break;
                     case "StaffChanged":
                         PIR StaffChangedRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
                         if (StaffChangedRelation != null)
@@ -877,13 +877,13 @@ namespace DigitalPIR.Server.Controllers
                             target = $"({PIRRejectionConfirmedRelation.ControlNumber})";
                         }
                         NotiMessage = $"The General {template.notification.MadeBy} reviewed your PIR Rejection in the PIR {target} and concluded that the rejection is valid. The PIR was canceled & no more actions are needed for it. You can check the details in the DigitalPIR system" + messageForPlant; break;
-                    case "PIRCompleated":
+                    case "PIRCompleted":
                         PIR completedRealtion = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
                         if (completedRealtion != null && !completedRealtion.ControlNumber.IsNullOrEmpty())
                         {
                             target = $"({completedRealtion.ControlNumber})";
                         }
-                        NotiMessage = $"The PIR {target} has been marked as compleated, you can check details in the DigitalPIR system" + messageForPlant; break;
+                        NotiMessage = $"The PIR {target} has been marked as completed, you can check details in the DigitalPIR system" + messageForPlant; break;
                     case "PIRClosed":
                         NotiMessage = $"{template.notification.Message}, you can check details in the DigitalPIR system" + messageForPlant; break;
                     default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {template.notification.MadeBy}" + messageForPlant; break;
