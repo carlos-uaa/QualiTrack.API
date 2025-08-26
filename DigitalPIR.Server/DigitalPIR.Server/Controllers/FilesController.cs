@@ -1350,8 +1350,8 @@ namespace DigitalPIR.Server.Controllers
 
                                 if (!row.Cell(format_cols.Staff_Col).IsEmpty())
                                 { 
-                                    var StaffText = row.Cell(format_cols.Staff_Col).Value.ToString().Trim();
-                                    DbbContentDto user = users.FirstOrDefault(e => e.Text == StaffText);
+                                    var StaffText = row.Cell(format_cols.Staff_Col).Value.ToString().Trim().ToLower();
+                                    DbbContentDto user = users.FirstOrDefault(e => e.Text.ToLower().Trim() == StaffText);
                                     if (user == null)
                                     {
                                         var sta = new Models.Users
