@@ -70,10 +70,50 @@ namespace DigitalPIR.Server.Controllers
 
         [EnableCors]
         [HttpPost]
-        public async Task<ActionResult<string[]>> UploadFiles([FromForm] PostDataDto request)
+        public async Task<ActionResult<ServiceResponse<UploadPartsResponse>>> UploadFiles([FromForm] PostDataDto request)
         {
+            ServiceResponse<UploadPartsResponse> response = new ServiceResponse<UploadPartsResponse>();
+            if (request.Files == null)
+            {
+                response.Message = "No files uploaded.";
+                response.Success = false;
+                return BadRequest(response);
+            }
+            if (request.CompanyId == 0)
+            {
+                response.Message = "Company ID is required.";
+                response.Success = false;
+                return BadRequest(response);
+            }
+            if (request.Files.Length==0)
+            {
+                response.Message = "One or more files are empty.";
+                response.Success = false;
+                return BadRequest(response);
+            }
+            if (!request.Files.FileName.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
+            {
+                response.Message = "All files must be in .xlsx format.";
+                response.Success = false;
+                return BadRequest(response);
+            }
+
+            //validamos si todas las columnas requeridas estan en el excel
+           var responseValidateColumns = await ValidateFormatFile(request.Files);
+            if(responseValidateColumns.Count > 0)
+            {
+                response.Data = new UploadPartsResponse
+                {
+                    Success = false,
+                    NotFoundColumns = responseValidateColumns
+                };
+                response.Message = " Not Found Some Columns (Invalid Format)";
+                response.Success = false;
+                return BadRequest(response);
+            }
+
             company = await context.Companies.Include(e => e.Flags).FirstOrDefaultAsync(p => p.CompanyID == request.CompanyId);
-            string[] uploadedFiles = new string[request.Files.Count];
+            //string[] uploadedFiles = new string[request.Files.Count];
             List<PartsDto> dtTable;
 
             this.AllUsers = await context.Users.Where(p => p.IsActive).AsNoTracking().ToListAsync();
@@ -86,56 +126,71 @@ namespace DigitalPIR.Server.Controllers
             this.plants = AllPlants.Select(p => new DbbContentDto { ID = p.PlantID, Text = p.Code }).ToList();
             this.suppliers = AllSuppliers.Select(p => new DbbContentDto { ID = p.SupplierID, Text = p.SupplierNumber }).ToList();
 
-            foreach (var file in request.Files)
-            {
-                dtTable = await GetDataTableFromExcel(file);
+            var file = request.Files;
+            //creamos la tabla de partes que ya contiene el resumen
+            var responseRegisters = await GetDataTableFromExcel(file);
+            var resumen = responseRegisters.Resume;
+            dtTable = responseRegisters.Parts;
                 int counter = 0;
-                int updated = 0;
-                int added = 0;
+              //  int updated = 0;
+               // int added = 0;
 
                 foreach (var row in dtTable)
                 {
 
                     PartMaster _part = await context.PartsMaster.FirstOrDefaultAsync(p => p.PartNumber == row.PartNumber) ?? new PartMaster();
 
-                    _part.PartNumber = row.PartNumber;
-                    _part.AditionalPartNumber = row.AditionalPartNumber;
-                    _part.PartDescription = row.PartDescription;
-                    _part.IsActive = true;
-
+                     _part.PartNumber = row.PartNumber;
+                     _part.AditionalPartNumber = row.AditionalPartNumber;
+                     _part.Model = await context.VehicleModels.FirstOrDefaultAsync(m => m.ModelID == row.ModelID);
+                     _part.CompasStaff = await context.Users.FirstOrDefaultAsync(u => u.UserID == row.StaffUserID);
+                     _part.PartDescription = row.PartDescription;
+                     _part.SupplierInfo = await context.Suppliers.FirstOrDefaultAsync(s => s.SupplierID == row.SupplierInfoID);
+                     _part.IsActive = true;
                     _part.Company = company;
-                    _part.CompasStaff = await context.Users.FirstOrDefaultAsync(u => u.UserID == row.StaffUserID);
-                    if (row.MotherCompanyStaffUserID != null && company.Flags.UsesMotherCompanyStaff)
+                //agregamos la relacion con el supplier staff
+                if (row.SupplierStaffID != 0)
+                {
+                    _part.SupplierStaff = await context.Users.FirstOrDefaultAsync(u => u.UserID == row.SupplierStaffID);
+                }
+                else
+                {
+                    _part.SupplierStaff = null;
+                }
+                
+                if (row.MotherCompanyStaffUserID != null && company.Flags.UsesMotherCompanyStaff)
                     {
                         _part.MotherCompanyStaff = await context.Users.FirstOrDefaultAsync(u => u.UserID == row.MotherCompanyStaffUserID);
                     }
-                    _part.Model = await context.VehicleModels.FirstOrDefaultAsync(m => m.ModelID == row.ModelID);
+                   
                     if (row.PlantID != null)
                     {
                         _part.Plant = await context.Plants.FirstOrDefaultAsync(p => p.PlantID == row.PlantID);
                     }
-                    _part.SupplierInfo = await context.Suppliers.FirstOrDefaultAsync(s => s.SupplierID == row.SupplierInfoID);
+                   
 
                     if (_part.PartID != 0)
                     {
                         context.Update(_part);
-                        updated++;
+                    resumen.TotalUpdatedParts++;
+                    //updated++;
                     }
                     else
                     {
                         context.Add(_part);
-                        added++;
-                    }
+                    resumen.TotalInsertedParts++;
+                    // added++;
+                }
                         
 
                     counter++;
                     Console.WriteLine(counter);
 
-                }
+                
                 await context.SaveChangesAsync();
-                Console.WriteLine($"Parts Added: {added}");
-                Console.WriteLine($"Parts Updated: {updated}");
-                Console.WriteLine($"Total Parts: {updated}");
+              //  Console.WriteLine($"Parts Added: {added}");
+              //  Console.WriteLine($"Parts Updated: {updated}");
+              //  Console.WriteLine($"Total Parts: {updated}");
             }
 
             this.users = null;
@@ -143,7 +198,12 @@ namespace DigitalPIR.Server.Controllers
             this.plants = null;
             this.suppliers = null;
 
-            return Ok(uploadedFiles);
+            resumen.Success = true;
+            response.Data = resumen;
+            response.Success = true;
+            response.Message = "Files processed successfully.";
+
+            return Ok(response);
         }
 
         [HttpPost("UploadUsers")]
@@ -1099,11 +1159,108 @@ namespace DigitalPIR.Server.Controllers
             #endregion
         }
 
-
-        protected async Task<List<PartsDto>> GetDataTableFromExcel(IFormFile file)
+        protected async Task<List<ColumnsNotFoundDto>> ValidateFormatFile(IFormFile file)
         {
+            //este metodo funciona para validar que las columnas del excel sean correctas
+            List<ColumnsNotFoundDto> notFound = new List<ColumnsNotFoundDto>();
+            Regex MoCoPartNumber = new Regex(".+\\ Part Number");
+            Regex MoCoStaff = new Regex(".+\\ Staff");
+            using (Stream memStream = new MemoryStream())
+            {
+                await file.OpenReadStream().CopyToAsync(memStream);
+                using(XLWorkbook workbook = new XLWorkbook(memStream))
+                {
+                    var row = workbook.Worksheet(1).Row(1);
+                    
+                            int i = 1;
+                            bool IncCounterflag;
+                            //Columns.Clear();
+                            foreach (IXLCell cell in row.Cells())
+                            {
+                                IncCounterflag = true;
+                                //Columns.Add(cell.Value.ToString());
+                                switch (cell.Value.ToString())
+                                {
+                                    case "Part Number":
+                                        format_cols.PartNumber_Col = i;
+                                        break;
+                                    case "Model":
+                                        format_cols.Model_Col = i;
+                                        break;
+                                    case "Staff":
+                                        format_cols.Staff_Col = i;
+                                        break;
+                                    case "Item Description":
+                                        format_cols.ItemDescription_Col = i;
+                                        break;
+                                    case "Supplier ID":
+                                        format_cols.SupplierNumber_Col = i;
+                                        break;
+                                    case "Supplier Country Code":
+                                        format_cols.SupplierCountryCode_Col = i;
+                                        break;
+                                    case "Supplier Name":
+                                        format_cols.SupplierName_Col = i;
+                                        break;
+                                    case "Plant":
+                                        format_cols.Plant_Col = i;
+                                        break;
+                                    case "Shop":
+                                        format_cols.Shop_Col = i;
+                                        break;
+                                case "SupplierStaff":
+                                        format_cols.SupplierStaff_Col = i;
+                                        break;
+                            case var match when MoCoPartNumber.IsMatch(match):
+                                        format_cols.MotherCopmanyPartNumber_Col = i;
+                                        break;
+                                    case var match when MoCoStaff.IsMatch(match):
+                                        format_cols.MotherCompanyStaff_Col = i;
+                                        break;
+                                    default:
+                                        IncCounterflag = false;
+                                        break;
+                                }
+                                if (IncCounterflag)
+                                    i++;
+                            }
+                            if (format_cols.PartNumber_Col == 0)
+                                notFound.Add(new ColumnsNotFoundDto { ColumnName = "Part Number", Description = "This column is required" });
+                            if(format_cols.MotherCopmanyPartNumber_Col == 0)
+                                notFound.Add(new ColumnsNotFoundDto { ColumnName = "Mother Company Part Number", Description = "This column is required" });
+                            if (format_cols.Model_Col == 0)
+                                notFound.Add(new ColumnsNotFoundDto { ColumnName = "Model", Description = "This column is required" });
+                            if (format_cols.Staff_Col == 0)
+                                notFound.Add(new ColumnsNotFoundDto { ColumnName = "Staff", Description = "This column is required" });
+                            if (format_cols.ItemDescription_Col == 0)
+                                notFound.Add(new ColumnsNotFoundDto { ColumnName = "Item Description", Description = "This column is required" });
+                            if (format_cols.SupplierNumber_Col == 0)
+                                notFound.Add(new ColumnsNotFoundDto { ColumnName = "Supplier ID", Description = "This column is required" });
+                            if (format_cols.SupplierCountryCode_Col == 0)
+                                notFound.Add(new ColumnsNotFoundDto { ColumnName = "Supplier Country Code", Description = "This column is required" });
+                            if (format_cols.SupplierName_Col == 0)
+                                notFound.Add(new ColumnsNotFoundDto { ColumnName = "Supplier Name", Description = "This column is required" });
+                            if (format_cols.Plant_Col == 0)
+                                notFound.Add(new ColumnsNotFoundDto { ColumnName = "Plant", Description = "This column is required" });
+                            if(format_cols.MotherCompanyStaff_Col == 0)
+                                notFound.Add(new ColumnsNotFoundDto { ColumnName = "Mother Company Staff", Description = "This column is required" });
+                            if(format_cols.SupplierStaff_Col == 0)
+                                notFound.Add(new ColumnsNotFoundDto { ColumnName = "SupplierStaff", Description = "This column is required" });
+                }
+                    }
+            return notFound;
+
+        }
+        protected async Task<PartsDtoResponse> GetDataTableFromExcel(IFormFile file)
+        {
+            PartsDtoResponse response = new PartsDtoResponse();
+            //objeto que contiene el resumen de los registros
+            var resumeParts = new UploadPartsResponse();
             List<PartsDto> dtTable = new List<PartsDto>();
+            
             PartsDto Columns;
+           
+           
 
 
             using (Stream memStream = new MemoryStream())
@@ -1160,6 +1317,9 @@ namespace DigitalPIR.Server.Controllers
                                     case "Shop":
                                         format_cols.Shop_Col = i;
                                         break;
+                                    case "SupplierStaff":
+                                        format_cols.SupplierStaff_Col = i;
+                                        break;      
                                     case var match when MoCoPartNumber.IsMatch(match):
                                         format_cols.MotherCopmanyPartNumber_Col = i;
                                         break;
@@ -1208,6 +1368,8 @@ namespace DigitalPIR.Server.Controllers
                                         AllUsers.Add(sta);
                                         Columns.StaffUserID = sta.UserID;
                                         users.Add(new DbbContentDto { ID = sta.UserID, Text = sta.DisplayName });
+                                        //sumamos el contador de usuarios
+                                        resumeParts.TotalCreatedUsers++;
                                     }
                                     else
                                     {
@@ -1239,6 +1401,8 @@ namespace DigitalPIR.Server.Controllers
                                             AllUsers.Add(muta);
                                             Columns.MotherCompanyStaffUserID = muta.UserID;
                                             users.Add(new DbbContentDto { ID = muta.UserID, Text = muta.DisplayName });
+                                            //sumamos el contador de usuarios
+                                            resumeParts.TotalCreatedUsers++;
                                         }
                                         else
                                         {
@@ -1271,6 +1435,8 @@ namespace DigitalPIR.Server.Controllers
                                         AllModels.Add(mta);
                                         Columns.ModelID = mta.ModelID;
                                         models.Add(new DbbContentDto { ID = mta.ModelID, Text = mta.Code });
+                                        //sumamos el contador de modelos
+                                        resumeParts.TotalCreatedModels++;
 
                                     }
                                     else
@@ -1297,6 +1463,8 @@ namespace DigitalPIR.Server.Controllers
                                         AllPlants.Add(pta);
                                         Columns.PlantID = pta.PlantID;
                                         plants.Add(new DbbContentDto { ID = pta.PlantID, Text = pta.Code });
+                                        //sumamos el contador de plantas
+                                        resumeParts.TotalCreatedPlants++;
                                     }
                                     else
                                     {
@@ -1322,10 +1490,27 @@ namespace DigitalPIR.Server.Controllers
                                         AllSuppliers.Add(sta);
                                         Columns.SupplierInfoID = sta.SupplierID;
                                         suppliers.Add(new DbbContentDto { ID = sta.SupplierID, Text = sta.SupplierNumber });
+                                        //sumamos el contador de proveedores
+                                        resumeParts.TotalCreatedSuppliers++;
                                     }
                                     else
                                     {
                                         Columns.SupplierInfoID = supplier.ID;
+                                    }
+                                }
+
+                                if(!row.Cell(format_cols.SupplierStaff_Col).IsEmpty())
+                                {
+                                    var SupStaffText = row.Cell(format_cols.SupplierStaff_Col).Value.ToString().Trim();
+                                    DbbContentDto user = users.FirstOrDefault(e => e.Text == SupStaffText);
+                                    if (user == null)
+                                    {
+                                        //si no existe el usuario solo agregamos al resumen que el usuario no existe
+                                        resumeParts.TotalSupplierStaffNotFound++;
+                                    }
+                                    else
+                                    {
+                                        Columns.SupplierStaffID = user.ID;
                                     }
                                 }
 
@@ -1336,7 +1521,10 @@ namespace DigitalPIR.Server.Controllers
                     }
                 }
             }
-            return dtTable;
+            //hacemos nuestro resumen de los registros y lo devolvemos junto con la tabla de registros
+            response.Parts = dtTable;
+            response.Resume = resumeParts;
+            return response;
         }
 
         protected async Task GetDataForUsers(IFormFile file)
@@ -1682,7 +1870,10 @@ namespace DigitalPIR.Server.Controllers
                                     //de existir el usuario simplemente creamos la relacion con el partmaster
                                     else
                                     {
-
+                                        //validamos que si viene el GUID asignarlo
+                                        if (!row.Cell(7).IsEmpty())
+                                            Column.ID = Guid.Parse(row.Cell(7).Value.ToString());
+                                            await context.SaveChangesAsync();
                                         //agregamos las relaciones del usuario con partmaster
                                         if (!row.Cell(8).IsEmpty())
                                         {
@@ -1862,6 +2053,8 @@ namespace DigitalPIR.Server.Controllers
         }
     }
    
+
+  
     public class DbbContentDto
     {
         public int ID { get; set; }
@@ -1870,7 +2063,7 @@ namespace DigitalPIR.Server.Controllers
 
     public class PostDataDto
     {
-        public List<IFormFile> Files { get; set; }
+        public IFormFile Files { get; set; }
         public int CompanyId { get; set; }
     }
 
@@ -1894,5 +2087,6 @@ namespace DigitalPIR.Server.Controllers
         public int SupplierCountryCode_Col { get; set; }
         public int Plant_Col { get; set; }
         public int Shop_Col { get; set; }
+        public int SupplierStaff_Col { get; set; }
     }
 }
