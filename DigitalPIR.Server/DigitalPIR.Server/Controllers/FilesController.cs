@@ -1833,11 +1833,27 @@ namespace DigitalPIR.Server.Controllers
                                         //agregamos las relaciones del usuario con partmaster
                                         if (!row.Cell(8).IsEmpty())
                                         {
+                                            var partMasterV = new PartMaster();
+                                         
 
-                                            var partMasterV = await context.PartsMaster.Include(p => p.SupplierInfo).FirstOrDefaultAsync(p => p.PartNumber == row.Cell(8).Value.ToString() || p.AditionalPartNumber==row.Cell(8).Value.ToString());
+
+                                             partMasterV = await context.PartsMaster.Include(p => p.SupplierInfo).FirstOrDefaultAsync(p => p.PartNumber.Trim() == row.Cell(8).Value.ToString().Trim() || p.AditionalPartNumber.Trim()==row.Cell(8).Value.ToString().Trim());
+
+                                            if(partMasterV==null)
+                                            {
+                                                var parte = row.Cell(8).Value.ToString().Trim();
+                                                // validamos que la parte venga con espacios o no
+                                                var parteSplit = Regex.Split(parte.Trim(), @"\s+");
 
 
-                                            if (partMasterV != null)
+                                                partMasterV = await context.PartsMaster.Include(p => p.SupplierInfo).Where(p => p.PartNumber.Contains(parteSplit[0]) && p.PartNumber.Contains(parteSplit[1])).FirstOrDefaultAsync();
+                                                if(partMasterV == null || partMasterV.PartID==0)
+                                                {
+                                                    partMasterV = await context.PartsMaster.Include(p => p.SupplierInfo).Where(p => p.AditionalPartNumber.Contains(parteSplit[0]) && p.AditionalPartNumber.Contains(parteSplit[1])).FirstOrDefaultAsync();
+                                                }
+                                            }
+
+                                            if (partMasterV != null || partMasterV.PartID!=0 )
                                             {
                                                 if (partMasterV.SupplierInfo != null)
                                                 {
@@ -1877,9 +1893,23 @@ namespace DigitalPIR.Server.Controllers
                                         //agregamos las relaciones del usuario con partmaster
                                         if (!row.Cell(8).IsEmpty())
                                         {
-                                           
-                                            var partMasterV = await context.PartsMaster.Include(p => p.SupplierInfo).FirstOrDefaultAsync(p => p.PartNumber == row.Cell(8).Value.ToString() || p.AditionalPartNumber == row.Cell(8).Value.ToString());
-                                            
+                                          
+                                           var partMasterV = new PartMaster();
+                                           partMasterV = await context.PartsMaster.Include(p => p.SupplierInfo).FirstOrDefaultAsync(p => p.PartNumber.Trim() == row.Cell(8).Value.ToString().Trim() || p.AditionalPartNumber.Trim() == row.Cell(8).Value.ToString().Trim());
+
+                                            if (partMasterV == null)
+                                            {
+                                                var parte = row.Cell(8).Value.ToString().Trim();
+                                                // validamos que la parte venga con espacios o no
+                                                var parteSplit = Regex.Split(parte.Trim(), @"\s+");
+
+
+                                                partMasterV = await context.PartsMaster.Include(p => p.SupplierInfo).Where(p => p.PartNumber.Contains(parteSplit[0]) && p.PartNumber.Contains(parteSplit[1])).FirstOrDefaultAsync();
+                                                if (partMasterV == null || partMasterV.PartID == 0)
+                                                {
+                                                    partMasterV = await context.PartsMaster.Include(p => p.SupplierInfo).Where(p => p.AditionalPartNumber.Contains(parteSplit[0]) && p.AditionalPartNumber.Contains(parteSplit[1])).FirstOrDefaultAsync();
+                                                }
+                                            }
 
                                             if (partMasterV != null)
                                             {
