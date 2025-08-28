@@ -168,6 +168,72 @@ namespace DigitalPIR.Server.Controllers
             }
         }
 
+        //Endpoint de prueba de compresion Fuerte de video
+        [HttpPost("StrongCompressVideo")]
+        public IActionResult StrongCompressVideo([FromBody] string relativePath)
+        {
+            try
+            {
+                var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+                // Construir ruta completa
+                string fullPath = Path.Combine(_appSettings.FilePath, "Resources");
+                string inputPath = Path.Combine(fullPath, relativePath);
+
+                if (!System.IO.File.Exists(inputPath))
+                    return NotFound("El archivo original no existe.");
+
+                // Ruta de salida
+                string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + "_compressed.mp4";
+                string outputPath = Path.Combine(_appSettings.FilePath, "Tools\\FFMpeg\\Compressed", outputFileName);
+
+                // Crear carpeta de salida si no existe
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                var args = $"-i \"{inputPath}\" -c:v libx264 -preset ultrafast -crf 30 -c:a aac -b:a 64k \"{outputPath}\"";
+
+                // Comprimir usando FFMpegCore
+                FFMpegCore.FFMpegArguments
+                    .FromFileInput(inputPath)
+                    .OutputToFile(outputPath, overwrite: true, options => options
+                        .WithVideoCodec(FFMpegCore.Enums.VideoCodec.LibX264)
+                        .WithCustomArgument("-preset ultrafast")
+                        .WithCustomArgument("-crf 32")
+                        .WithCustomArgument("-b:a 64k")
+                        .WithCustomArgument("-vf scale=640:-2")
+                        .WithCustomArgument("-map_metadata -1")
+                        .WithCustomArgument("-g 90")
+                        .WithAudioCodec(FFMpegCore.Enums.AudioCodec.Aac)
+                        .WithFastStart()
+                    )
+                    .ProcessSynchronously();
+
+                stopwatch.Stop();
+
+                // Obtener tamaños
+                long originalSize = new FileInfo(inputPath).Length;
+                long compressedSize = new FileInfo(outputPath).Length;
+
+                // Retornar evidencia
+                return Ok(new
+                {
+                    Compressed = true,
+                    OriginalFile = inputPath,
+                    CompressedFile = outputPath,
+                    OriginalSizeMB = Math.Round(originalSize / 1024.0 / 1024.0, 2),
+                    CompressedSizeMB = Math.Round(compressedSize / 1024.0 / 1024.0, 2),
+                    TimeElapsedSeconds = Math.Round(stopwatch.Elapsed.TotalSeconds, 2)
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    Compressed = false,
+                    Error = ex.Message
+                });
+            }
+        }
+
         [HttpGet("PirVideo/{*path}")]
         public async Task<IActionResult> GetCompressedVideo(string path)
         {
@@ -191,7 +257,12 @@ namespace DigitalPIR.Server.Controllers
                     .FromFileInput(path)
                     .OutputToFile(outputPath, overwrite: true, options => options
                         .WithVideoCodec(FFMpegCore.Enums.VideoCodec.LibX264)
-                        .WithConstantRateFactor(28)
+                        .WithCustomArgument("-preset ultrafast")
+                        .WithCustomArgument("-crf 32")
+                        .WithCustomArgument("-b:a 64k")
+                        .WithCustomArgument("-vf scale=640:-2")
+                        .WithCustomArgument("-map_metadata -1")
+                        .WithCustomArgument("-g 90")
                         .WithAudioCodec(FFMpegCore.Enums.AudioCodec.Aac)
                         .WithFastStart()
                     )
