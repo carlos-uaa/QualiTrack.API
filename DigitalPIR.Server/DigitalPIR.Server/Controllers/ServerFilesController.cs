@@ -270,12 +270,12 @@ namespace DigitalPIR.Server.Controllers
 
                 // 🎯 Retornar archivo comprimido
                 var contentType = "video/mp4";
-                var fileBytes = await System.IO.File.ReadAllBytesAsync(outputPath);
+                var stream = new FileStream(outputPath, FileMode.Open, FileAccess.Read, FileShare.Read);
 
                 // ⚠️ Eliminar el archivo después de servirlo
-                System.IO.File.Delete(outputPath);
+                //System.IO.File.Delete(outputPath);
 
-                return File(fileBytes, contentType, outputFileName, enableRangeProcessing:true);
+                return File(stream, contentType, outputFileName, enableRangeProcessing:true);
             }
             catch (Exception ex)
             {

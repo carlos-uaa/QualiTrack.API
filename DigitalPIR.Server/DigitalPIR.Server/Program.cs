@@ -10,6 +10,7 @@ using DigitalPIR.Server.Configurations;
 using Microsoft.Extensions.Options;
 using System.Configuration;
 using FFMpegCore;
+using System.Net.WebSockets;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -125,6 +126,67 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+// uso de websockets para mandar un video
+app.UseWebSockets();
+string serverPath = appSettings.DigitalPIRUrl.Replace("https://", "");
+//Endpoint WebSocket para enviar el video
+if(appSettings.Enviroment.IsSuppliersTarget)
+{
+    // Endpoint WebSocket para el cliente
+    app.Map("/ws/proxy", async context =>
+    {
+        // Obtiene el nombre del archivo desde la query string
+        var fileName = context.Request.Query["file"];
+
+        // Construye la URL del servidor A
+        var originUri = new Uri($"wss://{appSettings.DigitalPIRUrl.Replace("https://", "")}ws/video?file={fileName}");
+
+        // Acepta la conexión WebSocket del cliente
+        using var clientSocket = await context.WebSockets.AcceptWebSocketAsync();
+
+        // Crea un WebSocket cliente para conectarse al servidor A
+        using var originSocket = new ClientWebSocket();
+        await originSocket.ConnectAsync(originUri, CancellationToken.None);
+
+        var buffer = new byte[64 * 1024];
+
+        // Bucle para recibir fragmentos del servidor A y reenviarlos al cliente
+        while (originSocket.State == WebSocketState.Open)
+        {
+            var result = await originSocket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
+
+            // Reenvía el fragmento al cliente
+            await clientSocket.SendAsync(new ArraySegment<byte>(buffer, 0, result.Count), WebSocketMessageType.Binary, result.EndOfMessage, CancellationToken.None);
+
+            // Si el servidor A envía un mensaje vacío, se termina la transmisión
+            if (result.EndOfMessage && result.Count == 0)
+                break;
+        }
+    });
+}
+else
+{
+    app.Map("/ws/video", async context =>
+    {
+        // Obtiene el nombre del archivo desde la query string (?file=sample.mp4)
+        var fileName = context.Request.Query["file"];
+        var path = Path.Combine($"{appSettings.FilePath}\\Resources", fileName);
+
+        // Verifica si el archivo existe
+        if (!File.Exists(path))
+        {
+            context.Response.StatusCode = 404;
+            return;
+        }
+
+        // Acepta la conexión WebSocket
+        using var webSocket = await context.WebSockets.AcceptWebSocketAsync();
+
+        // Envía el video por fragmentos
+        await SendVideoChunksAsync(webSocket, path);
+    });
+}
+
 app.UseCors();
 
 app.UseStaticFiles();
@@ -140,3 +202,24 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+//Metodo que envia el video en fragmentos Sin Proxy
+async Task SendVideoChunksAsync(WebSocket socket, string filePath)
+{
+    const int bufferSize = 64 * 1024; // Tamaño de cada fragmento (64KB)
+    byte[] buffer = new byte[bufferSize];
+
+    using var stream = File.OpenRead(filePath);
+    int bytesRead;
+
+    while ((bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+    {
+        var segment = new ArraySegment<byte>(buffer, 0, bytesRead);
+
+        // Envía el fragmento al cliente
+        await socket.SendAsync(segment, WebSocketMessageType.Binary, endOfMessage: true, CancellationToken.None);
+    }
+
+    // Envía un mensaje vacío para indicar fin de transmisión
+    await socket.SendAsync(ArraySegment<byte>.Empty, WebSocketMessageType.Binary, endOfMessage: true, CancellationToken.None);
+}

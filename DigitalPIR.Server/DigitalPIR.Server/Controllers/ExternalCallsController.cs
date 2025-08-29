@@ -107,6 +107,11 @@ namespace DigitalPIR.Server.Controllers
 
                 var url = $"ServerFiles/PirVideo/{absolutPath}";
                 var request = new HttpRequestMessage(HttpMethod.Get, url);
+
+                // Reenviar el header Range si existe
+                if (Request.Headers.ContainsKey("Range"))
+                    request.Headers.Range = RangeHeaderValue.Parse(Request.Headers["Range"]);
+
                 var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
 
                 if (!response.IsSuccessStatusCode)
@@ -115,7 +120,23 @@ namespace DigitalPIR.Server.Controllers
                 var stream = await response.Content.ReadAsStreamAsync();
                 var contentType = GetVideoType(path);
 
-                return File(stream, contentType, enableRangeProcessing: true);
+                // Copiar headers importantes
+                foreach (var header in response.Content.Headers)
+                    Response.Headers[header.Key] = string.Join(",", header.Value);
+
+                if (response.Content.Headers.Contains("Content-Range"))
+                {
+                    var contentRange = response.Content.Headers.GetValues("Content-Range").FirstOrDefault();
+                    Response.Headers.TryAdd("Content-Range", contentRange);
+                }
+
+                if (response.Headers.Contains("Accept-Ranges"))
+                {
+                    var acceptRanges = response.Headers.GetValues("Accept-Ranges").FirstOrDefault();
+                    Response.Headers.TryAdd("Accept-Ranges", acceptRanges);
+                }
+
+                return File(stream, "video/mp4", enableRangeProcessing: true);
             }
             catch (Exception ex)
             {
