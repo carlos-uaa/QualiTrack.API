@@ -139,29 +139,59 @@ if(appSettings.Enviroment.IsSuppliersTarget)
         var fileName = context.Request.Query["file"];
 
         // Construye la URL del servidor A
-        var originUri = new Uri($"wss://{appSettings.DigitalPIRUrl.Replace("https://", "")}ws/video?file={fileName}");
+        var originUri = new Uri($"wss://{appSettings.DigitalPIRUrl.Replace("https://", "")}ws/video?file={fileName}"); //checar como recibe fileName para poder hacer el split del directorio y nombre del video
 
         // Acepta la conexión WebSocket del cliente
         using var clientSocket = await context.WebSockets.AcceptWebSocketAsync();
 
-        // Crea un WebSocket cliente para conectarse al servidor A
-        using var originSocket = new ClientWebSocket();
-        await originSocket.ConnectAsync(originUri, CancellationToken.None);
+        // Ruta de la carpeta temporal para guardar los videos
+        fileName.ToString();
+        var fileDirectory = fileName.ToString().Split('/')[0];
+        var folderPath = Path.Combine("D:\\DigitalPIR_Files_Temp", fileDirectory);
 
-        var buffer = new byte[64 * 1024];
-
-        // Bucle para recibir fragmentos del servidor A y reenviarlos al cliente
-        while (originSocket.State == WebSocketState.Open)
+        //validamos si el video existe junto con su carpeta
+        if (File.Exists(Path.Combine(folderPath, fileName.ToString().Split('/')[1])))
         {
-            var result = await originSocket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
-
-            // Reenvía el fragmento al cliente
-            await clientSocket.SendAsync(new ArraySegment<byte>(buffer, 0, result.Count), WebSocketMessageType.Binary, result.EndOfMessage, CancellationToken.None);
-
-            // Si el servidor A envía un mensaje vacío, se termina la transmisión
-            if (result.EndOfMessage && result.Count == 0)
-                break;
+            //si el video existe mandamos el video al cliente mediante chunks
+            // Envía el video por fragmentos
+            await SendVideoChunksAsync(clientSocket, Path.Combine(folderPath, fileName.ToString().Split('/')[1]));
+            await clientSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Video sent", CancellationToken.None);
         }
+        else
+        {
+            //validamos que exista la carpeta si no la creamos
+            if (!Directory.Exists(folderPath))
+            {
+                Directory.CreateDirectory(folderPath);
+            }
+
+            //si no existe el video lo recibimos del servidor A y lo guardamos en la carpeta temporal
+            // Crea un WebSocket cliente para conectarse al servidor A
+            using var originSocket = new ClientWebSocket();
+            await originSocket.ConnectAsync(originUri, CancellationToken.None);
+
+            var buffer = new byte[64 * 1024];
+            // Abre el archivo para escritura binaria
+            await using var fileStream = new FileStream(Path.Combine(folderPath, fileName.ToString().Split('/')[1]), FileMode.Create, FileAccess.Write, FileShare.None);
+
+            while (originSocket.State == WebSocketState.Open)
+            {
+                var result = await originSocket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
+
+                // Escribe el fragmento recibido en el archivo
+                await fileStream.WriteAsync(buffer.AsMemory(0, result.Count), CancellationToken.None);
+
+                if (result.EndOfMessage && result.Count == 0)
+                    break;
+            }
+            fileStream.Close();
+            // Envía el video por fragmentos al cliente
+            await SendVideoChunksAsync(clientSocket, Path.Combine(folderPath, fileName.ToString().Split('/')[1]));
+            await clientSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Video sent", CancellationToken.None);
+            await originSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Done", CancellationToken.None);
+
+        }
+
     });
 }
 else
@@ -171,6 +201,9 @@ else
         // Obtiene el nombre del archivo desde la query string (?file=sample.mp4)
         var fileName = context.Request.Query["file"];
         var path = Path.Combine($"{appSettings.FilePath}\\Resources", fileName);
+        string outputPath = string.Empty;
+        // Acepta la conexión WebSocket
+        using var webSocket = await context.WebSockets.AcceptWebSocketAsync();
 
         // Verifica si el archivo existe
         if (!File.Exists(path))
@@ -178,12 +211,50 @@ else
             context.Response.StatusCode = 404;
             return;
         }
+        else
+        {
+           
+            string outputFileName = Path.GetFileNameWithoutExtension(path) + "_compressed.mp4";
+            outputPath = Path.Combine("C:\\", "Tools\\FFMpeg\\Compressed", outputFileName);//cambiar C:\\Tools\\FFMpeg\\Compressed por la ruta que debe ser 
+            //validamos si el archivo comprimido ya existe para no volver a comprimirlo
+            if (File.Exists(outputPath))
+            {
 
-        // Acepta la conexión WebSocket
-        using var webSocket = await context.WebSockets.AcceptWebSocketAsync();
+                // Envía el video por fragmentos
+                await SendVideoChunksAsync(webSocket, outputPath);
+                await webSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Done", CancellationToken.None);
+                //return;
+            }
+            else
+            {
+                var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+                // Ruta de salida
 
-        // Envía el video por fragmentos
-        await SendVideoChunksAsync(webSocket, path);
+                // Crear carpeta de salida si no existe
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                // Comprimir usando FFMpegCore
+                FFMpegCore.FFMpegArguments
+                    .FromFileInput(path)
+                    .OutputToFile(outputPath, overwrite: true, options => options
+                        .WithVideoCodec(FFMpegCore.Enums.VideoCodec.LibX264)
+                        .WithConstantRateFactor(28)
+                        .WithAudioCodec(FFMpegCore.Enums.AudioCodec.Aac)
+                        .WithFastStart()
+                    )
+                    .NotifyOnProgress(progress => Console.WriteLine($"Progreso: {progress}"))
+
+                    .ProcessSynchronously();
+
+                stopwatch.Stop();
+            }
+
+
+
+            // Envía el video por fragmentos
+            await SendVideoChunksAsync(webSocket, outputPath);
+            await webSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Done", CancellationToken.None);
+        }
     });
 }
 
