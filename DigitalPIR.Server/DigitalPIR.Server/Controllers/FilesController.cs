@@ -1969,8 +1969,6 @@ namespace DigitalPIR.Server.Controllers
                 return Ok(response);
             }
         }
-
-
         protected async Task<bool> UsersTypeAsignationsPartialInfo(PartMaster partMasterV, Models.Users Column,UploadResumeDto info)
         {
             //buscamos si existe un usertype ligado al supplier de la parte de no existir lo agregamos
@@ -2080,6 +2078,38 @@ namespace DigitalPIR.Server.Controllers
 
 
             return true;
+        }
+
+        [HttpDelete("DeleteTempVideos")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public ActionResult<ServiceResponse<bool>> DeleteTemporalVideos()
+        {
+            var response = new ServiceResponse<bool>();
+            try
+            {
+                var tempPath = "D:\\DigitalPIR_Files_Temp";
+                if (Directory.Exists(tempPath))
+                {
+                    var files = Directory.GetFiles(tempPath);
+                    foreach (var file in files)
+                    {
+                        System.IO.File.Delete(file);
+                    }
+                }
+                response.Data = true;
+                response.Success = true;
+                response.Message = "Temporary files deleted successfully.";
+                return Ok(response);
+
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message + ex.InnerException;
+                return StatusCode(500, response);
+
+            }
         }
     }
    
