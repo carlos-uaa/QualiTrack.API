@@ -11,6 +11,7 @@ using Microsoft.Extensions.Options;
 using System.Configuration;
 using FFMpegCore;
 using System.Net.WebSockets;
+using DigitalPIR.Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -77,6 +78,8 @@ builder.WebHost.ConfigureKestrel(serverOptions =>
     serverOptions.Limits.MaxRequestBodySize = 1073741824;
 });
 
+builder.Services.AddHttpClient();
+builder.Services.AddHostedService<DailyCleanupService>();
 
 builder.Services.AddDbContext<DatabaseContext>(options => {
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
@@ -128,7 +131,6 @@ if (app.Environment.IsDevelopment())
 
 // uso de websockets para mandar un video
 app.UseWebSockets();
-string serverPath = appSettings.DigitalPIRUrl.Replace("https://", "");
 //Endpoint WebSocket para enviar el video
 if(appSettings.Enviroment.IsSuppliersTarget)
 {
@@ -168,6 +170,7 @@ if(appSettings.Enviroment.IsSuppliersTarget)
             //si no existe el video lo recibimos del servidor A y lo guardamos en la carpeta temporal
             // Crea un WebSocket cliente para conectarse al servidor A
             using var originSocket = new ClientWebSocket();
+            originSocket.Options.RemoteCertificateValidationCallback = (sender, cert, chain, errors) => true;
             await originSocket.ConnectAsync(originUri, CancellationToken.None);
 
             var buffer = new byte[64 * 1024];
@@ -215,7 +218,7 @@ else
         {
            
             string outputFileName = Path.GetFileNameWithoutExtension(path) + "_compressed.mp4";
-            outputPath = Path.Combine("C:\\", "Tools\\FFMpeg\\Compressed", outputFileName);//cambiar C:\\Tools\\FFMpeg\\Compressed por la ruta que debe ser 
+            outputPath = Path.Combine(appSettings.FFMpegPath, "Temp", outputFileName);//cambiar C:\\Tools\\FFMpeg\\Compressed por la ruta que debe ser 
             //validamos si el archivo comprimido ya existe para no volver a comprimirlo
             if (File.Exists(outputPath))
             {
@@ -248,8 +251,6 @@ else
 
                 stopwatch.Stop();
             }
-
-
 
             // Envía el video por fragmentos
             await SendVideoChunksAsync(webSocket, outputPath);
