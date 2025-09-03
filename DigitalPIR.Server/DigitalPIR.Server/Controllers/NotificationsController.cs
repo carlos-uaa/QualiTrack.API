@@ -439,6 +439,20 @@ namespace DigitalPIR.Server.Controllers
                         target = $"({completedRealtion.ControlNumber})";
                     }
                     NotiMessage = $"The PIR {target} has been marked as completed, you can check details in the DigitalPIR system" + messageForPlant; break;
+                case "Scrap Process":
+                    PIR completedScrapRealtion = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    if (completedScrapRealtion != null && !completedScrapRealtion.ControlNumber.IsNullOrEmpty())
+                    {
+                        target = $"({completedScrapRealtion.ControlNumber})";
+                    }
+                    NotiMessage = $"The PIR {target} has completed the Scrap process succesfully, you can check details in the DigitalPIR system" + messageForPlant; break;
+                case "Scrap Process Started":
+                    PIR startedScrapRealtion = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    if (startedScrapRealtion != null && !startedScrapRealtion.ControlNumber.IsNullOrEmpty())
+                    {
+                        target = $"({startedScrapRealtion.ControlNumber})";
+                    }
+                    NotiMessage = $"The PIR {target} has begun the Scrap process, you can check details in the DigitalPIR system" + messageForPlant; break;
                 case "PIRClosed":
                     PIR closedRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
                     if (closedRelation != null && !closedRelation.ControlNumber.IsNullOrEmpty())
@@ -665,6 +679,20 @@ namespace DigitalPIR.Server.Controllers
                         target = $"({completedRealtion.ControlNumber})";
                     }
                     NotiMessage = $"The PIR {target} has been marked as completed, you can check details in the DigitalPIR system" + messageForPlant; break;
+                case "Scrap Process":
+                    PIR completedScrapRealtion = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    if (completedScrapRealtion != null && !completedScrapRealtion.ControlNumber.IsNullOrEmpty())
+                    {
+                        target = $"({completedScrapRealtion.ControlNumber})";
+                    }
+                    NotiMessage = $"The PIR {target} has completed the Scrap process succesfully, you can check details in the DigitalPIR system" + messageForPlant; break;
+                case "Scrap Process Started":
+                    PIR startedScrapRealtion = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    if (startedScrapRealtion != null && !startedScrapRealtion.ControlNumber.IsNullOrEmpty())
+                    {
+                        target = $"({startedScrapRealtion.ControlNumber})";
+                    }
+                    NotiMessage = $"The PIR {target} has begun the Scrap process, you can check details in the DigitalPIR system" + messageForPlant; break;
                 case "PIRClosed":
                     NotiMessage = $"{_noti.Message}, you can check details in the DigitalPIR system" + messageForPlant; break;
 
@@ -884,6 +912,20 @@ namespace DigitalPIR.Server.Controllers
                             target = $"({completedRealtion.ControlNumber})";
                         }
                         NotiMessage = $"The PIR {target} has been marked as completed, you can check details in the DigitalPIR system" + messageForPlant; break;
+                    case "Scrap Process":
+                        PIR completedScrapRealtion = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
+                        if (completedScrapRealtion != null && !completedScrapRealtion.ControlNumber.IsNullOrEmpty())
+                        {
+                            target = $"({completedScrapRealtion.ControlNumber})";
+                        }
+                        NotiMessage = $"The PIR {target} has completed the Scrap process succesfully, you can check details in the DigitalPIR system" + messageForPlant; break;
+                    case "Scrap Process Started":
+                        PIR startedScrapRealtion = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
+                        if (startedScrapRealtion != null && !startedScrapRealtion.ControlNumber.IsNullOrEmpty())
+                        {
+                            target = $"({startedScrapRealtion.ControlNumber})";
+                        }
+                        NotiMessage = $"The PIR {target} has begun the Scrap process, you can check details in the DigitalPIR system" + messageForPlant; break;
                     case "PIRClosed":
                         NotiMessage = $"{template.notification.Message}, you can check details in the DigitalPIR system" + messageForPlant; break;
                     default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {template.notification.MadeBy}" + messageForPlant; break;
