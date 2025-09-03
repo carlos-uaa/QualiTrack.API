@@ -78,8 +78,11 @@ builder.WebHost.ConfigureKestrel(serverOptions =>
     serverOptions.Limits.MaxRequestBodySize = 1073741824;
 });
 
-builder.Services.AddHttpClient();
-builder.Services.AddHostedService<DailyCleanupService>();
+if(appSettings.Enviroment.IsSuppliersTarget)
+{
+    builder.Services.AddHttpClient();
+    builder.Services.AddHostedService<DailyCleanupService>();
+}
 
 builder.Services.AddDbContext<DatabaseContext>(options => {
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
