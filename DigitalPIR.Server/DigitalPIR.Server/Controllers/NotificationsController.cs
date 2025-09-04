@@ -445,7 +445,7 @@ namespace DigitalPIR.Server.Controllers
                     {
                         target = $"({completedScrapRealtion.ControlNumber})";
                     }
-                    NotiMessage = $"The PIR {target} has completed the Scrap process succesfully, you can check details in the DigitalPIR system" + messageForPlant; break;
+                    NotiMessage = $"The PIR {target} has completed the Scrap process successfully, you can check details in the DigitalPIR system" + messageForPlant; break;
                 case "Scrap Process Started":
                     PIR startedScrapRealtion = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
                     if (startedScrapRealtion != null && !startedScrapRealtion.ControlNumber.IsNullOrEmpty())
@@ -460,7 +460,7 @@ namespace DigitalPIR.Server.Controllers
                         target = $"({closedRelation.ControlNumber})";
                     }
                     NotiMessage = $"The PIR {target} has been closed, you can check details in the DigitalPIR system" + messageForPlant; break;
-                default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}" + messageForPlant; break;
+                default: NotiMessage = $"You have a new notification in DigitalPIR system from the user {_noti.MadeBy}" + messageForPlant; break;
             }
 
             _noti.Message = NotiMessage;
@@ -685,7 +685,7 @@ namespace DigitalPIR.Server.Controllers
                     {
                         target = $"({completedScrapRealtion.ControlNumber})";
                     }
-                    NotiMessage = $"The PIR {target} has completed the Scrap process succesfully, you can check details in the DigitalPIR system" + messageForPlant; break;
+                    NotiMessage = $"The PIR {target} has completed the Scrap process successfully, you can check details in the DigitalPIR system" + messageForPlant; break;
                 case "Scrap Process Started":
                     PIR startedScrapRealtion = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
                     if (startedScrapRealtion != null && !startedScrapRealtion.ControlNumber.IsNullOrEmpty())
@@ -696,7 +696,7 @@ namespace DigitalPIR.Server.Controllers
                 case "PIRClosed":
                     NotiMessage = $"{_noti.Message}, you can check details in the DigitalPIR system" + messageForPlant; break;
 
-                default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {_noti.MadeBy}" + messageForPlant; break;
+                default: NotiMessage = $"You have a new notification in DigitalPIR system from the user {_noti.MadeBy}" + messageForPlant; break;
             }
 
             //_noti.Message = NotiMessage;
@@ -918,7 +918,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             target = $"({completedScrapRealtion.ControlNumber})";
                         }
-                        NotiMessage = $"The PIR {target} has completed the Scrap process succesfully, you can check details in the DigitalPIR system" + messageForPlant; break;
+                        NotiMessage = $"The PIR {target} has completed the Scrap process successfully, you can check details in the DigitalPIR system" + messageForPlant; break;
                     case "Scrap Process Started":
                         PIR startedScrapRealtion = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
                         if (startedScrapRealtion != null && !startedScrapRealtion.ControlNumber.IsNullOrEmpty())
@@ -928,7 +928,7 @@ namespace DigitalPIR.Server.Controllers
                         NotiMessage = $"The PIR {target} has begun the Scrap process, you can check details in the DigitalPIR system" + messageForPlant; break;
                     case "PIRClosed":
                         NotiMessage = $"{template.notification.Message}, you can check details in the DigitalPIR system" + messageForPlant; break;
-                    default: NotiMessage = $"You have a new notification in DgitalPIR system from the user {template.notification.MadeBy}" + messageForPlant; break;
+                    default: NotiMessage = $"You have a new notification in DigitalPIR system from the user {template.notification.MadeBy}" + messageForPlant; break;
                 }
 
                 foreach (var user in users)
