@@ -586,6 +586,15 @@ namespace DigitalPIR.Server
             //    IsActive = true
             //});
 
+            //modelBuilder.Entity<AlertTimeLimit>().HasData(
+            //new AlertTimeLimit
+            //{
+            //    AlertTimeID = 25,
+            //    Concept = "Close PIR",
+            //    OnTime = 120,
+            //    Overdue = 120,
+            //    IsActive = true
+            //});s
         }
 
     }
