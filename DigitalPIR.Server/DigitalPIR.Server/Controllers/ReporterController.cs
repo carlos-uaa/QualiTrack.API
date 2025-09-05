@@ -373,26 +373,26 @@ namespace DigitalPIR.Server.Controllers
                             //Ready to Send Parts
 
 
-                            if (GetStatusDate(true, 5, pir) == "-")
+                            if (GetStatusDate(true, 4, pir) == "-")
                             {
                                 worksheet.Cell(currentRow, 31).Value = "-";
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 5, pir), culture);
+                                date1 = DateTime.Parse(GetStatusDate(true, 4, pir), culture);
                                 worksheet.Cell(currentRow, 31).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
-                            if (GetStatusDate(false, 5, pir) == "-")
+                            if (GetStatusDate(false, 4, pir) == "-")
                             {
                                 worksheet.Cell(currentRow, 32).Value = "-";
                             }
                             else
                             {
-                                date2 = DateTime.Parse(GetStatusDate(false, 5, pir), culture);
+                                date2 = DateTime.Parse(GetStatusDate(false, 4, pir), culture);
                                 worksheet.Cell(currentRow, 32).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
                             }
-                            worksheet.Cell(currentRow, 33).Value = await GetStatusTime(5, pir);
-                            worksheet.Cell(currentRow, 34).Value = await GetTimeOut(5, pir);
+                            worksheet.Cell(currentRow, 33).Value = await GetStatusTime(4, pir);
+                            worksheet.Cell(currentRow, 34).Value = await GetTimeOut(4, pir);
                             //Parts Sent
 
 
@@ -584,26 +584,26 @@ namespace DigitalPIR.Server.Controllers
                             //Ready to Send Parts
 
 
-                            if (GetStatusDate(true, 5, pir) == "-")
+                            if (GetStatusDate(true, 4, pir) == "-")
                             {
                                 newRow.Cell(31).Value = "-";
                             }
                             else
                             {
-                                date1 = DateTime.Parse(GetStatusDate(true, 5, pir), culture);
+                                date1 = DateTime.Parse(GetStatusDate(true, 4, pir), culture);
                                 newRow.Cell(31).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
-                            if (GetStatusDate(false, 5, pir) == "-")
+                            if (GetStatusDate(false, 4, pir) == "-")
                             {
                                 newRow.Cell(32).Value = "-";
                             }
                             else
                             {
-                                date2 = DateTime.Parse(GetStatusDate(false, 5, pir), culture);
+                                date2 = DateTime.Parse(GetStatusDate(false, 4, pir), culture);
                                 newRow.Cell(32).Value = new DateTime(date2.Date.Year, date2.Date.Month, date2.Date.Day);
                             }
-                            newRow.Cell(33).Value = await GetStatusTime(5, pir);
-                            newRow.Cell(34).Value = await GetTimeOut(5, pir);
+                            newRow.Cell(33).Value = await GetStatusTime(4, pir);
+                            newRow.Cell(34).Value = await GetTimeOut(4, pir);
 
                             //Parts Sent
 
@@ -769,6 +769,7 @@ namespace DigitalPIR.Server.Controllers
                 case 4:
                     switch (pir.ScrapAt)
                     {
+                        case 0: time = new AlertTimeLimit(); time.OnTime = 0; break;
                         case 3: time = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 16); break;
                         case 4: time = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 17); break;
                         case 5: time = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 18); break;
@@ -778,7 +779,7 @@ namespace DigitalPIR.Server.Controllers
                         case 9: time = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 22); break;
                     }
                     break;
-                case 5: time = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 23); break;
+                case 5: time = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 25); break;
                 case 6: time = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 23); break;
                 case 7: time = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 2); break;
                 case 10: time = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 24); break;

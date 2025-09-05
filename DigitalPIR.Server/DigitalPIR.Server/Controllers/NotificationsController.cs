@@ -173,6 +173,10 @@ namespace DigitalPIR.Server.Controllers
                                 case 7: FollowStatus = "Sent to Revision(COMPAS)"; break;
                                 case 8: FollowStatus = "Returned"; break;
                                 case 9: FollowStatus = "Rejected"; break;
+                                case 10: FollowStatus = "Documentation Review"; break;
+                                case 11: FollowStatus = "Closed"; break;
+                                case 12: FollowStatus = "In Scrap Process"; break;
+                                case 13: FollowStatus = "Scrap Process Completed"; break;
                             }
 
                             _noti = new Notification
