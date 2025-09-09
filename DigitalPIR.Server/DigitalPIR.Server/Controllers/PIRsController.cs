@@ -3244,6 +3244,7 @@ namespace DigitalPIR.Server.Controllers
                     }
                     break;
                 case 5: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 23); break;
+                case 6: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 25); break;
                 case 7: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 2); break;
                 case 8: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 1); break;
                 case 10: times = await _context.AlertTimeLimits.FirstOrDefaultAsync(a => a.AlertTimeID == 24); break;
