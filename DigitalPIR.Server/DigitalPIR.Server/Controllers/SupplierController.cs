@@ -21,9 +21,22 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<Supplier>>> Get()
+        public async Task<ActionResult<List<Supplier>>> Get(int page = 1, int pageSize= 30)
         {
-            return await context.Suppliers.Include(e => e.WindowPerson).Include(e => e.CostumeService).Include(e => e.Manager).Include(e => e.Director).Include(e=>e.Contacts).ThenInclude(l=>l.Contacts).Where(p=>p.IsActive == true).ToListAsync();
+            var supQuery =  context.Suppliers.Include(e => e.WindowPerson)
+                .Include(e => e.CostumeService)
+                .Include(e => e.Manager)
+                .Include(e => e.Director)
+                .Include(e=>e.Contacts)
+                .ThenInclude(l=>l.Contacts)
+                .Where(p=>p.IsActive == true);
+
+            var pagedResult = await supQuery
+                               .Skip((page - 1) * pageSize)
+                               .Take(pageSize)
+                               .ToListAsync();
+
+            return Ok(pagedResult);
         }
 
         [HttpGet("{id}", Name = "GetSupplier")]

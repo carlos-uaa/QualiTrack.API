@@ -5,6 +5,7 @@ using DigitalPIR.Server.Models;
 using DigitalPIR.Server.Models.PIR_Models;
 using DocumentFormat.OpenXml.InkML;
 using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -27,16 +28,33 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<Users>>> GetUsers()
+        public async Task<ActionResult<List<Users>>> GetUsers(int page =1, int pageSize =30)
         {
-            return await context.Users.Include(c=>c.UserType).Include(c => c.Superiror).Where(p=>p.IsActive == true).OrderByDescending(u => u.UserID)
+            var usuariosQuery = context.Users.Include(c=>c.UserType).Include(c => c.Superiror).Where(p=>p.IsActive == true)
+                .OrderByDescending(u => u.UserID)
                 .Select(s=>new Users
                 {
-                    UserID = s.UserID, ID = s.ID, DisplayName = s.DisplayName, Email = s.Email, PhoneNumber = s.PhoneNumber,
-                    UserPrincipalName = s.UserPrincipalName, JobTitle = s.JobTitle, UserType = s.UserType, UserTypeID = s.UserTypeID,
+                    UserID = s.UserID,
+                    ID = s.ID,
+                    DisplayName = s.DisplayName,
+                    Email = s.Email, 
+                    PhoneNumber = s.PhoneNumber,
+                    UserPrincipalName = s.UserPrincipalName,
+                    JobTitle = s.JobTitle,
+                    UserType = s.UserType,
+                    UserTypeID = s.UserTypeID,
                     Superiror = s.Superiror != null? new Users { UserID = s.Superiror.UserID, DisplayName=s.Superiror.DisplayName }:null, IsActive = true
-                }).ToListAsync();
+                });
+            var pagedResult = await usuariosQuery
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToListAsync();
+
+            return Ok(pagedResult);
         }
+
+
+        
 
         [HttpGet("GetUsersByPosition/{position}")]
         public async Task<ActionResult<List<Users>>> GetUsersByPosition(int position)
