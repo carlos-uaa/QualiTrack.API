@@ -18,11 +18,11 @@ namespace DigitalPIR.Server.Services.BackgroundServices
             {
                 // La URL del mismo servidor (puede ser localhost o el host productivo)
                 //Local
-                //var wsUrl = $"wss://http://localhost:10204/ws/trigger-envio/{controlNumber}"; //Asegurarse de que apunte al endpoint correcto (El endpoint local de program.cs en este mismo servidor)
+                //var wsUrl = $"wss://localhost:10204/ws/trigger-envio/{controlNumber}"; //Asegurarse de que apunte al endpoint correcto (El endpoint local de program.cs en este mismo servidor)
                 //Testing
-                var wsUrl = $"wss://http://10.91.49.59:10204/ws/trigger-envio/{controlNumber}"; //Asegurarse de que apunte al endpoint correcto (El endpoint local de program.cs en este mismo servidor)
+                var wsUrl = $"wss://10.91.49.59:10204/ws/trigger-envio/{controlNumber}"; //Asegurarse de que apunte al endpoint correcto (El endpoint local de program.cs en este mismo servidor)
                 //Prod
-                //var wsUrl = $"wss://http://10.91.49.59:10203/ws/trigger-envio/{controlNumber}"; //Asegurarse de que apunte al endpoint correcto (El endpoint local de program.cs en este mismo servidor)
+                //var wsUrl = $"wss://10.91.49.59:10203/ws/trigger-envio/{controlNumber}"; //Asegurarse de que apunte al endpoint correcto (El endpoint local de program.cs en este mismo servidor)
 
                 using var client = new ClientWebSocket();
                 client.Options.RemoteCertificateValidationCallback = (sender, cert, chain, errors) => true;
