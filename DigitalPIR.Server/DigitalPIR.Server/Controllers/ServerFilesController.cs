@@ -304,6 +304,7 @@ namespace DigitalPIR.Server.Controllers
                     .OutputToFile(thumbPath, overwrite: true, options => options
                         .Seek(TimeSpan.FromSeconds(0.1))   // segundo 1
                         .WithFrameOutputCount(1)
+                        .WithCustomArgument("-preset ultrafast")
                     )
                     .ProcessAsynchronously();
 

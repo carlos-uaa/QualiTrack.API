@@ -11,7 +11,7 @@ using Microsoft.Extensions.Options;
 using System.Configuration;
 using FFMpegCore;
 using System.Net.WebSockets;
-using DigitalPIR.Server.Services;
+using DigitalPIR.Server.Services.BackgroundServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -81,8 +81,11 @@ builder.WebHost.ConfigureKestrel(serverOptions =>
 if(appSettings.Enviroment.IsSuppliersTarget)
 {
     builder.Services.AddHttpClient();
-    builder.Services.AddHostedService<DailyCleanupService>();
+    //builder.Services.AddHostedService<DailyCleanupService>();
 }
+else
+// Declare Singleton for WebSocketTriggerService
+    builder.Services.AddSingleton<WebSocketTriggerService>();
 
 builder.Services.AddDbContext<DatabaseContext>(options => {
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
@@ -207,7 +210,10 @@ if(appSettings.Enviroment.IsSuppliersTarget)
         {
             using var socket = await context.WebSockets.AcceptWebSocketAsync();
             var receiver = new VideoReceiver();
-            var destino = "D:\\DigitalPIR_Files_Temp";
+            // Prod
+             var destino = "D:\\DigitalPIR_Files_Temp";
+            //Local
+            //var destino = "C:\\Users\\carlo\\source\\repos\\DigitalPIR_Files\\DownloadedVideosTesting";
 
             await receiver.ReceiveVideosAsync(socket, destino);
         }
@@ -280,11 +286,11 @@ else
 
 
     //endpoint socket para la precarga de los videos
-    app.Map("/ws/trigger-envio", async context =>
+    app.Map("/ws/trigger-envio/{pirDirectory}", async (HttpContext context, string pirDirectory) =>
     {
         if (context.WebSockets.IsWebSocketRequest)
         {
-            var directoryName = context.Request.Query["PirDirectory"];//el nombre de la carpeta que contiene los videos de la PIR
+            var directoryName = pirDirectory;//el nombre de la carpeta que contiene los videos de la PIR
             using var clientSocket = await context.WebSockets.AcceptWebSocketAsync();
 
             // mensaje de activacion para iniciar el envio
@@ -294,8 +300,11 @@ else
 
             if (trigger == "start")
             {
-                var sender = new VideoSender();
-                var wsUrlB = "ws://localhost:5186/ws/recibir-videos"; // URL de B (cambiar de ser necesario)
+                var sender = new VideoSender(appSettings);
+                //Prod:
+                var wsUrlB = "wss://ec2amaz-s74pd8m.compas-mexico.com:10301/ws/recibir-videos"; // URL de B (cambiar de ser necesario)
+                //Local:
+                //var wsUrlB = $"wss://{appSettings.DigitalPIRUrl.Replace("https://", "")}ws/recibir-videos"; // URL de B (cambiar de ser necesario)
                 var folderPathRoot = $"{appSettings.FilePath}\\Resources";// Ruta raiz donde se encuentran las carpetas de las PIRS
 
                 await sender.SendVideosToServerBAsync(wsUrlB, folderPathRoot, directoryName);

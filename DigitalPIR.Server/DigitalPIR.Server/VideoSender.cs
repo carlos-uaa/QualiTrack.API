@@ -1,4 +1,6 @@
-﻿using FFMpegCore;
+﻿using DigitalPIR.Server.Configurations;
+using FFMpegCore;
+using Microsoft.Extensions.Options;
 using System.Net.WebSockets;
 using System.Text;
 
@@ -6,24 +8,29 @@ namespace DigitalPIR.Server
 {
     public class VideoSender
     {
+        private readonly AppSettings _appSettings;
+        public VideoSender(AppSettings appSettings)
+        {
+            _appSettings = appSettings;
+        }
         //folderPathRoot es la ruta raiz de los videos de todas las PIRS
         //directoryName es el nombre de la carpeta que contiene los videos de una PIR en especifico
         public async Task SendVideosToServerBAsync(string wsUrl, string folderPathRoot, string directoryName)
         {
             using var socket = new ClientWebSocket();
+            socket.Options.RemoteCertificateValidationCallback = (sender, cert, chain, errors) => true;
             await socket.ConnectAsync(new Uri(wsUrl), CancellationToken.None);
 
-            var videoFiles = Directory.GetFiles(folderPathRoot)
+            var PIRVideosPath = Path.Combine(folderPathRoot, directoryName);
+
+            var videoFiles = Directory.GetFiles(PIRVideosPath)
                                       .Where(f => new[] { ".mp4" }.Contains(Path.GetExtension(f).ToLower()));
-
-
-
 
             foreach (var filePath in videoFiles)
             {
                 var fileName = Path.GetFileName(filePath);
                 string outputFileName = Path.GetFileNameWithoutExtension(fileName) + "_compressed.mp4";
-                var outputPath = Path.Combine("C:\\", "Tools\\FFMpeg\\Compressed", outputFileName);
+                var outputPath = Path.Combine(_appSettings.FFMpegPath, "Temp", outputFileName);
 
 
 
@@ -37,6 +44,7 @@ namespace DigitalPIR.Server
                 FFMpegCore.FFMpegArguments
                     .FromFileInput(filePath)
                     .OutputToFile(outputPath, overwrite: true, options => options
+                        .WithCustomArgument("-preset ultrafast")
                         .WithVideoCodec(FFMpegCore.Enums.VideoCodec.LibX264)
                         .WithConstantRateFactor(28)
                         .WithAudioCodec(FFMpegCore.Enums.AudioCodec.Aac)

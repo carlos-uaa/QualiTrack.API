@@ -33,6 +33,7 @@ using DocumentFormat.OpenXml.Drawing.Diagrams;
 using static System.Net.WebRequestMethods;
 using DocumentFormat.OpenXml.InkML;
 using Humanizer;
+using DigitalPIR.Server.Services.BackgroundServices;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -45,14 +46,16 @@ namespace DigitalPIR.Server.Controllers
         private readonly IWebHostEnvironment _environment;
         private readonly AppSettings _appSettings;
         private readonly HttpClient http;
+        private readonly WebSocketTriggerService _webSocketTriggerService;
 
-        public PIRsController(DatabaseContext context, IMapper mapper, IWebHostEnvironment environment, IOptions<AppSettings> appSettings, IHttpClientFactory httpClientFactory)
+        public PIRsController(DatabaseContext context, IMapper mapper, IWebHostEnvironment environment, IOptions<AppSettings> appSettings, IHttpClientFactory httpClientFactory, WebSocketTriggerService webSocketTriggerService)
         {
             _context = context;
             this.mapper = mapper;
             _environment = environment;
             _appSettings = appSettings.Value;
             http = httpClientFactory.CreateClient("COMPASAPI");
+            _webSocketTriggerService = webSocketTriggerService;
         }
 
         // GET: PIRs
@@ -3263,6 +3266,26 @@ namespace DigitalPIR.Server.Controllers
             _context.Entry(pir).State = EntityState.Modified;
             await _context.SaveChangesAsync();
 
+            if(pir.FollowUpStatus == 3)
+            {
+                //Lamar al Task sin await para que retorne una respuesta en paralelo a la ejecucuon del webSocket
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await _webSocketTriggerService.TriggerAsync(pir.ControlNumber);
+                    }
+                    catch (Exception ex)
+                    {
+                        // Log de errores
+                        Console.WriteLine(ex);
+                    }
+                });
+
+                // El cliente recibe la respuesta inmediatamente
+                return Ok(new { message = "Proceso disparado en segundo plano" });
+            }
+            
             return Ok();
         }
 
