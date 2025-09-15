@@ -11,7 +11,7 @@ using Microsoft.Extensions.Options;
 using System.Configuration;
 using FFMpegCore;
 using System.Net.WebSockets;
-using DigitalPIR.Server.Services;
+using DigitalPIR.Server.Services.BackgroundServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -81,8 +81,11 @@ builder.WebHost.ConfigureKestrel(serverOptions =>
 if(appSettings.Enviroment.IsSuppliersTarget)
 {
     builder.Services.AddHttpClient();
-    builder.Services.AddHostedService<DailyCleanupService>();
+    //builder.Services.AddHostedService<DailyCleanupService>();
 }
+else
+// Declare Singleton for WebSocketTriggerService
+    builder.Services.AddSingleton<WebSocketTriggerService>();
 
 builder.Services.AddDbContext<DatabaseContext>(options => {
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
@@ -199,6 +202,26 @@ if(appSettings.Enviroment.IsSuppliersTarget)
         }
 
     });
+
+    //endpoint socket para recibir los videos de las PIRs
+    app.Map("/ws/recibir-videos", async context =>
+    {
+        if (context.WebSockets.IsWebSocketRequest)
+        {
+            using var socket = await context.WebSockets.AcceptWebSocketAsync();
+            var receiver = new VideoReceiver();
+            // Prod
+             var destino = "D:\\DigitalPIR_Files_Temp";
+            //Local
+            //var destino = "C:\\Users\\carlo\\source\\repos\\DigitalPIR_Files\\DownloadedVideosTesting";
+
+            await receiver.ReceiveVideosAsync(socket, destino);
+        }
+        else
+        {
+            context.Response.StatusCode = 400;
+        }
+    });
 }
 else
 {
@@ -258,6 +281,43 @@ else
             // Envía el video por fragmentos
             await SendVideoChunksAsync(webSocket, outputPath);
             await webSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Done", CancellationToken.None);
+        }
+    });
+
+
+    //endpoint socket para la precarga de los videos
+    app.Map("/ws/trigger-envio/{pirDirectory}", async (HttpContext context, string pirDirectory) =>
+    {
+        if (context.WebSockets.IsWebSocketRequest)
+        {
+            var directoryName = pirDirectory;//el nombre de la carpeta que contiene los videos de la PIR
+            using var clientSocket = await context.WebSockets.AcceptWebSocketAsync();
+
+            // mensaje de activacion para iniciar el envio
+            var buffer = new byte[1024];
+            var result = await clientSocket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
+            var trigger = Encoding.UTF8.GetString(buffer, 0, result.Count);
+
+            if (trigger == "start")
+            {
+                var sender = new VideoSender(appSettings);
+                //Prod:
+                var wsUrlB = "wss://ec2amaz-s74pd8m.compas-mexico.com:10301/ws/recibir-videos"; // URL de B (cambiar de ser necesario)
+                //Local:
+                //var wsUrlB = $"wss://{appSettings.DigitalPIRUrl.Replace("https://", "")}ws/recibir-videos"; // URL de B (cambiar de ser necesario)
+                var folderPathRoot = $"{appSettings.FilePath}\\Resources";// Ruta raiz donde se encuentran las carpetas de las PIRS
+
+                await sender.SendVideosToServerBAsync(wsUrlB, folderPathRoot, directoryName);
+
+                var confirmacion = Encoding.UTF8.GetBytes("Transferencia completada");
+                await clientSocket.SendAsync(new ArraySegment<byte>(confirmacion), WebSocketMessageType.Text, true, CancellationToken.None);
+            }
+
+            await clientSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Cierre solicitado", CancellationToken.None);
+        }
+        else
+        {
+            context.Response.StatusCode = 400;
         }
     });
 }
