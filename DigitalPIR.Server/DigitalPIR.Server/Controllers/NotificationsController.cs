@@ -943,7 +943,7 @@ namespace DigitalPIR.Server.Controllers
                         TargetRelation = template.notification.TargetRelation,
                         NotificationType = template.notification.NotificationType,
                         //Message = template.notification.Message,
-                        Message = NotiMessage,
+                        Message = template.notification.Message,
                         Staff = user,
                         IsAccepted = template.notification.IsAccepted,
                         EntryDate = template.notification.EntryDate
