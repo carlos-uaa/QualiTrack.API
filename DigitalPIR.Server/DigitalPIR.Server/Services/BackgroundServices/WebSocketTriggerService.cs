@@ -1,4 +1,6 @@
-﻿using System.Net.WebSockets;
+﻿using DigitalPIR.Server.Configurations;
+using Microsoft.Extensions.Options;
+using System.Net.WebSockets;
 using System.Text;
 
 namespace DigitalPIR.Server.Services.BackgroundServices
@@ -6,21 +8,24 @@ namespace DigitalPIR.Server.Services.BackgroundServices
     public class WebSocketTriggerService
     {
         private readonly ILogger<WebSocketTriggerService> _logger;
+        private readonly AppSettings _appSettings;
 
-        public WebSocketTriggerService(ILogger<WebSocketTriggerService> logger)
+        public WebSocketTriggerService(ILogger<WebSocketTriggerService> logger, IOptions<AppSettings> appSettings)
         {
             _logger = logger;
+            _appSettings = appSettings.Value;
         }
 
         public async Task TriggerAsync(string controlNumber)
         {
+            if (_appSettings.Enviroment.IsSuppliersTarget) return;
             try
             {
                 // La URL del mismo servidor (puede ser localhost o el host productivo)
                 //Local
-                //var wsUrl = $"wss://localhost:10204/ws/trigger-envio/{controlNumber}"; //Asegurarse de que apunte al endpoint correcto (El endpoint local de program.cs en este mismo servidor)
+                var wsUrl = $"wss://localhost:10204/ws/trigger-envio/{controlNumber}"; //Asegurarse de que apunte al endpoint correcto (El endpoint local de program.cs en este mismo servidor)
                 //Testing
-                var wsUrl = $"wss://10.91.49.59:10204/ws/trigger-envio/{controlNumber}"; //Asegurarse de que apunte al endpoint correcto (El endpoint local de program.cs en este mismo servidor)
+                //var wsUrl = $"wss://10.91.49.59:10204/ws/trigger-envio/{controlNumber}"; //Asegurarse de que apunte al endpoint correcto (El endpoint local de program.cs en este mismo servidor)
                 //Prod
                 //var wsUrl = $"wss://10.91.49.59:10203/ws/trigger-envio/{controlNumber}"; //Asegurarse de que apunte al endpoint correcto (El endpoint local de program.cs en este mismo servidor)
 

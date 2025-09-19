@@ -83,9 +83,9 @@ if(appSettings.Enviroment.IsSuppliersTarget)
     builder.Services.AddHttpClient();
     //builder.Services.AddHostedService<DailyCleanupService>();
 }
-else
+//else
 // Declare Singleton for WebSocketTriggerService
-    builder.Services.AddSingleton<WebSocketTriggerService>();
+builder.Services.AddSingleton<WebSocketTriggerService>();
 
 builder.Services.AddDbContext<DatabaseContext>(options => {
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
@@ -211,7 +211,7 @@ if(appSettings.Enviroment.IsSuppliersTarget)
             using var socket = await context.WebSockets.AcceptWebSocketAsync();
             var receiver = new VideoReceiver();
             // Prod
-             var destino = "D:\\DigitalPIR_Files_Temp";
+             var destino = "D:\\DigitalPIR_Files_Temp"; 
             //Local
             //var destino = "C:\\Users\\carlo\\source\\repos\\DigitalPIR_Files\\DownloadedVideosTesting";
 
