@@ -12,6 +12,7 @@ using System.Configuration;
 using FFMpegCore;
 using System.Net.WebSockets;
 using DigitalPIR.Server.Services.BackgroundServices;
+using DigitalPIR.Server.Services.EmailService;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -61,6 +62,10 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddAutoMapper(typeof(Program).Assembly);
 
+// Environment
+var envConfig = builder.Configuration.GetSection("Environment").Get<EnvironmentConfiguration>();
+builder.Services.AddSingleton(envConfig);
+
 //mail
 var emailConfig = builder.Configuration
         .GetSection("EmailConfiguration")
@@ -106,6 +111,8 @@ builder.Services.AddSingleton<INotificationService, NotificationService>(sp =>
     var appSettings = sp.GetRequiredService<IOptions<AppSettings>>();
     return new NotificationService(scopeFactory, config, appSettings);
 });
+
+builder.Services.AddScoped<IEmailService, EmailService>();
 
 //Configuracion para el FFmpeg que se usar'a para comprimir archivos
 var ffmpegPath = builder.Configuration.GetSection("AppSettings:FFMpegPath").Value;
