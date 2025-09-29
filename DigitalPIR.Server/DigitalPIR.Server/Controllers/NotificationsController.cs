@@ -13,6 +13,8 @@ using DigitalPIR.Server.Models.PIR_Models;
 using DigitalPIR.Server.Configurations;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using DigitalPIR.Server.Services.EmailService;
+using DigitalPIR.Server.DTOs.Notifications;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -24,13 +26,15 @@ namespace DigitalPIR.Server.Controllers
         private readonly IMapper mapper;
         private readonly EmailConfiguration _emailConfiguration;
         private readonly AppSettings _appSettings;
+        private readonly IEmailService emailService;
 
-        public NotificationsController(DatabaseContext context, IMapper mapper, EmailConfiguration emailConfiguration, IOptions<AppSettings> appSettings)
+        public NotificationsController(DatabaseContext context, IMapper mapper, EmailConfiguration emailConfiguration, IOptions<AppSettings> appSettings, IEmailService _emailService)
         {
             this.context = context;
             this.mapper = mapper;
             this._emailConfiguration = emailConfiguration;
             _appSettings = appSettings.Value;
+            this.emailService = _emailService;
         }
 
         [HttpGet]
@@ -739,6 +743,22 @@ namespace DigitalPIR.Server.Controllers
             }
 
             return Ok(_noti);
+        }
+
+        [HttpPost("EmailToSupplierGroup")]
+        public async Task<ActionResult> CreateEmailToSupplierGroup([FromBody] EmailToSupplierGroupDto dto)
+        {
+            int SupplierID = dto.SupplierID;
+            NotificacionWMessageDto notification = dto.Notification;
+
+            var result = await this.emailService.SendEmailToSupplierGroup(SupplierID, notification);
+
+            if (!result)
+            {
+                return StatusCode(StatusCodes.Status418ImATeapot, "Not a valid email");
+            }
+
+            return Ok(true);
         }
 
         [HttpPost("Many")]

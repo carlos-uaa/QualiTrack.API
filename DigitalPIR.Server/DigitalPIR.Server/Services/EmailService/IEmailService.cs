@@ -1,4 +1,5 @@
-﻿using MimeKit;
+﻿using DigitalPIR.Server.DTOs;
+using MimeKit;
 
 namespace DigitalPIR.Server.Services.EmailService
 {
@@ -7,5 +8,8 @@ namespace DigitalPIR.Server.Services.EmailService
         public MimeMessage CreateEmailMessage(string email, string message);
 
         public void Send(MimeMessage mailMessage);
+
+
+        public Task<bool> SendEmailToSupplierGroup(int SupplierID, NotificacionWMessageDto notification);
     }
 }
