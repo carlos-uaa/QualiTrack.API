@@ -1,5 +1,7 @@
 ﻿using DigitalPIR.Server.Models.PIR_Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using System.Globalization;
 using System.Reflection;
 
 namespace DigitalPIR.Server.DTOs
@@ -12,6 +14,7 @@ namespace DigitalPIR.Server.DTOs
         public int? CompanyID { get; set; }
         public int ModelID { get; set; }
         public string? PreviousPIR { get; set; }
+        [ModelBinder(BinderType = typeof(CustomDateBinder))]
         public DateTime Date { get; set; }
         public int MadeByUserID { get; set; }
         public int StaffUserID { get; set; }
@@ -36,5 +39,25 @@ namespace DigitalPIR.Server.DTOs
         public int? TicketID { get; set; }
         public string? TicketEvidence { get; set; }
         public string? TicketAttachments { get; set; }
+    }
+}
+
+
+public class CustomDateBinder : IModelBinder
+{
+    public Task BindModelAsync(ModelBindingContext context)
+    {
+        var value = context.ValueProvider.GetValue(context.ModelName).FirstValue;
+
+        if (DateTime.TryParseExact(value, "yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+        {
+            context.Result = ModelBindingResult.Success(date);
+        }
+        else
+        {
+            context.Result = ModelBindingResult.Success(DateTime.Now);
+        }
+
+        return Task.CompletedTask;
     }
 }

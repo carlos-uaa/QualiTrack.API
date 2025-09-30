@@ -149,9 +149,9 @@ namespace DigitalPIR.Server.Controllers
                      _part.IsActive = true;
                     _part.Company = company;
                 //agregamos la relacion con el supplier staff
-                if (row.SupplierStaffID != 0)
+                if (row.SupplierStaffId != 0)
                 {
-                    _part.SupplierStaff = await context.Users.FirstOrDefaultAsync(u => u.UserID == row.SupplierStaffID);
+                    _part.SupplierStaff = await context.Users.FirstOrDefaultAsync(u => u.UserID == row.SupplierStaffId);
                 }
                 else
                 {
@@ -1510,7 +1510,7 @@ namespace DigitalPIR.Server.Controllers
                                     }
                                     else
                                     {
-                                        Columns.SupplierStaffID = user.ID;
+                                        Columns.SupplierStaffId = user.ID;
                                     }
                                 }
 

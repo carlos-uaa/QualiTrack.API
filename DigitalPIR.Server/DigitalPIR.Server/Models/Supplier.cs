@@ -26,5 +26,7 @@ namespace DigitalPIR.Server.Models
         public ContactGroup? Contacts { get; set; }
 
         public bool IsActive { get; set; } = true;
+
+        public List<Users>? AdditionalWPsToBeNotified { get; set; } = new List<Users>();
     }
 }

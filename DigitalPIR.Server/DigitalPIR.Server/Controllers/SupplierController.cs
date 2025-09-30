@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using DigitalPIR.Server.DTOs;
 using AutoMapper;
 using Microsoft.AspNetCore.Cors;
+using DigitalPIR.Server.DTOs.Supplier;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -390,5 +391,48 @@ namespace DigitalPIR.Server.Controllers
 
             return response;
         }
+
+
+        [HttpPost("AddWPsToBeNotified")]
+        public async Task<IActionResult> AddAdditionalSuppliers([FromBody] AdditionalWindowPersonToBeNotified dto)
+        {
+            var supplier = await context.Suppliers
+                .Include(p => p.AdditionalWPsToBeNotified)
+                .FirstOrDefaultAsync(p => p.SupplierID == dto.SupplierID);
+
+            if (supplier == null)
+                return NotFound($"Supplier with ID {dto.SupplierID} not found");
+
+            var users = await context.Users
+                .Where(u => dto.UserIds.Contains(u.UserID))
+                .ToListAsync();
+
+            if (users.Count != dto.UserIds.Count)
+                return BadRequest("One or more user IDs are invalid.");
+
+            supplier.AdditionalWPsToBeNotified.Clear(); // elimina todas las relaciones actuales
+            supplier.AdditionalWPsToBeNotified.AddRange(users); // agrega las nuevas
+
+            await context.SaveChangesAsync();
+            Console.WriteLine($"Added {users.Count} users as AdditionalWPs to Supplier {dto.SupplierID}");
+            return Ok(true);
+        }
+
+        [HttpGet("{id}/AdditionalWPs")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<List<Users>>> GetAdditionalWPsToBeNotified(int id)
+        {
+            var supplier = await context.Suppliers
+                .Include(p => p.AdditionalWPsToBeNotified)
+                .FirstOrDefaultAsync(p => p.SupplierID == id);
+
+            if (supplier == null) return NotFound($"PIR with ID {id} not found");
+
+            var result = supplier.AdditionalWPsToBeNotified.ToList();
+
+            return Ok(result);
+        }
+
     }
 }
