@@ -165,27 +165,31 @@ namespace DigitalPIR.Server.Services.EmailService
             // Search Users
             Supplier supplier = await context.Suppliers.Include(p => p.Manager).Include(p => p.Director).Include(p => p.CostumeService).FirstOrDefaultAsync(p => p.SupplierID == SupplierID);
             List<string> contacts = new List<string>();
-            if(supplier.Manager != null)
-            {
-                if (!string.IsNullOrEmpty(supplier.Manager.Email))
-                {
-                    contacts.Add(supplier.Manager.Email);
-                }
-            }
 
-            if(supplier.Director != null)
+            if(supplier != null)
             {
-                if (!string.IsNullOrEmpty(supplier.Director.Email))
+                if(supplier.Manager != null)
                 {
-                    contacts.Add(supplier.Director.Email);
+                    if (!string.IsNullOrEmpty(supplier.Manager.Email))
+                    {
+                        contacts.Add(supplier.Manager.Email);
+                    }
                 }
-            }
 
-            if(supplier.CostumeService != null)
-            {
-                if (!string.IsNullOrEmpty(supplier.CostumeService.Email))
+                if(supplier.Director != null)
                 {
-                    contacts.Add(supplier.CostumeService.Email);
+                    if (!string.IsNullOrEmpty(supplier.Director.Email))
+                    {
+                        contacts.Add(supplier.Director.Email);
+                    }
+                }
+
+                if(supplier.CostumeService != null)
+                {
+                    if (!string.IsNullOrEmpty(supplier.CostumeService.Email))
+                    {
+                        contacts.Add(supplier.CostumeService.Email);
+                    }
                 }
             }
 
@@ -193,14 +197,17 @@ namespace DigitalPIR.Server.Services.EmailService
             var sup = await context.Suppliers
                 .Include(p => p.AdditionalWPsToBeNotified)
                 .FirstOrDefaultAsync(p => p.SupplierID == SupplierID);
-            var windowpersons = sup.AdditionalWPsToBeNotified.ToList();
-            if (windowpersons.Count() >= 1)
+            if (sup != null && sup.AdditionalWPsToBeNotified != null)
             {
-                foreach(var wp in windowpersons)
+                var windowpersons = sup.AdditionalWPsToBeNotified.ToList();
+                if (windowpersons.Count() >= 1)
                 {
-                    if (!string.IsNullOrEmpty(wp.Email))
+                    foreach (var wp in windowpersons)
                     {
-                        contacts.Add(wp.Email);
+                        if (!string.IsNullOrEmpty(wp.Email))
+                        {
+                            contacts.Add(wp.Email);
+                        }
                     }
                 }
             }
