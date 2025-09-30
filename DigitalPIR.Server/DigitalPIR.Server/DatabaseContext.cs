@@ -166,6 +166,14 @@ namespace DigitalPIR.Server
                 .OnDelete(DeleteBehavior.SetNull);
             });
 
+
+            modelBuilder.Entity<Supplier>(e =>
+            {
+                e.HasMany(p => p.AdditionalWPsToBeNotified)
+                 .WithMany()
+                 .UsingEntity(j => j.ToTable("Supplier_AdditionalWPs"));
+            });
+
             //Admin UserType
 
             //modelBuilder.Entity<Permits>().HasData(
