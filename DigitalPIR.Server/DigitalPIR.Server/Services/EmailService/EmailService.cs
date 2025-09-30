@@ -3,6 +3,7 @@ using DigitalPIR.Server.DTOs;
 using DigitalPIR.Server.Models;
 using DigitalPIR.Server.Models.PIR_Models;
 using DocumentFormat.OpenXml.InkML;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Wordprocessing;
 using MailKit.Security;
 using Microsoft.EntityFrameworkCore;
@@ -185,6 +186,22 @@ namespace DigitalPIR.Server.Services.EmailService
                 if (!string.IsNullOrEmpty(supplier.CostumeService.Email))
                 {
                     contacts.Add(supplier.CostumeService.Email);
+                }
+            }
+
+            // Get Window Persons
+            var sup = await context.Suppliers
+                .Include(p => p.AdditionalWPsToBeNotified)
+                .FirstOrDefaultAsync(p => p.SupplierID == SupplierID);
+            var windowpersons = sup.AdditionalWPsToBeNotified.ToList();
+            if (windowpersons.Count() >= 1)
+            {
+                foreach(var wp in windowpersons)
+                {
+                    if (!string.IsNullOrEmpty(wp.Email))
+                    {
+                        contacts.Add(wp.Email);
+                    }
                 }
             }
 
