@@ -400,9 +400,6 @@ FodyWeavers.xsd
 /DigitalPIR.Server/DigitalPIR.Server/uploads
 DigitalPIR.Server/DigitalPIR.Server/cache
 /DigitalPIR.Server/DigitalPIR.Server/uploads/
-/DigitalPIR.Server/DigitalPIR.Server/Migrations
 uploads/
-Migrations/
-/DigitalPIR.Server/DigitalPIR.Server/Migrations/DatabaseContextModelSnapshot.cs
 .qodo
 /DigitalPIR.Server/DigitalPIR.Server/appsettings.Development.json
