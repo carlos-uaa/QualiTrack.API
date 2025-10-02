@@ -1880,7 +1880,7 @@ namespace DigitalPIR.Server.Controllers
                 default:
                     if (usr.UserType.Position != 2)
                     {
-                        var temp1 = await _context.PIR
+                        var query = _context.PIR
                             .Where(p => p.IsActive == true)
                             .Where(p => start == null || (p.Date >= start))
                             .Where(p => end == null || (p.Date <= end))
@@ -1900,7 +1900,19 @@ namespace DigitalPIR.Server.Controllers
                             .Where(p => filter == null
                             || p.ControlNumber.IndexOf(filter) > -1
                             || p.Staff.DisplayName.IndexOf(filter) > -1
-                            )
+                            );
+
+                        switch (usr.UserType.Position)
+                        {
+                            case 10: //Receiving
+                                query.Where(p=>p.ScrapAt != 7);
+                                break;
+                            case 12: //DMC
+                                query.Where(p => p.ScrapAt == 7);
+                                break;
+                        }
+
+                        var temp1 = await query
                             .Select(s => new PirRespDto
                             {
                                 PIRID = s.PIRID,

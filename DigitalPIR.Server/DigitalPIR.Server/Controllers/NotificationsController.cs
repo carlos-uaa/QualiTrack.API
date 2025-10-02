@@ -44,9 +44,16 @@ namespace DigitalPIR.Server.Controllers
         }
 
         [HttpGet("{userID}", Name = "getNotification")]
-        public async Task<ActionResult<List<Notification>>> Get(int userID)
+        public async Task<ActionResult<List<Notification>>> Get(int userID, int page)
         {
-           return await context.Notifications.Where(x => x.Staff.UserID == userID).Include(p=>p.Staff).OrderByDescending(u => u.NotificationID).ToListAsync();
+           return await context.Notifications.Where(x => x.Staff.UserID == userID).Where(p => p.IsAccepted == false).Include(p=>p.Staff).OrderByDescending(u => u.NotificationID)
+                .Skip(page * 10).Take(10).ToListAsync();
+        }
+
+        [HttpGet("total/{userID}")]
+        public async Task<ActionResult<int>> GetTotal(int userID)
+        {
+            return await context.Notifications.Where(p=>p.IsAccepted == false).Where(x => x.Staff.UserID == userID).CountAsync();
         }
 
         [HttpGet("LimitsPIR")]
@@ -122,6 +129,7 @@ namespace DigitalPIR.Server.Controllers
                         case 7: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
                         case 8: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
                         case 10: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 8); break;
+                        case 12: times = AlertTimeLimits.FirstOrDefault(a => a.AlertTimeID == 16); break;
                     }
 
                     if ((DateTime.Now - pir.LastMoveDate).TotalHours >= times.Overdue)
@@ -800,7 +808,7 @@ namespace DigitalPIR.Server.Controllers
 
                 switch (template.notification.NotificationType)
                 {
-                    case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system" + messageForPlant; break;
+                    case "NotGood": NotiMessage = $"A new not good part was reported, you can check more in the DigitalPIR system" + messageForPlant; break;
 
                     case "PIR":
                         PIR pirRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
@@ -808,7 +816,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             target = $"({pirRelation.ControlNumber})";
                         }
-                        NotiMessage = $"A new PIR {target}, was created and related to you, you can check more in the DigitalPIR system" + messageForPlant; break;
+                        NotiMessage = $"A new PIR {target}, was created, you can check more in the DigitalPIR system" + messageForPlant; break;
 
                     case "RevisionError":
                         PIR RevisionErrorrelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
@@ -816,7 +824,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             target = $"({RevisionErrorrelation.ControlNumber})";
                         }
-                        NotiMessage = $"While a revision an error was found in a PIR {target} which is related to you: {template.notification.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
+                        NotiMessage = $"While a revision an error was found in a PIR {target}: {template.notification.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
 
                     case "RejectedPIR":
                         PIR RejectedPIRrelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
@@ -824,7 +832,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             target = $"({RejectedPIRrelation.ControlNumber})";
                         }
-                        NotiMessage = $"A PIR {target} related to you was rejected: {template.notification.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
+                        NotiMessage = $"A PIR {target} was rejected: {template.notification.Message}, you can check more in the DigitalPIR system" + messageForPlant; break;
 
                     case "LimitDate":
                         PIR LimitDaterelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
@@ -832,7 +840,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             target = $"({LimitDaterelation.ControlNumber})";
                         }
-                        NotiMessage = $"A PIR {target} which is related to you is out of time with none movement, you can check more in the DigitalPIR system" + messageForPlant; break;
+                        NotiMessage = $"A PIR {target} which is out of time with no movement, you can check more in the DigitalPIR system" + messageForPlant; break;
 
                     case "ForRevision":
                         PIR ForRevisionRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
@@ -840,7 +848,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             target = $"({ForRevisionRelation.ControlNumber})";
                         }
-                        NotiMessage = $"You were selected to make the revision of a PIR {target}, you can check this in the DigitalPIR system" + messageForPlant; break;
+                        NotiMessage = $"the PIR {target} has been sent to supplier for revision, you can check this in the DigitalPIR system" + messageForPlant; break;
 
                     case "ForRevisionMC":
                         PIR ForRevisionMCRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
@@ -848,7 +856,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             target = $"({ForRevisionMCRelation.ControlNumber})";
                         }
-                        NotiMessage = $"You have a new PIR {target} to make a revision, you can check more in the DigitalPIR system" + messageForPlant; break;
+                        NotiMessage = $"The PIR {target} has been sent to Mother Company Staff, you can check more in the DigitalPIR system" + messageForPlant; break;
 
                     case "MotherCOmpanyAware":
                         PIR relation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
@@ -896,7 +904,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             target = $"({StaffChangedRelation.ControlNumber})";
                         }
-                        NotiMessage = $"You were assigned to supply as the new Staff in the PIR {target}, you can check details in the DigitalPIR system" + messageForPlant; break;
+                        NotiMessage = $"A new Staff has been assigned in the PIR {target}, you can check details in the DigitalPIR system" + messageForPlant; break;
 
                     case "PIRInformation":
                         PIR PIRInformationRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
@@ -904,7 +912,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             target = $"({PIRInformationRelation.ControlNumber})";
                         }
-                        NotiMessage = $"The PIR {target} was finished the Supplier Revision Succesfully, you can check more in the DigitalPIR system" + messageForPlant; break;
+                        NotiMessage = $"The PIR {target} has finished the Supplier Revision Succesfully, you can check more in the DigitalPIR system" + messageForPlant; break;
 
                     case "Possible PIR Reject":
                         PIR PossiblePIRRejectRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
@@ -920,7 +928,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             target = $"({PIRRejectionDeniedRelation.ControlNumber})";
                         }
-                        NotiMessage = $"The General {template.notification.Message} reviewed your PIR Rejection in the PIR {target} and concluded that the rejection is not valid. You must continue with the PIR flow. Reason: {template.notification.Message}. You can check the details in the DigitalPIR system" + messageForPlant; break;
+                        NotiMessage = $"The General {template.notification.Message} reviewed the PIR Rejection in the PIR {target} and concluded that the rejection is not valid. You must continue with the PIR flow. Reason: {template.notification.Message}. You can check the details in the DigitalPIR system" + messageForPlant; break;
 
                     case "PIR Rejection Confirmed":
                         PIR PIRRejectionConfirmedRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
@@ -928,7 +936,7 @@ namespace DigitalPIR.Server.Controllers
                         {
                             target = $"({PIRRejectionConfirmedRelation.ControlNumber})";
                         }
-                        NotiMessage = $"The General {template.notification.MadeBy} reviewed your PIR Rejection in the PIR {target} and concluded that the rejection is valid. The PIR was canceled & no more actions are needed for it. You can check the details in the DigitalPIR system" + messageForPlant; break;
+                        NotiMessage = $"The General {template.notification.MadeBy} reviewed the PIR Rejection in the PIR {target} and concluded that the rejection is valid. The PIR was canceled & no more actions are needed for it. You can check the details in the DigitalPIR system" + messageForPlant; break;
                     case "PIRCompleted":
                         PIR completedRealtion = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
                         if (completedRealtion != null && !completedRealtion.ControlNumber.IsNullOrEmpty())
