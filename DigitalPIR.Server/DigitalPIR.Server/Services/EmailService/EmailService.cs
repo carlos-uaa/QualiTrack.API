@@ -85,13 +85,22 @@ namespace DigitalPIR.Server.Services.EmailService
                 message.From.Add(new MailboxAddress(this._emailConfig.From, this._emailConfig.UserName));
                 message.To.Add(contact);
                 message.Subject = "DigitalPIR@no-reply.com";
-
                 using var client = new MailOther.SmtpClient();
-                await client.ConnectAsync(this._emailConfig.SmtpServer, this._emailConfig.Port,
-                    this._env.production ? SecureSocketOptions.None : MailKit.Security.SecureSocketOptions.SslOnConnect);
-                await client.AuthenticateAsync(this._emailConfig.UserName, this._emailConfig.Password);
-                await client.SendAsync(message);
-                await client.DisconnectAsync(true);
+
+                if (this._env.production)
+                {
+                    client.Connect(_emailConfig.SmtpServer, 25, SecureSocketOptions.None);
+                    client.Send(message);
+                    client.Disconnect(true);
+                    client.Dispose();
+                }
+                else
+                {
+                    await client.ConnectAsync(this._emailConfig.SmtpServer, this._emailConfig.Port, this._env.production ? SecureSocketOptions.None : MailKit.Security.SecureSocketOptions.SslOnConnect);
+                    await client.AuthenticateAsync(this._emailConfig.UserName, this._emailConfig.Password);
+                    await client.SendAsync(message);
+                    await client.DisconnectAsync(true);
+                }
 
                 return true;
             }
