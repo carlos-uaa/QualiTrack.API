@@ -2,16 +2,11 @@
 using DigitalPIR.Server.DTOs;
 using DigitalPIR.Server.Models;
 using DigitalPIR.Server.Models.PIR_Models;
-using DocumentFormat.OpenXml.InkML;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using DocumentFormat.OpenXml.Wordprocessing;
 using MailKit.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages.Manage;
 using MimeKit;
-using System.Net;
 using System.Net.Mail;
 using static QRCoder.PayloadGenerator.SwissQrCode;
 using MailOther = MailKit.Net.Smtp;    
@@ -82,20 +77,27 @@ namespace DigitalPIR.Server.Services.EmailService
         {
             try
             {
-                message.From.Add(new MailboxAddress(this._emailConfig.From, this._emailConfig.UserName));
-                message.To.Add(contact);
-                message.Subject = "DigitalPIR@no-reply.com";
-                using var client = new MailOther.SmtpClient();
+                
 
                 if (this._env.production)
                 {
-                    client.Connect(_emailConfig.SmtpServer, 25, SecureSocketOptions.None);
-                    client.Send(message);
-                    client.Disconnect(true);
+                    message.From.Add(MailboxAddress.Parse(_emailConfig.UserName));
+                    message.To.Add(contact);
+                    message.Subject = "DigitalPIR@no-reply.com";
+                    using var client = new MailOther.SmtpClient();
+                    await client.ConnectAsync(_emailConfig.SmtpServer, 25, SecureSocketOptions.None);
+                    await client.SendAsync(message);
+                    await client.DisconnectAsync(true);
                     client.Dispose();
                 }
                 else
                 {
+
+                    message.From.Add(new MailboxAddress(this._emailConfig.From, this._emailConfig.UserName));
+                    message.To.Add(contact);
+                    message.Subject = "DigitalPIR@no-reply.com";
+                    using var client = new MailOther.SmtpClient();
+
                     await client.ConnectAsync(this._emailConfig.SmtpServer, this._emailConfig.Port, this._env.production ? SecureSocketOptions.None : MailKit.Security.SecureSocketOptions.SslOnConnect);
                     await client.AuthenticateAsync(this._emailConfig.UserName, this._emailConfig.Password);
                     await client.SendAsync(message);
