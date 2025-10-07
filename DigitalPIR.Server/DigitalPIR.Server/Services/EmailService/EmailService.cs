@@ -227,8 +227,8 @@ namespace DigitalPIR.Server.Services.EmailService
             }
 
 
-            if (contacts.Count <= 0) return [new EmailSended("No contacts found", "No email sending", DateTime.Now)];
-            
+            if (contacts.Count <= 0) return new List<EmailSended> { new EmailSended("No contacts found", "No email sending", DateTime.Now) };
+
 
             // Create Email Body
             var message = await this.CreateEmailBodyByNotificationType(notification);
