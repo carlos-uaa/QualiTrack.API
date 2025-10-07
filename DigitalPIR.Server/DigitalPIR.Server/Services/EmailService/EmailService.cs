@@ -73,11 +73,12 @@ namespace DigitalPIR.Server.Services.EmailService
             }
         }
 
-        public async Task<bool> SendEmail(MailboxAddress contact, MimeMessage message)
+        public async Task<string> SendEmail(MailboxAddress contact, MimeMessage message)
         {
             try
             {
-                
+
+                string send = "";
 
                 if (this._env.production)
                 {
@@ -86,7 +87,7 @@ namespace DigitalPIR.Server.Services.EmailService
                     message.Subject = "DigitalPIR@no-reply.com";
                     using var client = new MailOther.SmtpClient();
                     await client.ConnectAsync(_emailConfig.SmtpServer, 25, SecureSocketOptions.None);
-                    await client.SendAsync(message);
+                    send = await client.SendAsync(message);
                     await client.DisconnectAsync(true);
                     client.Dispose();
                 }
@@ -100,21 +101,21 @@ namespace DigitalPIR.Server.Services.EmailService
 
                     await client.ConnectAsync(this._emailConfig.SmtpServer, this._emailConfig.Port, this._env.production ? SecureSocketOptions.None : MailKit.Security.SecureSocketOptions.SslOnConnect);
                     await client.AuthenticateAsync(this._emailConfig.UserName, this._emailConfig.Password);
-                    await client.SendAsync(message);
+                    send = await client.SendAsync(message);
                     await client.DisconnectAsync(true);
                 }
 
-                return true;
+                return send;
             }
             catch (SmtpException ex)
             {
                 Console.WriteLine(ex);
-                return false;
+                return "No email send";
             }
             catch (Exception ex)
             {
                 Console.WriteLine(ex);
-                return false;
+                return "No email send";
             }
 
             //try
@@ -171,13 +172,15 @@ namespace DigitalPIR.Server.Services.EmailService
 
         }
 
-        public async Task<bool> SendEmailToSupplierGroup(int SupplierID, NotificacionWMessageDto notification)
+        public async Task<List<EmailSended>> SendEmailToSupplierGroup(int SupplierID, NotificacionWMessageDto notification)
         {
             // Search Users
             Supplier supplier = await context.Suppliers.Include(p => p.Manager).Include(p => p.Director).Include(p => p.CostumeService).FirstOrDefaultAsync(p => p.SupplierID == SupplierID);
             List<string> contacts = new List<string>();
 
-            if(supplier != null)
+            var sends = new List<EmailSended>();
+
+            if (supplier != null)
             {
                 if(supplier.Manager != null)
                 {
@@ -224,8 +227,8 @@ namespace DigitalPIR.Server.Services.EmailService
             }
 
 
-            if (contacts.Count <= 0) return false;
-            
+            if (contacts.Count <= 0) return new List<EmailSended> { new EmailSended("No contacts found", "No email sending", DateTime.Now) };
+
 
             // Create Email Body
             var message = await this.CreateEmailBodyByNotificationType(notification);
@@ -239,6 +242,7 @@ namespace DigitalPIR.Server.Services.EmailService
                     {
                         var email = new MailboxAddress("Destinatario", contact);
                         var result = await this.SendEmail(email, message);
+                        sends.Add(new EmailSended(contact, result, DateTime.Now));
                     }
                     catch (SmtpException ex)
                     {
@@ -255,7 +259,7 @@ namespace DigitalPIR.Server.Services.EmailService
                 }
             }
 
-            return true;
+            return sends;
         }
 
         private bool ValidateEmail(string? email)
@@ -476,5 +480,20 @@ namespace DigitalPIR.Server.Services.EmailService
             return message;
         }
 
+    }
+}
+
+
+public class EmailSended
+{
+    public string email { get; set; }
+    public string send { get; set; }
+    public DateTime date { get; set; }
+
+    public EmailSended(string email, string send, DateTime date)
+    {
+        this.email = email;
+        this.send = send;
+        this.date = date;
     }
 }
