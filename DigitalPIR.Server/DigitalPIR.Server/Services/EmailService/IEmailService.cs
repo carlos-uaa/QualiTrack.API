@@ -10,6 +10,6 @@ namespace DigitalPIR.Server.Services.EmailService
         public void Send(MimeMessage mailMessage);
 
 
-        public Task<bool> SendEmailToSupplierGroup(int SupplierID, NotificacionWMessageDto notification);
+        public Task<List<EmailSended>> SendEmailToSupplierGroup(int SupplierID, NotificacionWMessageDto notification);
     }
 }

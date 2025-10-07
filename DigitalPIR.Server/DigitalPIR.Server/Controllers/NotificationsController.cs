@@ -753,12 +753,8 @@ namespace DigitalPIR.Server.Controllers
 
             var result = await this.emailService.SendEmailToSupplierGroup(SupplierID, notification);
 
-            if (!result)
-            {
-                return StatusCode(StatusCodes.Status418ImATeapot, "Not a valid email");
-            }
 
-            return Ok(true);
+            return Ok(result);
         }
 
         [HttpPost("Many")]
