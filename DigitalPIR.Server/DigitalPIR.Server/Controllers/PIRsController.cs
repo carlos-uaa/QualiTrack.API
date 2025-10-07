@@ -1905,10 +1905,10 @@ namespace DigitalPIR.Server.Controllers
                         switch (usr.UserType.Position)
                         {
                             case 10: //Receiving
-                                query.Where(p=>p.ScrapAt != 7);
+                                query = query.Where(p=>p.ScrapAt != 7);
                                 break;
                             case 12: //DMC
-                                query.Where(p => p.ScrapAt == 7);
+                                query = query.Where(p => p.ScrapAt == 7);
                                 break;
                         }
 
