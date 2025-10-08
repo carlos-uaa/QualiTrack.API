@@ -110,12 +110,12 @@ namespace DigitalPIR.Server.Services.EmailService
             catch (SmtpException ex)
             {
                 Console.WriteLine(ex);
-                return "No email send";
+                return @$"No email send, Env: {this._env.production}, SMTP Exception: ${ex.Message}";
             }
             catch (Exception ex)
             {
                 Console.WriteLine(ex);
-                return "No email send";
+                return @$"No email send, Env: {this._env.production}, Other Exception: {ex.Message}";
             }
 
             //try
