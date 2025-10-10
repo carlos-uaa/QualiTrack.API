@@ -15,6 +15,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using DigitalPIR.Server.Services.EmailService;
 using DigitalPIR.Server.DTOs.Notifications;
+using System.Diagnostics;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -158,7 +159,7 @@ namespace DigitalPIR.Server.Controllers
                                     emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
                                     emailMessage.Subject = "DigitalPIR@no-reply.com";
                                     emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n{_noti.Message} \n\n{NotiMessage}" };
-                                    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                                    client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
                                     client.Send(emailMessage);
                                     client.Disconnect(true);
                                     client.Dispose();
@@ -212,7 +213,7 @@ namespace DigitalPIR.Server.Controllers
                                     emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
                                     emailMessage.Subject = "DigitalPIR@no-reply.com";
                                     emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n{_noti.Message} \n\n{NotiMessage}" };
-                                    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                                    client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
                                     client.Send(emailMessage);
                                     client.Disconnect(true);
                                     client.Dispose();
@@ -498,7 +499,7 @@ namespace DigitalPIR.Server.Controllers
                     emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
                     emailMessage.Subject = "DigitalPIR@no-reply.com";
                     emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
-                    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                    client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
                     client.Send(emailMessage);
                     client.Disconnect(true);
                     client.Dispose();
@@ -734,7 +735,7 @@ namespace DigitalPIR.Server.Controllers
                     emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
                     emailMessage.Subject = "DigitalPIR@no-reply.com";
                     emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
-                    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                    client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
                     client.Send(emailMessage);
                     client.Disconnect(true);
                     client.Dispose();
@@ -751,6 +752,43 @@ namespace DigitalPIR.Server.Controllers
             }
 
             return Ok(_noti);
+        }
+
+        [HttpPost("Test")]
+        public async Task<ActionResult> TestEmail(string user)
+        {
+
+            string NotiMessage = "";
+            var emailMessage = new MimeMessage();
+            var client = new SmtpClient();
+
+            if (await ValidateEmail(user))
+            {
+                try
+                {
+
+                    emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                    emailMessage.To.Add(MailboxAddress.Parse(user));
+                    emailMessage.Subject = "DigitalPIR@no-reply.com";
+                    emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"this is a test message to test emails" };
+                    client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
+                    client.Send(emailMessage);
+                    client.Disconnect(true);
+                    client.Dispose();
+
+                }
+                catch (Exception ex)
+                {
+                    throw new HostAbortedException(ex.Message);
+                }
+            }
+            else
+            {
+                throw new BadHttpRequestException($"{user} not a valid email");
+            }
+
+
+            return Ok();
         }
 
         [HttpPost("EmailToSupplierGroup")]
@@ -774,11 +812,13 @@ namespace DigitalPIR.Server.Controllers
 
             if (template.position != null)
             {
-                users = await context.Users.Include(p => p.UserType).Include(u => u.Superiror).Where(p => p.UserType.Position == template.position).ToListAsync();
+                users = await context.Users.Include(p => p.UserType).Include(u => u.Superiror).Include(p=>p.AlternativeUsersTypes)
+                    .ThenInclude(p=>p.UserType).Where(p => p.UserType.Position == template.position || p.AlternativeUsersTypes.Any(p=>p.UserType.Position == template.position)).ToListAsync();
             }
             else if (template.typeId != null)
             {
-                users = await context.Users.Include(p => p.UserType).Include(u => u.Superiror).Where(p => p.UserType.UserTypeID == template.typeId).ToListAsync();
+                users = await context.Users.Include(p => p.UserType).Include(u => u.Superiror).Include(p => p.AlternativeUsersTypes)
+                    .ThenInclude(p => p.UserType).Where(p => p.UserType.UserTypeID == template.typeId || p.AlternativeUsersTypes.Any(p => p.UserType.UserTypeID == template.typeId)).ToListAsync();
             }
             else
             {
@@ -986,7 +1026,7 @@ namespace DigitalPIR.Server.Controllers
                         emailMessage.To.Add(MailboxAddress.Parse(user.Email));
                         emailMessage.Subject = "DigitalPIR@no-reply.com";
                         emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
-                        client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                        client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
                         client.Send(emailMessage);
                         client.Disconnect(true);
                         client.Dispose();
@@ -1190,7 +1230,7 @@ namespace DigitalPIR.Server.Controllers
                     emailMessage.To.Add(MailboxAddress.Parse(Superior.Email));
                     emailMessage.Subject = "DigitalPIR@no-reply.com";
                     emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {notiOfSuperior.MadeBy} \n\n {NotiMessage}" };
-                    client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
+                    client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
                     client.Send(emailMessage);
                     client.Disconnect(true);
                     client.Dispose();
