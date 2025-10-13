@@ -65,6 +65,8 @@ namespace DigitalPIR.Server.Models
         public bool CanReviewDocumentation { get; set; }
         public bool CanChangeStaff { get; set; }
         public bool CanReviewStaffRejection { get; set; }
+        public bool CanMarkAsScrapProcessCompleted { get; set; }
+        public bool CanDownloadPir { get; set; }
     }
 
     [Owned]
