@@ -403,3 +403,7 @@ DigitalPIR.Server/DigitalPIR.Server/cache
 uploads/
 .qodo
 /DigitalPIR.Server/DigitalPIR.Server/appsettings.Development.json
+
+# Migrations folder
+Migrations/
+DatabaseContextModelSnapshot.cs
