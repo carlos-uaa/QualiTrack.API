@@ -2285,10 +2285,16 @@ namespace DigitalPIR.Server.Migrations
                             b1.Property<bool>("CanChangeStaff")
                                 .HasColumnType("bit");
 
+                            b1.Property<bool>("CanDownloadPir")
+                                .HasColumnType("bit");
+
                             b1.Property<bool>("CanMarkAsEscalation")
                                 .HasColumnType("bit");
 
                             b1.Property<bool>("CanMarkAsPirComplete")
+                                .HasColumnType("bit");
+
+                            b1.Property<bool>("CanMarkAsScrapProcessCompleted")
                                 .HasColumnType("bit");
 
                             b1.Property<bool>("CanMarkAsSendParts")

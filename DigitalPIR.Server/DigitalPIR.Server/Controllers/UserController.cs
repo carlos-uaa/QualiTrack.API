@@ -193,7 +193,19 @@ namespace DigitalPIR.Server.Controllers
                 .Include(p => p.UserType).ThenInclude(p => p.GroupPermits)
                 .Include(p => p.UserType).ThenInclude(p => p.ReportPermits)
                 .FirstOrDefaultAsync(x => x.ID == id);
-            return user;
+            if (user != null)
+            {
+                //obtenemos los permisos combinados de los tipos de usuario alternativos
+                var userPermits = await GetUserPermitsAllInOne(user);
+                if (userPermits != null && userPermits.Success == true)
+                {
+                    return userPermits.Data;
+                }
+                //return Ok(mapper.Map<Users>(userEntity));
+
+            }
+
+            return NotFound();
         }
 
         [HttpGet("ByObjectId")]
@@ -971,6 +983,8 @@ namespace DigitalPIR.Server.Controllers
                                 userEntity.UserType.PirExtras.CanReviewDocumentation = userEntity.UserType.PirExtras.CanReviewDocumentation || item.UserType.PirExtras.CanReviewDocumentation;
                                 userEntity.UserType.PirExtras.CanChangeStaff = userEntity.UserType.PirExtras.CanChangeStaff || item.UserType.PirExtras.CanChangeStaff;
                                 userEntity.UserType.PirExtras.CanReviewStaffRejection = userEntity.UserType.PirExtras.CanReviewStaffRejection || item.UserType.PirExtras.CanReviewStaffRejection;
+                                userEntity.UserType.PirExtras.CanMarkAsScrapProcessCompleted = userEntity.UserType.PirExtras.CanMarkAsScrapProcessCompleted || item.UserType.PirExtras.CanMarkAsScrapProcessCompleted;
+                                userEntity.UserType.PirExtras.CanDownloadPir = userEntity.UserType.PirExtras.CanDownloadPir || item.UserType.PirExtras.CanDownloadPir;
                             }
                         }
                         else
@@ -990,6 +1004,8 @@ namespace DigitalPIR.Server.Controllers
                                 userEntity.UserType.PirExtras.CanReviewDocumentation = item.UserType.PirExtras.CanReviewDocumentation;
                                 userEntity.UserType.PirExtras.CanChangeStaff = item.UserType.PirExtras.CanChangeStaff;
                                 userEntity.UserType.PirExtras.CanReviewStaffRejection = item.UserType.PirExtras.CanReviewStaffRejection;
+                                userEntity.UserType.PirExtras.CanMarkAsScrapProcessCompleted = item.UserType.PirExtras.CanMarkAsScrapProcessCompleted;
+                                userEntity.UserType.PirExtras.CanDownloadPir = item.UserType.PirExtras.CanDownloadPir;
                             }
                         }
 
