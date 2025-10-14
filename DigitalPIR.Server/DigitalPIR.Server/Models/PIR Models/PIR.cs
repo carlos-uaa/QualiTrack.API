@@ -85,6 +85,7 @@ namespace DigitalPIR.Server.Models.PIR_Models
         public _8D? Plan { get; set; }
 
         public ICollection<FileUpload>? Documentation { get; set; } = new List<FileUpload>();
+        public string? DocumentationComments { get; set; } = null;
 
         public bool _3rdLevelEscalation { get; set; } = false;
 
@@ -100,5 +101,6 @@ namespace DigitalPIR.Server.Models.PIR_Models
         public string TransportNumber { get; set; }
         public string ContainerNumber { get; set; }
         public string TransportistName { get; set; }
+        public string? AdditionalComments { get; set; }
     }
 }
