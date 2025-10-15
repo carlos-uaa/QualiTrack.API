@@ -3026,6 +3026,41 @@ namespace DigitalPIR.Server.Controllers
             return Ok();
         }
 
+        [HttpPatch("AddPIRDocumentationComments")]
+        public async Task<ActionResult> AddPIRDocumentationComments([FromQuery] string comment, [FromQuery] int PIRID)
+        {
+            try
+            {
+                if (PIRID <= 0)
+                {
+                    return BadRequest("PIRID is invalid");
+                }
+
+                var pir = await _context.PIR.FirstOrDefaultAsync(p => p.PIRID == PIRID);
+
+                if (pir == null)
+                {
+                    return NotFound("PIR not found");
+                }
+
+                if (string.IsNullOrEmpty(comment))
+                {
+                    return BadRequest("Comment is empty");
+                }
+
+                pir.DocumentationComments = comment;
+
+                _context.Entry(pir).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error: " + ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+
         [EnableCors]
         [HttpPatch("SetLocalizationType")]
         public async Task<ActionResult> SetLocalizationType(int PIRID, int locType)
