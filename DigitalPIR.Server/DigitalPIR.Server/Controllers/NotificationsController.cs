@@ -87,7 +87,7 @@ namespace DigitalPIR.Server.Controllers
             try
             {
                 var pirs = await context.PIR.Include(p => p.MadeBy).Include(p=>p.Company).ThenInclude(c=>c.Flags).Include(p=>p.Supplier).Where(p => p.OutOfLimitNotified == false && p.Status != 3 && p.IsActive == true).ToListAsync();
-                var AlertTimeLimits = await context.AlertTimeLimits.ToListAsync();
+                var AlertTimeLimits = await context.AlertTimeLimits.AsNoTracking().ToListAsync();
 
                 if(pirs.Count == 0) 
                 {
@@ -241,28 +241,6 @@ namespace DigitalPIR.Server.Controllers
                         context.PIR.Entry(pir).State = EntityState.Modified;
                         await context.SaveChangesAsync();
                         notified++;
-
-                        //if (await ValidateEmail(_noti.Staff.Email))
-                        //{
-                        //    try
-                        //    {
-
-                        //        emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                        //        emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
-                        //        emailMessage.Subject = "DigitalPIR@no-reply.com";
-                        //        emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {_noti.Message} \n\n\n {NotiMessage}" };
-                        //        client.Connect(_emailConfiguration.SmtpServer, 25, SecureSocketOptions.None);
-                        //        client.Send(emailMessage);
-                        //        client.Disconnect(true);
-                        //        client.Dispose();
-
-                        //    }
-                        //    catch (Exception ex)
-                        //    {
-                        //        Console.WriteLine(ex);
-                        //        statusCode = 206; resultMessage = $"Connection failed: {ex.Message} \n {ex.StackTrace}";
-                        //    }
-                        //}
                     }
                 }
             }
@@ -766,7 +744,6 @@ namespace DigitalPIR.Server.Controllers
             {
                 try
                 {
-
                     emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
                     emailMessage.To.Add(MailboxAddress.Parse(user));
                     emailMessage.Subject = "DigitalPIR@no-reply.com";
