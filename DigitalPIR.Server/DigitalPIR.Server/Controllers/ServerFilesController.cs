@@ -357,6 +357,45 @@ namespace DigitalPIR.Server.Controllers
             }
         }
 
+        [HttpPost("GetImageBase64")]
+        public async Task<IActionResult> GetImageBase64([FromForm] string uri)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(uri) || !System.IO.File.Exists(uri))
+                    return NotFound("La imagen no fue encontrada en la ruta especificada.");
+
+                var imageBytes = await System.IO.File.ReadAllBytesAsync(uri);
+                var base64 = Convert.ToBase64String(imageBytes);
+                var contentType = GetContentType(uri);
+
+                var result = new
+                {
+                    contentType,
+                    base64Data = base64
+                };
+
+                return new JsonResult(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error al recuperar la imagen.");
+            }
+        }
+
+        private string GetContentType(string path)
+        {
+            var extension = Path.GetExtension(path).ToLowerInvariant();
+            return extension switch
+            {
+                ".jpg" or ".jpeg" => "image/jpeg",
+                ".png" => "image/png",
+                ".gif" => "image/gif",
+                ".bmp" => "image/bmp",
+                _ => "application/octet-stream"
+            };
+        }
+
         [HttpPost("Recover")]
         public async Task<ActionResult> RecoverMedia([FromForm] string dir, [FromForm] string name)
         {

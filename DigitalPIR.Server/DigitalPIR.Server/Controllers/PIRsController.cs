@@ -34,6 +34,8 @@ using static System.Net.WebRequestMethods;
 using DocumentFormat.OpenXml.InkML;
 using Humanizer;
 using DigitalPIR.Server.Services.BackgroundServices;
+using System.Net.Http;
+using System.Text.Json;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -46,16 +48,25 @@ namespace DigitalPIR.Server.Controllers
         private readonly IWebHostEnvironment _environment;
         private readonly AppSettings _appSettings;
         private readonly HttpClient http;
+        private readonly HttpClient _externalFilesClient;
         private readonly WebSocketTriggerService _webSocketTriggerService;
 
         public PIRsController(DatabaseContext context, IMapper mapper, IWebHostEnvironment environment, IOptions<AppSettings> appSettings, IHttpClientFactory httpClientFactory, WebSocketTriggerService webSocketTriggerService)
         {
+            HttpClientHandler handler = new HttpClientHandler();
+            handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
+
             _context = context;
             this.mapper = mapper;
             _environment = environment;
             _appSettings = appSettings.Value;
             http = httpClientFactory.CreateClient("COMPASAPI");
             _webSocketTriggerService = webSocketTriggerService;
+            _externalFilesClient = new HttpClient(handler)
+            {
+                //BaseAddress = new Uri("https://10.91.49.59:10204/"),
+                BaseAddress = new Uri("https://localhost:7226/"),
+            };
         }
 
         // GET: PIRs
@@ -133,21 +144,30 @@ namespace DigitalPIR.Server.Controllers
                     return BadRequest("No Revision Date for this Company");
 
                 ResourceUri logoimg = await _context.ResourceUris.FirstOrDefaultAsync(R => R.Uri.Contains("Imgs"));
-
-                logoimg.Uri = logoimg.Uri.Replace("\\", "/");
-
                 string logoImageb64 = "";
                 string logoFormat = "";
-                using (Image image = Image.FromFile(logoimg.Uri))
+                if (_appSettings.Enviroment.IsSuppliersTarget)
                 {
-                    using (MemoryStream memoryStream = new MemoryStream())
+                    var response = await GetImageFromExternal(logoimg.Uri);
+                    logoimg.Uri = $"data:{response.contentType};base64,{response.base64Data}";
+                    logoFormat = response.contentType;
+                    logoImageb64 = response.base64Data;
+                }
+                else
+                {
+                    logoimg.Uri = logoimg.Uri.Replace("\\", "/");
+
+                    using (Image image = Image.FromFile(logoimg.Uri))
                     {
-                        image.Save(memoryStream, image.RawFormat);
-                        byte[] imageBytes = memoryStream.ToArray();
-                        string base64String = Convert.ToBase64String(imageBytes);
-                        logoImageb64 = base64String;
+                        using (MemoryStream memoryStream = new MemoryStream())
+                        {
+                            image.Save(memoryStream, image.RawFormat);
+                            byte[] imageBytes = memoryStream.ToArray();
+                            string base64String = Convert.ToBase64String(imageBytes);
+                            logoImageb64 = base64String;
+                        }
+                        logoFormat = image.RawFormat.ToString().ToLower();
                     }
-                    logoFormat = image.RawFormat.ToString().ToLower();
                 }
 
                 // PdfPage page = data.AddPage();
@@ -566,37 +586,6 @@ namespace DigitalPIR.Server.Controllers
                 htmlContent += "          <h2 class='report__row-title'>AREA QUE DETECTA</h2>";
                 htmlContent += $"          <div class='report__information' style='padding: 6px 0px'>{pir.Area}</div>";
                 htmlContent += "        </div>";
-                //htmlContent += "        <div style='text-align: center; padding: 10px 0px; display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 20px; margin: 10px 20px;'>";
-
-                //List<ResourceUri> copyImgMax = new List<ResourceUri>();
-
-                //if (imgsPir.Count > 0 && imgsPir.Count < 6)
-                //{
-                //    foreach (var img in imgsPir)
-                //    {
-                //        img.Uri.Replace("\\", "/");
-                //        htmlContent += $"<img src='{img.Uri}'  style='max-width: 350px; max-height: 200px;' >";
-                //    }
-                //}
-                //else
-                //{
-                //    if (imgsPir.Count > 6)
-                //    {
-
-                //        for (int i = 0; i < 6; i++)
-                //        {
-                //            copyImgMax.Add(imgsPir[i]);
-                //        }
-
-                //        foreach (var img in copyImgMax)
-                //        {
-                //            img.Uri.Replace("\\", "/");
-                //            htmlContent += $"<img src='{img.Uri}'  style='max-width: 350px; max-height: 200px;' >";
-                //        }
-                //    }
-                //}
-                //htmlContent += "        </div>";
-
                 htmlContent += "      </div>";
 
                 htmlContent += "<div style='width: 100%; height: 450px;'>";
@@ -609,90 +598,37 @@ namespace DigitalPIR.Server.Controllers
                 else
                 {
                     var img = imgsPir.FirstOrDefault();
-
-                    img.Uri = img.Uri.Replace("\\", "/");
-
                     string imageb64 = "";
                     string format = "";
-                    using (Image image = Image.FromFile(img.Uri))
+                    if (_appSettings.Enviroment.IsSuppliersTarget)
                     {
-                        using (MemoryStream memoryStream = new MemoryStream())
+                        var response = await GetImageFromExternal(img.Uri);
+                        img.Uri = $"data:{response.contentType};base64,{response.base64Data}";
+                        format = response.contentType;
+                        imageb64 = response.base64Data;
+                    }
+                    else
+                    {
+                        img.Uri = img.Uri.Replace("\\", "/");
+
+                        using (Image image = Image.FromFile(img.Uri))
                         {
-                            image.Save(memoryStream, image.RawFormat);
-                            byte[] imageBytes = memoryStream.ToArray();
-                            string base64String = Convert.ToBase64String(imageBytes);
-                            imageb64 = base64String;
+                            using (MemoryStream memoryStream = new MemoryStream())
+                            {
+                                image.Save(memoryStream, image.RawFormat);
+                                byte[] imageBytes = memoryStream.ToArray();
+                                string base64String = Convert.ToBase64String(imageBytes);
+                                imageb64 = base64String;
+                            }
+                            format = image.RawFormat.ToString().ToLower();
                         }
-                        format = image.RawFormat.ToString().ToLower();
                     }
 
                     htmlContent += $"<img src='data:image/{format};base64,{imageb64}' style='width: 100%; height: 100%; object-fit: contain;' />";
                 }
 
-                //if (imgsPir.Count > 6)
-                //    imgsPir = imgsPir.Take(6).ToList();
-
-                //switch (imgsPir.Count)
-                //{
-                //    case 1: // Una imagen, ocupa todo el espacio
-                //        htmlContent += " display: flex; justify-content: center; align-items: center; flex-direction: column;'>";
-                //        break;
-                //    case 2: // Dos imágenes, divididas en dos filas
-                //        htmlContent += " display: grid; grid-template-rows: 1fr 1fr; grid-gap: 20px;'>";
-                //        break;
-                //    case 3: // Tres imágenes, divididas en tres filas
-                //        htmlContent += " display: grid; grid-template-rows: 1fr 1fr 1fr; grid-gap: 10px;'>";
-                //        break;
-                //    case 4: // Cuatro imágenes, dos filas y dos columnas
-                //        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; grid-gap: 2px;'>";
-                //        break;
-                //    case 5: // Cinco imágenes, tres filas y dos columnas, tercera fila ocupa ambas columnas
-                //        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; grid-gap: 2px;'>";
-                //        break;
-                //    case 6: // Seis imágenes, tres filas y dos columnas
-                //        htmlContent += " display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; grid-gap: 2px;'>";
-                //        break;
-                //}
-
-                //if (imgsPir.Count > 0)
-                //{
-                //    for (int i = 0; i < Math.Min(imgsPir.Count, 6); i++)
-                //    {
-                //        var img = imgsPir[i];
-                //        img.Uri = img.Uri.Replace("\\", "/");
-
-                //        // Imágenes normales, ajustamos tamaño
-                //        if (imgsPir.Count == 1)
-                //        {
-                //            // Una imagen ocupa todo el espacio
-                //            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 100%; object-fit: contain;' />";
-                //        }
-                //        else if (imgsPir.Count == 2)
-                //        {
-                //            // Dos o tres imágenes, se ajustan a las filas
-                //            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 49.5%; object-fit: contain;' />";
-                //        }
-                //        else if (imgsPir.Count == 3)
-                //        {
-                //            // Dos o tres imágenes, se ajustan a las filas
-                //            htmlContent += $"<img src='{img.Uri}' style='width: 100%; height: 33%; object-fit: contain;' />";
-                //        }
-                //        else if (imgsPir.Count == 4)
-                //        {
-                //            // Cuatro, cinco o seis imágenes, divididas en filas y columnas
-                //            htmlContent += $"<img src='{img.Uri}' style='width: 49.5%; height: 49.5%; object-fit: contain;' />";
-                //        }
-                //        else if (imgsPir.Count == 5 || imgsPir.Count == 6)
-                //        {
-                //            // Cuatro, cinco o seis imágenes, divididas en filas y columnas
-                //            htmlContent += $"<img src='{img.Uri}' style='width: 49.5%; height: 28%; object-fit: contain;' />";
-                //        }
-                //    }
-                //}
-
                 htmlContent += "</div>";
                 htmlContent += "</div>";
-
 
                 htmlContent += "    </section>";
                 htmlContent += "  </body>";
@@ -760,23 +696,33 @@ namespace DigitalPIR.Server.Controllers
                     return BadRequest("No Revision Date for this Company");
 
                 ResourceUri logoimg = await _context.ResourceUris.FirstOrDefaultAsync(R => R.Uri.Contains("Imgs"));
-                if (logoimg == null || string.IsNullOrEmpty(logoimg.Uri))
-                    return BadRequest("No se encontró el logo de la compañía.");
-
-                logoimg.Uri = logoimg.Uri.Replace("\\", "/");
-
                 string logoImageb64 = "";
                 string logoFormat = "";
-                using (Image image = Image.FromFile(logoimg.Uri))
+                if (logoimg == null || string.IsNullOrEmpty(logoimg.Uri))
+                    return BadRequest("No company logo found.");
+
+                if (_appSettings.Enviroment.IsSuppliersTarget)
                 {
-                    using (MemoryStream memoryStream = new MemoryStream())
+                    var response = await GetImageFromExternal(logoimg.Uri);
+                    logoimg.Uri = $"data:{response.contentType};base64,{response.base64Data}";
+                    logoFormat = response.contentType;
+                    logoImageb64 = response.base64Data;
+                }
+                else
+                {
+                    logoimg.Uri = logoimg.Uri.Replace("\\", "/");
+
+                    using (Image image = Image.FromFile(logoimg.Uri))
                     {
-                        image.Save(memoryStream, image.RawFormat);
-                        byte[] imageBytes = memoryStream.ToArray();
-                        string base64String = Convert.ToBase64String(imageBytes);
-                        logoImageb64 = base64String;
+                        using (MemoryStream memoryStream = new MemoryStream())
+                        {
+                            image.Save(memoryStream, image.RawFormat);
+                            byte[] imageBytes = memoryStream.ToArray();
+                            string base64String = Convert.ToBase64String(imageBytes);
+                            logoImageb64 = base64String;
+                        }
+                        logoFormat = image.RawFormat.ToString().ToLower();
                     }
-                    logoFormat = image.RawFormat.ToString().ToLower();
                 }
 
                 string htmlContent = "<!DOCTYPE html>";
@@ -1326,20 +1272,31 @@ namespace DigitalPIR.Server.Controllers
                 else
                 {
                     var img = imgsPir.FirstOrDefault();
-
-                    img.Uri = img.Uri.Replace("\\", "/");
-
                     string imageb64 = "";
                     string format = "";
-                    using (Image image = Image.FromFile(img.Uri)) 
-                    { 
-                        using (MemoryStream memoryStream = new MemoryStream()) 
-                            { image.Save(memoryStream, image.RawFormat); 
-                            byte[] imageBytes = memoryStream.ToArray(); 
-                            string base64String = Convert.ToBase64String(imageBytes);
-                            imageb64 = base64String; 
+
+                    if (_appSettings.Enviroment.IsSuppliersTarget)
+                    {
+                        var response = await GetImageFromExternal(img.Uri);
+                        img.Uri = $"data:{response.contentType};base64,{response.base64Data}";
+                        format = response.contentType;
+                        imageb64 = response.base64Data;
+                    }
+                    else
+                    {
+                        img.Uri = img.Uri.Replace("\\", "/");
+
+                        using (Image image = Image.FromFile(img.Uri))
+                        {
+                            using (MemoryStream memoryStream = new MemoryStream())
+                            {
+                                image.Save(memoryStream, image.RawFormat);
+                                byte[] imageBytes = memoryStream.ToArray();
+                                string base64String = Convert.ToBase64String(imageBytes);
+                                imageb64 = base64String;
+                            }
+                            format = image.RawFormat.ToString().ToLower();
                         }
-                        format = image.RawFormat.ToString().ToLower();
                     }
 
                     htmlContent += $"<img src='data:image/{format};base64,{imageb64}' style='width: 97%; height: 100%; object-fit: contain;' />";
@@ -3942,7 +3899,49 @@ namespace DigitalPIR.Server.Controllers
             }
             return keySelectorExp;
         }
+
+        [HttpPost("GetImageFromExternal")]
+        public async Task<ImageBase64Response> GetImageFromExternal([FromForm] string uri)
+        {
+            try
+            {
+                var formData = new MultipartFormDataContent
+                {
+                    { new StringContent(uri), "uri" }
+                };
+
+                var response = await _externalFilesClient.PostAsync("ServerFiles/GetImageBase64", formData);
+
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception("No se pudo obtener la imagen desde la API externa.");
+
+                var json = await response.Content.ReadAsStringAsync();
+                var imageResponse = JsonSerializer.Deserialize<ImageBase64Response>(json);
+
+                if (imageResponse == null || string.IsNullOrEmpty(imageResponse.base64Data))
+                    throw new Exception("La respuesta de la API externa no contiene datos válidos.");
+
+                return imageResponse;
+            }
+            catch (Exception ex)
+            {
+                // Puedes loguear el error si lo deseas
+                return new ImageBase64Response
+                {
+                    contentType = "image/png",
+                    base64Data = "" // o una imagen por defecto codificada en base64
+                };
+            }
+
+        }
     }
+
+    public class ImageBase64Response
+    {
+        public string contentType { get; set; }
+        public string base64Data { get; set; }
+    }
+
 
     public class PostPirDataDto
     {
