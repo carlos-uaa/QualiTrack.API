@@ -299,7 +299,6 @@ namespace DigitalPIR.Server.Controllers
             switch (_noti.NotificationType)
             {
                 case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system" + messageForPlant; break;
-
                 case "PIR": 
                     PIR pirRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
                     if (pirRelation != null)
@@ -381,6 +380,20 @@ namespace DigitalPIR.Server.Controllers
                         target = $"({CDCPDocRevitionRelation.ControlNumber})";
                     }
                     NotiMessage = $"The PIR {target} CDCP documentation has been aproved and it's ready to start the parts shipment process, you can check more in the DigitalPIR system" + messageForPlant; break;
+                case "PSDoc":
+                    PIR PSDocRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    if (PSDocRelation != null)
+                    {
+                        target = $"({PSDocRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"The respective documentation was attached to the PIR {target}, you can check more in the DigitalPIR system" + messageForPlant; break;
+                case "PSDocRevition":
+                    PIR PSDocRevitionRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    if (PSDocRevitionRelation != null && !PSDocRevitionRelation.ControlNumber.IsNullOrEmpty())
+                    {
+                        target = $"({PSDocRevitionRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"The PIR {target} PS documentation has been aproved and it's ready to start the parts shipment process, you can check more in the DigitalPIR system" + messageForPlant; break;
                 case "PartsSent":
                     PIR PartSentRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
                     if (PartSentRelation != null && !PartSentRelation.ControlNumber.IsNullOrEmpty())
@@ -538,7 +551,6 @@ namespace DigitalPIR.Server.Controllers
             switch (_noti.NotificationType)
             {
                 case "NotGood": NotiMessage = "A new not good part was reported to you, you can check more in the DigitalPIR system" + messageForPlant; break;
-
                 case "PIR":
                     PIR pirRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
                     if (pirRelation != null && !pirRelation.ControlNumber.IsNullOrEmpty())
@@ -605,7 +617,6 @@ namespace DigitalPIR.Server.Controllers
                     SortReport report = await context.SortReports.FirstOrDefaultAsync(t => t.ReporttID == _noti.TargetRelation);
                     NotiMessage = $"There is a new Sorting Report creted with the control number {report.ControlNumber} (by {notification.MadeBy}) and it was related to you on DigitalPIR system" + messageForPlant;
                     break;
-
                 case "CDCPDoc":
                     PIR CDCPDocRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
                     if (CDCPDocRelation != null && !CDCPDocRelation.ControlNumber.IsNullOrEmpty())
@@ -620,6 +631,20 @@ namespace DigitalPIR.Server.Controllers
                         target = $"({CDCPDocRevitionRelation.ControlNumber})";
                     }
                     NotiMessage = $"The PIR {target} CDCP documentation has been aproved and it's ready to start the parts shipment process, you can check more in the DigitalPIR system" + messageForPlant; break;
+                case "PSDoc":
+                    PIR PSDocRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    if (PSDocRelation != null && !PSDocRelation.ControlNumber.IsNullOrEmpty())
+                    {
+                        target = $"({PSDocRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"The respective documentation was attached to the PIR {target}, you can check more in the DigitalPIR system" + messageForPlant; break;
+                case "PSDocRevition":
+                    PIR PSDocRevitionRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
+                    if (PSDocRevitionRelation != null && !PSDocRevitionRelation.ControlNumber.IsNullOrEmpty())
+                    {
+                        target = $"({PSDocRevitionRelation.ControlNumber})";
+                    }
+                    NotiMessage = $"The PIR {target} PS documentation has been aproved and it's ready to start the parts shipment process, you can check more in the DigitalPIR system" + messageForPlant; break;
                 case "PartsSent":
                     PIR PartSentRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == _noti.TargetRelation);
                     if (PartSentRelation != null && !PartSentRelation.ControlNumber.IsNullOrEmpty())
@@ -904,6 +929,20 @@ namespace DigitalPIR.Server.Controllers
                             target = $"({CDCPDocRevitionRelation.ControlNumber})";
                         }
                         NotiMessage = $"The PIR {target} CDCP documentation has been aproved and it's ready to start the parts shipment process, you can check more in the DigitalPIR system" + messageForPlant; break;
+                    case "PSDoc":
+                        PIR PSDocRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
+                        if (PSDocRelation != null)
+                        {
+                            target = $"({PSDocRelation.ControlNumber})";
+                        }
+                        NotiMessage = $"The respective documentation was attached to the PIR {target}, you can check more in the DigitalPIR system" + messageForPlant; break;
+                    case "PSDocRevition":
+                        PIR PSDocRevitionRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
+                        if (PSDocRevitionRelation != null && !PSDocRevitionRelation.ControlNumber.IsNullOrEmpty())
+                        {
+                            target = $"({PSDocRevitionRelation.ControlNumber})";
+                        }
+                        NotiMessage = $"The PIR {target} PS documentation has been aproved and it's ready to start the parts shipment process, you can check more in the DigitalPIR system" + messageForPlant; break;
                     case "PartsSent":
                         PIR PartSentRelation = await context.PIR.FirstOrDefaultAsync(t => t.PIRID == template.notification.TargetRelation);
                         if (PartSentRelation != null && !PartSentRelation.ControlNumber.IsNullOrEmpty())
