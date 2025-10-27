@@ -3152,6 +3152,8 @@ namespace DigitalPIR.Server.Controllers
             pir.Transport.TransportNumber = request.TransportNumber;
             pir.Transport.TransportistName = request.TransportistName;
             pir.Transport.ContainerNumber = request.ContainerNumber;
+            pir.Transport.TransportistLine = request.TransportistLine;
+            pir.Transport.AdditionalComments = request.TransportistComments;
 
             _context.Entry(pir).State = EntityState.Modified;
             await _context.SaveChangesAsync();

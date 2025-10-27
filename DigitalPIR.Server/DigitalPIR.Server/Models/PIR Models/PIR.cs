@@ -101,6 +101,7 @@ namespace DigitalPIR.Server.Models.PIR_Models
         public string TransportNumber { get; set; }
         public string ContainerNumber { get; set; }
         public string TransportistName { get; set; }
+        public string TransportistLine { get; set; }
         public string? AdditionalComments { get; set; }
     }
 }
