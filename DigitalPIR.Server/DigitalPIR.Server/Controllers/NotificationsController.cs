@@ -829,7 +829,6 @@ namespace DigitalPIR.Server.Controllers
 
             if (users.Any())
             {
-                var emailMessage = new MimeMessage();
                 var client = new SmtpClient();
                 string NotiMessage;
 
@@ -1015,45 +1014,63 @@ namespace DigitalPIR.Server.Controllers
                     default: NotiMessage = $"You have a new notification in DigitalPIR system from the user {template.notification.MadeBy}" + messageForPlant; break;
                 }
 
-                foreach (var user in users)
+
+                try
                 {
-                    var _noti = new Notification
-                    {
-                        MadeBy = template.notification.MadeBy,
-                        TargetRelation = template.notification.TargetRelation,
-                        NotificationType = template.notification.NotificationType,
-                        //Message = template.notification.Message,
-                        Message = template.notification.Message,
-                        Staff = user,
-                        IsAccepted = template.notification.IsAccepted,
-                        EntryDate = template.notification.EntryDate
-                    };
-                    context.Add(_noti);
+                    await client.ConnectAsync(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
+                    //await client.ConnectAsync(_emailConfiguration.SmtpServer, _emailConfiguration.Port, MailKit.Security.SecureSocketOptions.SslOnConnect);
+                    //await client.AuthenticateAsync(this._emailConfiguration.UserName, this._emailConfiguration.Password);
 
-                    if (_noti.Staff.Superiror != null && _noti.Staff.Superiror.UserID > 0)
+                    foreach (var user in users)
                     {
-                        await NotifySuperior(_noti.Staff.Superiror.UserID, _noti);
-                    }
+                        var _noti = new Notification
+                        {
+                            MadeBy = template.notification.MadeBy,
+                            TargetRelation = template.notification.TargetRelation,
+                            NotificationType = template.notification.NotificationType,
+                            //Message = template.notification.Message,
+                            Message = template.notification.Message,
+                            Staff = user,
+                            IsAccepted = template.notification.IsAccepted,
+                            EntryDate = template.notification.EntryDate
+                        };
+                        context.Add(_noti);
 
-                    try
-                    {
+                        if (_noti.Staff.Superiror != null && _noti.Staff.Superiror.UserID > 0)
+                        {
+                            await NotifySuperior(_noti.Staff.Superiror.UserID, _noti);
+                        }
 
-                        emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
-                        emailMessage.To.Add(MailboxAddress.Parse(user.Email));
-                        emailMessage.Subject = "DigitalPIR@no-reply.com";
-                        emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
-                        client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
-                        client.Send(emailMessage);
-                        client.Disconnect(true);
-                        client.Dispose();
-
-                    }
-                    catch (Exception ex)
-                    {
-                        error = true;
-                        notsent++;
+                        try
+                        {
+                            var emailMessage = new MimeMessage();
+                            emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
+                            emailMessage.To.Add(MailboxAddress.Parse(user.Email));
+                            emailMessage.Sender = MailboxAddress.Parse(_emailConfiguration.UserName);
+                            emailMessage.Subject = "DigitalPIR@no-reply.com";
+                            emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
+                            var response = await client.SendAsync(emailMessage);
+                        }
+                        catch (Exception ex)
+                        {
+                            error = true;
+                            notsent++;
+                        }
                     }
                 }
+                catch (Exception err)
+                {
+                    Console.WriteLine(err.Message);
+                }
+                finally
+                {
+                    if (client.IsConnected)
+                    {
+                        await client.DisconnectAsync(true);
+                        client.Dispose();
+                    }
+                }
+                
                 await context.SaveChangesAsync();
             }
             else
