@@ -829,7 +829,6 @@ namespace DigitalPIR.Server.Controllers
 
             if (users.Any())
             {
-                var emailMessage = new MimeMessage();
                 var client = new SmtpClient();
                 string NotiMessage;
 
@@ -1019,6 +1018,8 @@ namespace DigitalPIR.Server.Controllers
                 try
                 {
                     await client.ConnectAsync(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
+                    //await client.ConnectAsync(_emailConfiguration.SmtpServer, _emailConfiguration.Port, MailKit.Security.SecureSocketOptions.SslOnConnect);
+                    //await client.AuthenticateAsync(this._emailConfiguration.UserName, this._emailConfiguration.Password);
 
                     foreach (var user in users)
                     {
@@ -1042,9 +1043,10 @@ namespace DigitalPIR.Server.Controllers
 
                         try
                         {
-
+                            var emailMessage = new MimeMessage();
                             emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
                             emailMessage.To.Add(MailboxAddress.Parse(user.Email));
+                            emailMessage.Sender = MailboxAddress.Parse(_emailConfiguration.UserName);
                             emailMessage.Subject = "DigitalPIR@no-reply.com";
                             emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
                             var response = await client.SendAsync(emailMessage);
