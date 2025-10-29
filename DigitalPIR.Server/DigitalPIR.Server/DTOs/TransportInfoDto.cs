@@ -7,6 +7,6 @@
         public string? ContainerNumber { get; set; }
         public string? TransportistName { get; set; }
         public string? TransportistLine { get; set; }
-        public string? TransportistComments { get; set; }
+        public string? AdditionalComments { get; set; }
     }
 }
