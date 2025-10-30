@@ -4,6 +4,8 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using DigitalPIR.Server.DTOs.ADUser;
+using DigitalPIR.Server.Configurations;
+using Microsoft.Extensions.Options;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -12,15 +14,22 @@ namespace DigitalPIR.Server.Controllers
     public class LoginController : ControllerBase
     {
         private readonly HttpClient _httpClient;
+        private readonly AppSettings _appSettings;
 
-        public LoginController()
+        public LoginController(IOptions<AppSettings> appSettings)
         {
-            //Prod
-            _httpClient = new HttpClient { BaseAddress = new Uri("http://10.91.116.212:4251/") };
+            this._appSettings = appSettings.Value;
 
-
-            //Dev
-            //_httpClient = new HttpClient { BaseAddress = new Uri("http://10.91.49.9:4251/") };
+            if (!this._appSettings.Enviroment.production)
+            {
+                //Dev
+                _httpClient = new HttpClient { BaseAddress = new Uri("http://10.91.49.9:4251/") };
+            }
+            else
+            {
+                //Prod
+                _httpClient = new HttpClient { BaseAddress = new Uri("http://10.91.116.212:4251/") };
+            }
         }
 
         [HttpPost]
