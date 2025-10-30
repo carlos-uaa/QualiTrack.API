@@ -11,5 +11,6 @@
     public class EnviromentSettings
     {
         public bool IsSuppliersTarget { get; set; }
+        public bool production { get; set; }
     }
 }

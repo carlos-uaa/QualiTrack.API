@@ -22,14 +22,12 @@ namespace DigitalPIR.Server.Services.EmailService
         private readonly DatabaseContext context;
         private readonly EmailConfiguration _emailConfig;
         private readonly AppSettings _appSettings;
-        private readonly EnvironmentConfiguration _env;
 
-        public EmailService(EmailConfiguration emailConfig, DatabaseContext context, IOptions<AppSettings> appSettings, EnvironmentConfiguration env)
+        public EmailService(EmailConfiguration emailConfig, DatabaseContext context, IOptions<AppSettings> appSettings)
         {
             this._emailConfig = emailConfig;
             this.context = context;
             this._appSettings = appSettings.Value;
-            this._env = env;
         }
 
         public MimeMessage CreateEmailMessage(string email, string message)
@@ -80,7 +78,7 @@ namespace DigitalPIR.Server.Services.EmailService
 
                 string send = "";
 
-                if (this._env.production)
+                if (this._appSettings.Enviroment.production)
                 {
                     message.From.Add(MailboxAddress.Parse(_emailConfig.UserName));
                     message.To.Add(contact);
@@ -99,7 +97,7 @@ namespace DigitalPIR.Server.Services.EmailService
                     message.Subject = "DigitalPIR@no-reply.com";
                     using var client = new MailOther.SmtpClient();
 
-                    await client.ConnectAsync(this._emailConfig.SmtpServer, this._emailConfig.Port, this._env.production ? SecureSocketOptions.None : MailKit.Security.SecureSocketOptions.SslOnConnect);
+                    await client.ConnectAsync(this._emailConfig.SmtpServer, this._emailConfig.Port, this._appSettings.Enviroment.production ? SecureSocketOptions.None : MailKit.Security.SecureSocketOptions.SslOnConnect);
                     await client.AuthenticateAsync(this._emailConfig.UserName, this._emailConfig.Password);
                     send = await client.SendAsync(message);
                     await client.DisconnectAsync(true);
@@ -110,12 +108,12 @@ namespace DigitalPIR.Server.Services.EmailService
             catch (SmtpException ex)
             {
                 Console.WriteLine(ex);
-                return @$"No email send, Env: {this._env.production}, SMTP Exception: ${ex.Message}";
+                return @$"No email send, Env: {this._appSettings.Enviroment.production}, SMTP Exception: ${ex.Message}";
             }
             catch (Exception ex)
             {
                 Console.WriteLine(ex);
-                return @$"No email send, Env: {this._env.production}, Other Exception: {ex.Message}";
+                return @$"No email send, Env: {this._appSettings.Enviroment.production}, Other Exception: {ex.Message}";
             }
 
             //try
