@@ -36,6 +36,7 @@ using Humanizer;
 using DigitalPIR.Server.Services.BackgroundServices;
 using System.Net.Http;
 using System.Text.Json;
+using DigitalPIR.Server.DTOs.PIRs;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -2249,7 +2250,7 @@ namespace DigitalPIR.Server.Controllers
         //[RequestFormLimits(ValueCountLimit = 2000)]
         //[Consumes("application/x-www-form-urlencoded")]
         //[ValidateAntiForgeryToken]
-        public async Task<ActionResult<int>> Create([FromForm] PostPirDataDto request)
+        public async Task<ActionResult<PIRCreatedDTO>> Create([FromForm] PostPirDataDto request)
         {
 
              string year;
@@ -2430,7 +2431,7 @@ namespace DigitalPIR.Server.Controllers
                 {
                     string dbFilePath = System.IO.Path.Combine(dbPath, file.FileName);
 
-                    if(_appSettings.Enviroment.IsSuppliersTarget)
+                    if (_appSettings.Enviroment.IsSuppliersTarget)
                     {
                         using var content = new MultipartFormDataContent();
                         var fileContent = new StreamContent(file.OpenReadStream());
@@ -2498,6 +2499,13 @@ namespace DigitalPIR.Server.Controllers
                 }
             }
 
+            if(request.Azurefiles != null)
+            {
+                foreach (var file in request.Azurefiles)
+                {
+                    _pir.Resources.Add(new ResourceUri { type = "vdo", Name = file });
+                }
+            }
             if (TicketEvidence != null)
             {
                 var Evid = _context.ResourceUris.FirstOrDefault(p=>p.Id == TicketEvidence.Id);
@@ -2539,7 +2547,12 @@ namespace DigitalPIR.Server.Controllers
 
 
 
-            return _pir.PIRID;
+            var createdPIRResponse = new PIRCreatedDTO
+            {
+                PIRID = _pir.PIRID,
+                ControlNumber = _pir.ControlNumber
+            };
+            return createdPIRResponse;
         }
 
         [HttpPut]
@@ -2680,7 +2693,8 @@ namespace DigitalPIR.Server.Controllers
                     }
                     foreach (var item in pir.Resources)
                     {
-                        System.IO.File.Move(Path.Combine(oldDir, item.Name), Path.Combine(basePath, item.Name));
+                        if(item.type != "vdo")
+                            System.IO.File.Move(Path.Combine(oldDir, item.Name), Path.Combine(basePath, item.Name));
                     }
                     Directory.Delete(oldDir);
                 }
@@ -2823,7 +2837,16 @@ namespace DigitalPIR.Server.Controllers
                     file.Uri = System.IO.Path.Combine(dbPath, file.Name);
                 }
 
-
+            if (request.Azurefiles != null)
+            {
+                foreach (var file in request.Azurefiles)
+                {
+                    if (!pir.Resources.Any(r => r.Name == file))
+                    {
+                        pir.Resources.Add(new ResourceUri { type = "vdo", Name = file });
+                    }
+                }
+            }
             if (request.Files != null)
             {
                 if (!_appSettings.Enviroment.IsSuppliersTarget)
@@ -3950,6 +3973,7 @@ namespace DigitalPIR.Server.Controllers
         public List<IFormFile>? Files { get; set; }
         public int? PIRID { get; set; }
         public PirDto pir { get; set; }
+        public List<string>? Azurefiles { get; set; }
     }
 
     public class removeDto
