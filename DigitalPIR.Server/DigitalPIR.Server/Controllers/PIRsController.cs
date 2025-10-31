@@ -2693,7 +2693,8 @@ namespace DigitalPIR.Server.Controllers
                     }
                     foreach (var item in pir.Resources)
                     {
-                        System.IO.File.Move(Path.Combine(oldDir, item.Name), Path.Combine(basePath, item.Name));
+                        if(item.type != "vdo")
+                            System.IO.File.Move(Path.Combine(oldDir, item.Name), Path.Combine(basePath, item.Name));
                     }
                     Directory.Delete(oldDir);
                 }
