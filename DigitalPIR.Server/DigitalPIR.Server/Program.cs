@@ -37,7 +37,6 @@ if (builder.Environment.IsDevelopment())
 }
 var appSettingsSection = builder.Configuration.GetSection("AppSettings");
 var appSettings = appSettingsSection.Get<AppSettings>();
-
 builder.Services.Configure<AppSettings>(appSettingsSection);
 
 //Prod
@@ -61,10 +60,6 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddAutoMapper(typeof(Program).Assembly);
-
-// Environment
-var envConfig = builder.Configuration.GetSection("Environment").Get<EnvironmentConfiguration>();
-builder.Services.AddSingleton(envConfig);
 
 //mail
 var emailConfig = builder.Configuration
@@ -118,7 +113,7 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 var ffmpegPath = builder.Configuration.GetSection("AppSettings:FFMpegPath").Value;
 GlobalFFOptions.Configure(new FFOptions
 {
-    BinaryFolder = Path.Combine(ffmpegPath, "bin"), // Donde están ffmpeg.exe y ffprobe.exe
+    BinaryFolder = Path.Combine(ffmpegPath, "bin"), // Donde estï¿½n ffmpeg.exe y ffprobe.exe
     TemporaryFilesFolder = Path.Combine(ffmpegPath, "Temp") // Opcional: carpeta para archivos temporales
 });
 
@@ -156,7 +151,7 @@ if(appSettings.Enviroment.IsSuppliersTarget)
         // Construye la URL del servidor A
         var originUri = new Uri($"wss://{appSettings.DigitalPIRUrl.Replace("https://", "")}ws/video?file={fileName}"); //checar como recibe fileName para poder hacer el split del directorio y nombre del video
 
-        // Acepta la conexión WebSocket del cliente
+        // Acepta la conexiï¿½n WebSocket del cliente
         using var clientSocket = await context.WebSockets.AcceptWebSocketAsync();
 
         // Ruta de la carpeta temporal para guardar los videos
@@ -168,7 +163,7 @@ if(appSettings.Enviroment.IsSuppliersTarget)
         if (File.Exists(Path.Combine(folderPath, fileName.ToString().Split('/')[1])))
         {
             //si el video existe mandamos el video al cliente mediante chunks
-            // Envía el video por fragmentos
+            // Envï¿½a el video por fragmentos
             await SendVideoChunksAsync(clientSocket, Path.Combine(folderPath, fileName.ToString().Split('/')[1]));
             await clientSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Video sent", CancellationToken.None);
         }
@@ -201,7 +196,7 @@ if(appSettings.Enviroment.IsSuppliersTarget)
                     break;
             }
             fileStream.Close();
-            // Envía el video por fragmentos al cliente
+            // Envï¿½a el video por fragmentos al cliente
             await SendVideoChunksAsync(clientSocket, Path.Combine(folderPath, fileName.ToString().Split('/')[1]));
             await clientSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Video sent", CancellationToken.None);
             await originSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Done", CancellationToken.None);
@@ -238,7 +233,7 @@ else
         var fileName = context.Request.Query["file"];
         var path = Path.Combine($"{appSettings.FilePath}\\Resources", fileName);
         string outputPath = string.Empty;
-        // Acepta la conexión WebSocket
+        // Acepta la conexiï¿½n WebSocket
         using var webSocket = await context.WebSockets.AcceptWebSocketAsync();
 
         // Verifica si el archivo existe
@@ -256,7 +251,7 @@ else
             if (File.Exists(outputPath))
             {
 
-                // Envía el video por fragmentos
+                // Envï¿½a el video por fragmentos
                 await SendVideoChunksAsync(webSocket, outputPath);
                 await webSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Done", CancellationToken.None);
                 //return;
@@ -285,7 +280,7 @@ else
                 stopwatch.Stop();
             }
 
-            // Envía el video por fragmentos
+            // Envï¿½a el video por fragmentos
             await SendVideoChunksAsync(webSocket, outputPath);
             await webSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Done", CancellationToken.None);
         }
@@ -348,7 +343,7 @@ app.Run();
 //Metodo que envia el video en fragmentos Sin Proxy
 async Task SendVideoChunksAsync(WebSocket socket, string filePath)
 {
-    const int bufferSize = 64 * 1024; // Tamaño de cada fragmento (64KB)
+    const int bufferSize = 64 * 1024; // Tamaï¿½o de cada fragmento (64KB)
     byte[] buffer = new byte[bufferSize];
 
     using var stream = File.OpenRead(filePath);
@@ -358,10 +353,10 @@ async Task SendVideoChunksAsync(WebSocket socket, string filePath)
     {
         var segment = new ArraySegment<byte>(buffer, 0, bytesRead);
 
-        // Envía el fragmento al cliente
+        // Envï¿½a el fragmento al cliente
         await socket.SendAsync(segment, WebSocketMessageType.Binary, endOfMessage: true, CancellationToken.None);
     }
 
-    // Envía un mensaje vacío para indicar fin de transmisión
+    // Envï¿½a un mensaje vacï¿½o para indicar fin de transmisiï¿½n
     await socket.SendAsync(ArraySegment<byte>.Empty, WebSocketMessageType.Binary, endOfMessage: true, CancellationToken.None);
 }
