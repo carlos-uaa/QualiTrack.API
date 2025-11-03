@@ -65,8 +65,8 @@ namespace DigitalPIR.Server.Controllers
             _webSocketTriggerService = webSocketTriggerService;
             _externalFilesClient = new HttpClient(handler)
             {
-                //BaseAddress = new Uri("https://10.91.49.59:10204/"),
-                BaseAddress = new Uri("https://localhost:7226/"),
+                BaseAddress = new Uri("https://10.91.49.59:10204/"),
+                //BaseAddress = new Uri("https://localhost:7226/"),
             };
         }
 
@@ -3954,7 +3954,7 @@ namespace DigitalPIR.Server.Controllers
                 return new ImageBase64Response
                 {
                     contentType = "image/png",
-                    base64Data = "" // o una imagen por defecto codificada en base64
+                    base64Data = $"{ex.Message} \n {ex.InnerException}" // o una imagen por defecto codificada en base64
                 };
             }
 
