@@ -2555,6 +2555,23 @@ namespace DigitalPIR.Server.Controllers
             return createdPIRResponse;
         }
 
+        [HttpPut("UpdateAzureFilesReferences")]
+        public async Task<ActionResult<bool>> UpdateAzureFilesReferences([FromBody] AzureFilesRelationDTO relation)
+        {
+            PIR pir = await _context.PIR.Include(p => p.Resources).FirstOrDefaultAsync(p => p.PIRID == relation.pirId);
+
+            if (pir == null)
+                return NotFound("PIR not found");
+
+            foreach (var file in relation.azureFiles)
+            {
+                pir.Resources.Add(new ResourceUri { type = "vdo", Name = file });
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(true);
+        }
+
         [HttpPut]
         //[RequestFormLimits(ValueCountLimit = 2000, Order = 1)]
         //[Consumes("application/x-www-form-urlencoded")]
