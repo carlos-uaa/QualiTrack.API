@@ -291,9 +291,6 @@ namespace DigitalPIR.Server.Controllers
             };
 
 
-            var emailMessage = new MimeMessage();
-            var client = new SmtpClient();
-
             string target = "(Control Number not found)";
 
             switch (_noti.NotificationType)
@@ -481,24 +478,50 @@ namespace DigitalPIR.Server.Controllers
                 await NotifySuperior(_noti.Staff.Superiror.UserID, _noti);
             }
 
-            if (await ValidateEmail(_noti.Staff.Email)) 
+
+            var client = new SmtpClient();
+            if (await ValidateEmail(_noti.Staff.Email))
             {
                 try
                 {
+                    var emailMessage = new MimeMessage();
+
+                    if (this._appSettings.Enviroment.production)
+                    {
+                        await client.ConnectAsync(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
+                    }
+                    else
+                    {
+                        await client.ConnectAsync(_emailConfiguration.SmtpServer, _emailConfiguration.Port, MailKit.Security.SecureSocketOptions.SslOnConnect);
+                        await client.AuthenticateAsync(this._emailConfiguration.UserName, this._emailConfiguration.Password);
+                    }
+
 
                     emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
                     emailMessage.To.Add(MailboxAddress.Parse(_noti.Staff.Email));
+                    emailMessage.Sender = MailboxAddress.Parse(_emailConfiguration.UserName);
                     emailMessage.Subject = "DigitalPIR@no-reply.com";
                     emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
-                    client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
-                    client.Send(emailMessage);
-                    client.Disconnect(true);
-                    client.Dispose();
 
+
+                    var response = await client.SendAsync(emailMessage);
                 }
                 catch (Exception ex)
                 {
+                    if (client.IsConnected)
+                    {
+                        await client.DisconnectAsync(true);
+                        client.Dispose();
+                    }
                     return StatusCode(503, $"Connection failed: {ex.Message} \n {ex.StackTrace} \n usuario: {_emailConfiguration.UserName},{_noti.Staff.Email}");
+                }
+                finally
+                {
+                    if (client.IsConnected)
+                    {
+                        await client.DisconnectAsync(true);
+                        client.Dispose();
+                    }
                 }
             }
             else
@@ -543,8 +566,7 @@ namespace DigitalPIR.Server.Controllers
             };
 
 
-            var emailMessage = new MimeMessage();
-            var client = new SmtpClient();
+            
 
             string target = "(Control Number Not Found)";
 
@@ -719,8 +741,6 @@ namespace DigitalPIR.Server.Controllers
                 default: NotiMessage = $"You have a new notification in DigitalPIR system from the user {_noti.MadeBy}" + messageForPlant; break;
             }
 
-            //_noti.Message = NotiMessage;
-
             context.Add(_noti);
             await context.SaveChangesAsync();
 
@@ -729,24 +749,51 @@ namespace DigitalPIR.Server.Controllers
                 await NotifySuperior(_noti.Staff.Superiror.UserID, _noti);
             }
 
+
+            var client = new SmtpClient();
             if (await ValidateEmail(staff.Email))
             {
                 try
                 {
 
+                    if (this._appSettings.Enviroment.production)
+                    {
+                        await client.ConnectAsync(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
+                    }
+                    else
+                    {
+                        await client.ConnectAsync(_emailConfiguration.SmtpServer, _emailConfiguration.Port, MailKit.Security.SecureSocketOptions.SslOnConnect);
+                        await client.AuthenticateAsync(this._emailConfiguration.UserName, this._emailConfiguration.Password);
+                    }
+
+
+                    var emailMessage = new MimeMessage();
                     emailMessage.From.Add(MailboxAddress.Parse(_emailConfiguration.UserName));
                     emailMessage.To.Add(MailboxAddress.Parse(staff.Email));
+                    emailMessage.Sender = MailboxAddress.Parse(_emailConfiguration.UserName);
                     emailMessage.Subject = "DigitalPIR@no-reply.com";
                     emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Text) { Text = $"Notification By: {_noti.MadeBy} \n\n {NotiMessage}" };
-                    client.Connect(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
-                    client.Send(emailMessage);
-                    client.Disconnect(true);
-                    client.Dispose();
+
+
+                    var response = await client.SendAsync(emailMessage);
 
                 }
                 catch (Exception ex)
                 {
+                    if (client.IsConnected)
+                    {
+                        await client.DisconnectAsync(true);
+                        client.Dispose();
+                    }
                     return StatusCode(StatusCodes.Status503ServiceUnavailable, $"Connection failed: {ex.Message} \n {ex.StackTrace}");
+                }
+                finally
+                {
+                    if (client.IsConnected)
+                    {
+                        await client.DisconnectAsync(true);
+                        client.Dispose();
+                    }
                 }
             }
             else
@@ -1017,9 +1064,15 @@ namespace DigitalPIR.Server.Controllers
 
                 try
                 {
-                    await client.ConnectAsync(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
-                    //await client.ConnectAsync(_emailConfiguration.SmtpServer, _emailConfiguration.Port, MailKit.Security.SecureSocketOptions.SslOnConnect);
-                    //await client.AuthenticateAsync(this._emailConfiguration.UserName, this._emailConfiguration.Password);
+                    if (this._appSettings.Enviroment.production)
+                    {
+                        await client.ConnectAsync(_emailConfiguration.SmtpServer, _emailConfiguration.Port, SecureSocketOptions.None);
+                    }
+                    else
+                    {
+                        await client.ConnectAsync(_emailConfiguration.SmtpServer, _emailConfiguration.Port, MailKit.Security.SecureSocketOptions.SslOnConnect);
+                        await client.AuthenticateAsync(this._emailConfiguration.UserName, this._emailConfiguration.Password);
+                    }
 
                     foreach (var user in users)
                     {
