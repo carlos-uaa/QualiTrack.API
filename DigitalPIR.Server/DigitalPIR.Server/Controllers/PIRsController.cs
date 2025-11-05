@@ -1836,13 +1836,10 @@ namespace DigitalPIR.Server.Controllers
                     templist.AddRange(itemsToAdd2);
                     break;
                 default:
-                    if (usr.UserType.Position != 2)
-                    {
                         var query = _context.PIR
                             .Where(p => p.IsActive == true)
                             .Where(p => start == null || (p.Date >= start))
                             .Where(p => end == null || (p.Date <= end))
-                            .Where(p => (usr.UserType.PirExtras.CanAnalyzeStaff && p.Staff.UserID == id) || !usr.UserType.PirExtras.CanAnalyzeStaff)
                             .Where(p => StsFilter == 4 || StsFilter == p.Status)
                             .Where(p => FollowSts == null || p.FollowUpStatus == FollowSts)
                             .Where(p =>
@@ -1862,6 +1859,11 @@ namespace DigitalPIR.Server.Controllers
 
                         switch (usr.UserType.Position)
                         {
+                            case 1:
+                                goto case 2;
+                            case 2: //
+                                query = query.Where(p => p.Staff.UserID == id);
+                                break;
                             case 10: //Receiving
                                 query = query.Where(p=>p.ScrapAt != 7);
                                 break;
@@ -1896,7 +1898,6 @@ namespace DigitalPIR.Server.Controllers
 
                         var itemsToAdd3 = temp1.Where(t => !templist.Any(tl => tl.PIRID == t.PIRID)).ToList();
                         templist.AddRange(itemsToAdd3);
-                    }
                     break;
             }
 
