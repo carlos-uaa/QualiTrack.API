@@ -452,6 +452,8 @@ namespace DigitalPIR.Server.Controllers
                                 date1 = DateTime.Parse(GetStatusDate(true, 11, pir), culture);
                                 worksheet.Cell(currentRow, 43).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
+
+                            worksheet.Cell(currentRow, 44).Value = GetCloseType(pir.CloseType);
                          
                         }
                         else
@@ -664,6 +666,8 @@ namespace DigitalPIR.Server.Controllers
                                 date1 = DateTime.Parse(GetStatusDate(true, 11, pir), culture);
                                 newRow.Cell(43).Value = new DateTime(date1.Date.Year, date1.Date.Month, date1.Date.Day);
                             }
+
+                            newRow.Cell(44).Value = GetCloseType(pir.CloseType);
                            
                         }
                         //date format
@@ -732,6 +736,19 @@ namespace DigitalPIR.Server.Controllers
             }
 
             return FormatDate(date);
+        }
+
+        [HttpGet("GetCloseType")]
+        private string GetCloseType(int closeType)
+        {
+            switch (closeType)
+            {
+                case 1: return "PIR Closed / NTF (Not trouble found)";
+                case 2: return "PIR Closed / Root cause confirmed";
+                case 3: return "PIR Closed / Not supplier concern";
+                case 4: return "PIR Closed / Internal";
+                default: return "-";
+            }
         }
 
         [HttpGet("GetStatusTime")]
