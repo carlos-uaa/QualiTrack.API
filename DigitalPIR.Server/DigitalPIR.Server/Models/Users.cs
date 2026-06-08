@@ -42,6 +42,6 @@ namespace DigitalPIR.Server.Models
         public bool IsActive { get; set; }
 
         public Users? Superiror { get; set; }
-        
+        public string? Password { get; set; }
     }
 }

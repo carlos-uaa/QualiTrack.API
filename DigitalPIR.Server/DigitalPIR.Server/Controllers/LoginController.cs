@@ -6,6 +6,7 @@ using System.Text.Json;
 using DigitalPIR.Server.DTOs.ADUser;
 using DigitalPIR.Server.Configurations;
 using Microsoft.Extensions.Options;
+using Microsoft.EntityFrameworkCore;
 
 namespace DigitalPIR.Server.Controllers
 {
@@ -13,54 +14,59 @@ namespace DigitalPIR.Server.Controllers
     [Route("login")]
     public class LoginController : ControllerBase
     {
-        private readonly HttpClient _httpClient;
-        private readonly AppSettings _appSettings;
+        private readonly DatabaseContext _context;
 
-        public LoginController(IOptions<AppSettings> appSettings)
-        {
-            this._appSettings = appSettings.Value;
-
-            if (!this._appSettings.Enviroment.production)
-            {
-                //Dev
-                _httpClient = new HttpClient { BaseAddress = new Uri("http://10.91.49.9:4251/") };
-            }
-            else
-            {
-                //Prod
-                _httpClient = new HttpClient { BaseAddress = new Uri("http://10.91.116.212:4251/") };
-            }
-        }
+        public LoginController(DatabaseContext context) { _context = context; }
 
         [HttpPost]
         public async Task<IActionResult> Login(Credentials user)
         {
-            var data = new
+            if (user == null || string.IsNullOrWhiteSpace(user.LoginName))
             {
-                username = user.LoginName,
-                password = user.Password
-            };
-
-            var json = JsonSerializer.Serialize(data);
-            var content = new StringContent(json, Encoding.UTF8, "application/json");
+                return BadRequest("El nombre de usuario es requerido.");
+            }
 
             try
             {
-                var response = await _httpClient.PostAsync("", content);
+                var usuarioDb = await _context.Users
+                    .FirstOrDefaultAsync(u => u.UserPrincipalName == user.LoginName);
 
-                if (response.StatusCode != HttpStatusCode.OK)
+                if (usuarioDb == null)
                 {
-                    return BadRequest();
+                    return Unauthorized("Usuario o contraseña incorrectos.");
                 }
 
-                var result = await response.Content.ReadFromJsonAsync<LoginResponse>();
+                string passwordInput = user.Password ?? string.Empty;
+                string passwordDb = usuarioDb.Password ?? string.Empty;
 
+                if (passwordInput != passwordDb)
+                {
+                    return Unauthorized("Usuario o contraseña incorrectos.");
+                }
 
-                return Ok(result.response);
+                var responseUser = new AD_User
+                {
+                    displayName = usuarioDb.DisplayName,
+                    userPrincipalName = usuarioDb.UserPrincipalName,
+                    mail = usuarioDb.Email,
+                    dn = null,
+                    distinguishedName = null,
+                    sAMAccountName = usuarioDb.UserPrincipalName,
+                    whenCreated = null,
+                    pwdLastSet = null,
+                    userAccountControl = null,
+                    sn = null,
+                    givenName = null,
+                    cn = null
+                };
+
+                // Retornamos el objeto tal como lo esperaba el result.response anterior
+                return Ok(responseUser);
             }
             catch (Exception ex)
             {
-                return StatusCode(500);
+                // Es buena práctica loggear la excepción 'ex' aquí si tienes un Logger
+                return StatusCode(500, "Error interno en el servidor.");
             }
         }
     }

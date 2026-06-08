@@ -407,3 +407,6 @@ uploads/
 # Migrations folder
 Migrations/
 DatabaseContextModelSnapshot.cs
+
+**/cache/Chrome/
+**/cache/ChromeHeadlessShell/
